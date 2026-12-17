@@ -13,12 +13,16 @@ def test_chat_help_is_available_on_every_plan(tier):
 @pytest.mark.parametrize('tier,capability,blocked', [
     ('none', 'reviews.reply.draft', True),
     ('starter', 'reviews.reply.draft', False),
-    ('starter', 'social_post.generate', True),
-    ('starter', 'finance.read', True),
+    ('starter', 'social_post.generate', False),
+    ('trial', 'social_post.generate', True),
+    ('starter', 'finance.read', False),
+    ('trial', 'finance.read', True),
     ('professional', 'partnerships.prepare_message', False),
-    ('professional', 'agents.read', True),
+    ('professional', 'agents.read', False),
+    ('none', 'agents.read', True),
     ('concierge', 'finance.read', False),
-    ('starter', 'operator.query', True),
+    ('starter', 'operator.query', False),
+    ('trial', 'operator.query', True),
 ])
 def test_tools_keep_domain_access(tier, capability, blocked):
     access = build_subscription_capabilities(tier=tier, status='active')
@@ -35,16 +39,16 @@ def test_unpaid_service_change_is_blocked_before_querying_or_writing():
     assert result['access']['required_tier'] == 'starter'
 
 
-def test_maps_plan_cannot_create_social_content_in_chat(monkeypatch):
+def test_trial_cannot_create_social_content_in_chat(monkeypatch):
     def unexpected(**kwargs):
         raise AssertionError('Closed domain handler was called')
     monkeypatch.setattr('services.operator_core._create_content_plan', unexpected)
     result, _ = route_operator_message(
         object(), business_id='test', user_id='owner',
         message='Составь контент-план на 30 дней', channel='web',
-        subscription_access=build_subscription_capabilities(tier='starter', status='active'),
+        subscription_access=build_subscription_capabilities(tier='trial', status='active'),
     )
-    assert result['access']['required_tier'] == 'concierge'
+    assert result['access']['required_tier'] == 'starter'
 
 
 def test_pending_action_rechecks_access_after_downgrade(monkeypatch):
@@ -54,7 +58,7 @@ def test_pending_action_rechecks_access_after_downgrade(monkeypatch):
     })
     result, replay = confirm_pending_operator_action(
         object(), action_id='pending', business_id='test', user_id='owner',
-        subscription_access=build_subscription_capabilities(tier='starter', status='active'),
+        subscription_access=build_subscription_capabilities(tier='starter', status='inactive'),
     )
     assert result['status'] == 'blocked'
     assert result['external_writes_performed'] is False

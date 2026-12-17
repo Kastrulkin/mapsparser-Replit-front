@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FirstListingReport } from './FirstListingReport';
-import type { PriceQuality } from './PriceListQuality';
+import { PriceListQuality, type PriceQuality } from './PriceListQuality';
+import { listingNextStep } from './listingNextStep';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/services/api', () => ({ api }));
@@ -63,4 +64,64 @@ it('keeps the question out of previews and prevents writes by a reader', async (
   await screen.findByText('Для ответа нужен доступ к настройкам филиала.');
   expect(screen.queryByRole('button', { name: '90 минут' })).toBeNull();
   expect(api.post).not.toHaveBeenCalled();
+});
+
+
+const menu: PriceQuality = {
+  duplicates: [['Стрижка на Садовой', 'Стрижка у метро Парк']], prices: ['Укладка'], missing: [],
+  search_titles: [], durations: [{ key: 'm', name: 'Массаж', source: 'third', minutes: [90, 120], choice: null }],
+  decisions: [
+    { kind: 'duplicate', names: ['Стрижка на Садовой', 'Стрижка у метро Парк'], title: 'Стрижка', source: 'first', choice: null },
+    { kind: 'price', names: ['Укладка'], price: '1 ₽', source: 'second', choice: null },
+  ],
+};
+
+it('orders active commitments, prices and prepared work the same way on Today and Chat', () => {
+  const pending = { quality: menu, changes: 12, replies: 10 };
+  expect(listingNextStep({ ...pending, blocked: true, working: true })).toBe('attention');
+  expect(listingNextStep({ ...pending, working: true })).toBe('tracking');
+  expect(listingNextStep(pending)).toBe('price');
+  expect(listingNextStep({ ...pending, hints: false })).toBe('services');
+  expect(listingNextStep({ replies: 10 })).toBe('replies');
+  expect(listingNextStep({})).toBe('summary');
+});
+
+it('handles one decision per step and rejects malformed amounts before sending', async () => {
+  api.get.mockResolvedValueOnce(response(3)).mockResolvedValueOnce(response(4)).mockResolvedValueOnce(response(5));
+  api.post.mockResolvedValueOnce(response(4)).mockResolvedValueOnce(response(5));
+  const display = (quality: PriceQuality, quiet = false) => <PriceListQuality business="branch" quality={quality} ru onChanged={changed} quiet={quiet} />;
+  const view = render(display(menu));
+  fireEvent.click(await screen.findByRole('button', { name: 'Объединить в черновике' }));
+  await waitFor(() => expect(changed).toHaveBeenCalledTimes(1));
+  expect(api.post).toHaveBeenCalledWith('/operator/initial-setup/branch', {
+    action: 'price_decision', revision: 3, source: 'first', choice: 'merge',
+  });
+  const merged: PriceQuality = { ...menu, decisions: menu.decisions?.map(item => item.kind === 'duplicate' ? { ...item, choice: 'merge' } : item) };
+  view.rerender(display(merged));
+  const input = await screen.findByRole('textbox', { name: 'Стоимость в рублях' });
+  expect(screen.queryByRole('button', { name: '90 минут' })).toBeNull();
+  const submit = screen.getByRole('button', { name: 'Сохранить цену в черновике' });
+  for (const value of ['0', '1 ₽', '1,00', '999 999 999', '1500 USD']) {
+    fireEvent.change(input, { target: { value } });
+    fireEvent.click(submit);
+    expect(input).toHaveFocus();
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(api.post).toHaveBeenCalledTimes(1);
+  }
+  fireEvent.change(input, { target: { value: 'от 2500' } });
+  expect(screen.queryByRole('alert')).toBeNull();
+  fireEvent.click(submit);
+  await waitFor(() => expect(changed).toHaveBeenCalledTimes(2));
+  expect(api.post).toHaveBeenLastCalledWith('/operator/initial-setup/branch', {
+    action: 'price_decision', revision: 4, source: 'second', choice: 'price', amount: 'от 2500',
+  });
+  const priced: PriceQuality = { ...merged, decisions: merged.decisions?.map(item =>
+    item.kind === 'price' ? { ...item, choice: 'price', amount: 'от 2500 ₽' } : item) };
+  view.rerender(display(priced));
+  expect(await screen.findByRole('button', { name: '90 минут' })).toBeVisible();
+  fireEvent.click(screen.getByText(/Возможные дубли/));
+  expect(screen.getByText('1 ₽ → от 2500 ₽')).toBeVisible();
+  view.rerender(display(priced, true));
+  expect(screen.queryByRole('button', { name: '90 минут' })).toBeNull();
+  expect(screen.getByText('1 ₽ → от 2500 ₽')).toBeVisible();
 });

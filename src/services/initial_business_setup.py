@@ -1406,6 +1406,14 @@ def restart_setup(cursor, row, actor_id, profile, confirmed):
 def operate(cursor, row, actor, profile, payload):
     action = payload.get('action')
     actor_id = actor['user_id']
+    if action == 'price_decision':
+        data = row['data']
+        state = (data.get('service_ai') or {}).get('state')
+        if (row.get('provisional') or data.get('saved') or data.get('seo_dirty')
+                or state in ('pending', 'queued') or not (data.get('seo_prepared') or state == 'ready')
+                or not service_price_quality.save_decision(data, row['business_id'], payload, actor_id)):
+            raise Conflict('Прайс обновился. Проверьте актуальные данные.')
+        return 'Сохранили решение в черновике. На картах ничего не меняли.'
     if action == 'service_duration':
         data = row['data']
         services = data.get('services') or []

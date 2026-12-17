@@ -1,3 +1,5 @@
+import { PriceListQuality, type PriceQuality } from '@/components/dashboard/PriceListQuality';
+import { listingNextStep } from '@/components/dashboard/listingNextStep';
 import { useEffect, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
@@ -7,6 +9,7 @@ import { featureFlags } from '@/config/featureFlags';
 import { ListingReplies, type ReplyItem } from '@/components/dashboard/ListingReplies';
 
 export type RegistrationAnalysis = {
+  price_quality?: PriceQuality;
   working: boolean;
   unanswered: number;
   drafts: number;
@@ -39,7 +42,7 @@ function DraftReply({ item, ru }: { item: ReplyItem; ru: boolean }) {
   </article>;
 }
 
-function PreviewContent({ endpoint, id, ru, branch, businessId, inChat, onSaved }: WelcomeScope & { onSaved: () => void }) {
+function PreviewContent({ endpoint, id, ru, branch, businessId, inChat, showAllReplies, onSaved }: WelcomeScope & { showAllReplies?: boolean; onSaved: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState<Preview | null>();
@@ -53,12 +56,12 @@ function PreviewContent({ endpoint, id, ru, branch, businessId, inChat, onSaved 
         if (controller.signal.aborted) return;
         const check = response.registration_map_check;
         const value = check?.result?.analysis;
-        const current = check?.id === id && Array.isArray(value?.edits) && Array.isArray(value?.replies) ? value : null;
-        setShowReplies(Boolean(current?.publication && current.replies.length));
+        const current = check?.id === id && (!check.business_id || check.business_id === businessId) && Array.isArray(value?.edits) && Array.isArray(value?.replies) ? value : null;
+        setShowReplies(Boolean((showAllReplies || current?.publication) && current?.replies.length));
         setPreview(current);
       }).catch(() => { if (!controller.signal.aborted) setPreview(null); });
     return () => controller.abort();
-  }, [endpoint, id, attempt]);
+  }, [endpoint, id, businessId, showAllReplies, attempt]);
   if (preview === undefined) return <p role="status">{ru ? 'Загружаем результат…' : 'Loading results…'}</p>;
   if (!preview) return <div role="alert">
     <p>{ru ? 'Не удалось открыть результат проверки.' : 'Could not load the check results.'}</p>
@@ -107,9 +110,26 @@ function PreviewContent({ endpoint, id, ru, branch, businessId, inChat, onSaved 
   </>;
 }
 
-export function RegistrationResult({ result, ...scope }: WelcomeScope & { result: RegistrationAnalysis }) {
+export function RegistrationPreview({ label, secondary, ...scope }: WelcomeScope & { label?: string; secondary?: boolean }) {
   const { ru, branch } = scope;
   const [open, setOpen] = useState(false);
+  return <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild><Button type="button" variant={secondary ? 'outline' : 'default'} className="min-h-11 font-normal">{label || (ru ? 'Посмотреть результат' : 'View results')}</Button></DialogTrigger>
+      <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="flex max-h-[90dvh] w-11/12 flex-col max-w-4xl overflow-y-auto break-words rounded-2xl p-4 sm:p-6">
+        <DialogHeader className="min-w-0 pr-7 text-left">
+          <DialogTitle className="font-normal">{branch || (ru ? 'Разбор карточки' : 'Listing review')}</DialogTitle>
+          <DialogDescription>{ru ? 'Подготовили черновики. На Яндекс Картах ничего не меняли.' : 'These are drafts. Nothing has changed on Yandex Maps.'}</DialogDescription>
+        </DialogHeader>
+        {open && <PreviewContent {...scope} showAllReplies={Boolean(label)} onSaved={() => setOpen(false)} />}
+      </DialogContent>
+    </Dialog>;
+}
+
+export function RegistrationResult({ result, onChanged, quiet, ...scope }: WelcomeScope & {
+  result: RegistrationAnalysis; onChanged: () => void; quiet?: boolean;
+}) {
+  const { ru } = scope;
+  const priceFirst = listingNextStep({ working: result.working, quality: result.price_quality, hints: !quiet }) === 'price';
   return <div className="space-y-2 text-sm leading-6">
     <div role="status">
       <p>{ru ? 'Без ответа' : 'Unanswered'} · {result.unanswered}
@@ -120,15 +140,9 @@ export function RegistrationResult({ result, ...scope }: WelcomeScope & { result
           {Boolean(result.related) && <> / {ru ? 'Только по более широким запросам' : 'Broader phrases only'} · {result.related}</>}</p>}
       </>}
     </div>
-    {!result.working && (result.changes > 0 || result.drafts > 0) && <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button type="button" className="min-h-11 font-normal">{ru ? 'Посмотреть результат' : 'View results'}</Button></DialogTrigger>
-      <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="flex max-h-[90dvh] w-11/12 flex-col max-w-4xl overflow-y-auto break-words rounded-2xl p-4 sm:p-6">
-        <DialogHeader className="min-w-0 pr-7 text-left">
-          <DialogTitle className="font-normal">{branch || (ru ? 'Разбор карточки' : 'Listing review')}</DialogTitle>
-          <DialogDescription>{ru ? 'Подготовили черновики. На Яндекс Картах ничего не меняли.' : 'These are drafts. Nothing has changed on Yandex Maps.'}</DialogDescription>
-        </DialogHeader>
-        {open && <PreviewContent {...scope} onSaved={() => setOpen(false)} />}
-      </DialogContent>
-    </Dialog>}
+    {!result.working && result.price_quality && <PriceListQuality business={scope.businessId} quality={result.price_quality}
+      ru={ru} onChanged={onChanged} quiet={quiet} />}
+    {!result.working && (result.changes > 0 || result.drafts > 0) &&
+      <RegistrationPreview {...scope} secondary={priceFirst} />}
   </div>;
 }

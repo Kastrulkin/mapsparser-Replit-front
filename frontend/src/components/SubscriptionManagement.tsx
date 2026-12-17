@@ -432,6 +432,8 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
   };
 
   const getTierName = (tierId: string) => {
+    if (tierId === 'trial') return language === 'ru' ? 'Пробный доступ' : 'Trial';
+    if (tierId === 'none') return language === 'ru' ? 'Без тарифа' : 'No plan';
     const normalizedTierId = normalizeTierId(tierId);
     const tier = tiers.find(t => t.id === normalizedTierId);
     return tier ? tier.name : tierId;
@@ -576,12 +578,12 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
           <div className="flex flex-wrap gap-6 items-center">
             <div className="flex items-center gap-3 bg-white/60 px-4 py-2 rounded-lg">
               <span className="text-sm font-medium text-gray-500">{t.dashboard.subscription.plan}:</span>
-              <span className="text-sm font-bold text-gray-900">{getTierName(subscription.tier)}</span>
+              <span className="text-sm font-normal text-foreground">{getTierName(subscription.tier)}</span>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-gray-500">{t.dashboard.subscription.status}:</span>
+            {!['trial', 'none'].includes(subscription.tier) && <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">{t.dashboard.subscription.status}</span>
               {getStatusBadge(subscription.status)}
-            </div>
+            </div>}
             {subscription.trial_ends_at && (
               <div className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-100">
                 {t.dashboard.subscription.trialUntil} {new Date(subscription.trial_ends_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US')}

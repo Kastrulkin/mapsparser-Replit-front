@@ -257,6 +257,8 @@ def overview(cursor, business_id, user, surface):
                 first = row
         orders.append(order)
     response = {"offer": None, "orders": orders, "can_manage": can_manage}
+    if not state["enabled"]:
+        response["enabled"] = False
     if (surface in ("today", "progress") and first and first["status"] == "completed"
             and report_enabled and first["payload_json"].get("result_proof")):
         work = today_map_work.report_work(cursor, business_id, user, first["id"], state)
@@ -271,7 +273,7 @@ def overview(cursor, business_id, user, surface):
         if work["offers"] or any(order["status"] in ACTIVE for order in work["orders"]):
             return response
     if not state["enabled"]:
-        return {**response, "enabled": False}
+        return response
     finished = {row["action_type"] for row in existing if row["status"] == "completed"}
     if first:
         # The result is useful independently of the user's hint preference.

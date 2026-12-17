@@ -96,3 +96,29 @@ def test_welcome_analysis_scoped_to_the_checked_listing_and_preview():
     preview = _registration_analysis(Cursor(),job,True)
     assert [edit['key'] for edit in preview['edits']] == ['cut']
     assert [row['id'] for row in preview['replies']] == ['a']
+
+
+def test_verified_price_decision_in_first_result_is_scoped_and_suppressed_while_working():
+    from services.registration_map_onboarding import _registration_analysis
+    from services import service_price_quality
+    url = 'https://yandex.ru/maps/org/203293742306/'
+    service = dict(source_business_id='b', source_url=url, key='one', original='Ламинирование', price_text='1 ₽')
+    source = service_price_quality.analyze([service], business='b')['decisions'][0]['source']
+    setup = dict(items=[service], working=False, dirty='false', prepared='true', processed='1', regional_checked='1',
+                 price_review={source: dict(choice='confirm', actor_id='private')})
+    job = dict(business_id='b', company_location_id='loc', url=url, id='check')
+
+    class Cursor:
+        def execute(self, sql, params):
+            pass
+        def fetchone(self):
+            return setup
+        def fetchall(self):
+            return []
+    result = _registration_analysis(Cursor(), job, False)
+    item, = result['price_quality']['decisions']
+    assert item['choice'] == 'confirm' and 'actor_id' not in item
+    setup['working'] = True
+    assert 'price_quality' not in _registration_analysis(Cursor(), job, False)
+    setup.update(working=False, items=[dict(service, source_business_id='other')])
+    assert 'price_quality' not in _registration_analysis(Cursor(), job, False)

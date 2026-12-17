@@ -1,3 +1,5 @@
+import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
+import { dashboardPlanCopy } from '@/i18n/dashboardPlanCopy';
 import { isBranchWorkspacePilot, isJourneyShell } from '@/lib/branchWorkspacePilot';
 import { ThemeProvider } from '@/components/theme-provider';
 import './dashboard/DashboardTheme.css';
@@ -47,68 +49,52 @@ export type ControlScope = {
   name: string;
 };
 
-type PaidDashboardSection = { path: string; capability: SubscriptionCapability; title: string; hint: string; previewItems: string[]; nextAction: string };
+type PaidDashboardSection = { path: string; capability: SubscriptionCapability; title: string; previewItems: string[] };
 
 const paidDashboardSections: PaidDashboardSection[] = [
-  { path: '/dashboard/progress', capability: 'progress', title: 'Прогресс входит в тариф «Карты»', hint: 'Недельные задачи, повторная проверка и сравнение результата открываются на тарифе «Карты».', previewItems: ['Одна приоритетная задача', 'Прогресс недели', 'Сравнение до и после'], nextAction: 'После оплаты вы вернётесь к текущей задаче.' },
-  { path: '/dashboard/card', capability: 'maps', title: 'Работа с картами входит в тариф «Карты»', hint: 'Аудит, услуги, отзывы, фото и новости для карточки открываются на тарифе «Карты».', previewItems: ['Проверка заполненности и свежести карточки', 'Сводка отзывов и услуг', 'План первых улучшений'], nextAction: 'После выбора тарифа здесь можно будет запустить аудит карточки. Сохранённую ссылку повторно добавлять не нужно.' },
-  { path: '/dashboard/web-analytics', capability: 'web_analytics', title: 'Аналитика сайта входит в тариф «Карты»', hint: 'Установите tracker-скрипт и получите первые события поведения пользователей.', previewItems: ['Посещения и источники трафика', 'Звонки, формы и переходы в мессенджеры', 'Статус подключения tracker-скрипта'], nextAction: 'После подключения главным шагом будет установка скрипта на сайт.' },
-  { path: '/dashboard/finance', capability: 'finance', title: 'Финансы входят в тариф «Управление»', hint: 'Импорт, показатели и рекомендации по выручке доступны на старшем тарифе.', previewItems: ['Выручка, расходы и маржа', 'Динамика по периодам', 'Точки, где бизнес теряет деньги'], nextAction: 'После оплаты вы вернётесь сюда и загрузите первые продажи.' },
-  { path: '/dashboard/work-journal', capability: 'operator', title: 'Рабочий журнал', hint: 'Работа команды через Оператора', previewItems: ['Наблюдения', 'Рекомендации', 'Правила владельца'], nextAction: 'Выберите доступный тариф управления.' },
-  { path: '/dashboard/average-ticket', capability: 'average_ticket', title: 'Средний чек входит в тариф «Управление»', hint: 'Пакеты услуг и сценарии допродажи доступны на старшем тарифе.', previewItems: ['Пары основных и дополнительных услуг', 'Пакеты с прозрачной выгодой', 'Метрики роста среднего чека'], nextAction: 'После оплаты LocalOS соберёт первую матрицу из текущих услуг.' },
-  { path: '/dashboard/content', capability: 'social_content', title: 'Контент для соцсетей входит в тариф «Управление»', hint: 'Контент-планы, адаптация под каналы и контролируемое размещение доступны на тарифе «Управление». Новости для карточек входят в тариф «Карты» и открываются в разделе «Карты и отзывы».', previewItems: ['Календарь публикаций по каналам', 'Черновики в формате каждой площадки', 'Проверка и ручное подтверждение размещения'], nextAction: 'После оплаты вы вернётесь к контент-плану и выберете первый канал.' },
-  { path: '/dashboard/ai-chat-promotion', capability: 'ai_visibility', title: 'AI-видимость входит в тариф «Привлечение»', hint: 'Проверки и рекомендации по AI-выдаче входят в контур привлечения.', previewItems: ['Проверка упоминаний бизнеса', 'Недостающие факты для AI-ответов', 'План роста видимости'], nextAction: 'После оплаты вернём вас к первой проверке AI-выдачи.' },
-  { path: '/dashboard/influencers/operations', capability: 'influencers', title: 'Полная работа с инфлюенсерами входит в тариф «Привлечение»', hint: 'Откроются сообщения, каналы, размещения и подтверждённая отправка.', previewItems: ['Подбор локальных авторов', 'Предложение и черновики сообщений', 'Статусы размещений'], nextAction: 'Откройте тариф, чтобы продолжить работу с выбранными авторами.' },
-  { path: '/dashboard/operator', capability: 'operator', title: 'Оператор входит в тариф «Управление»', hint: 'Единый рабочий центр задач и запусков доступен на старшем тарифе.', previewItems: ['Единая очередь задач', 'Черновики с ручным подтверждением', 'Журнал запусков и ошибок'], nextAction: 'После оплаты Оператор покажет первую задачу, которая требует вашего решения.' },
-  { path: '/dashboard/telegram-radar', capability: 'telegram_radar', title: 'Telegram-радар входит в тариф «Карты»', hint: 'Сбор отраслевых публикаций доступен вместе с работой над карточкой.', previewItems: ['Темы, которые обсуждают в вашей отрасли', 'Новые возможности и риски', 'Краткая ежедневная сводка'], nextAction: 'После оплаты сохраним ваши ключевые темы и запустим сбор.' },
-  { path: '/dashboard/agents', capability: 'agents', title: 'Автоматизация входит в тариф «Управление»', hint: 'Настройка и запуск автоматизаций доступны на старшем тарифе.', previewItems: ['Задачи по расписанию', 'Результаты и статусы', 'Ручные подтверждения важных шагов'], nextAction: 'После оплаты выберите первую повторяющуюся задачу для настройки.' },
-  { path: '/dashboard/chats', capability: 'chats', title: 'Рабочие чаты входят в тариф «Управление»', hint: 'Подключение и обработка сообщений доступны на старшем тарифе.', previewItems: ['Входящие диалоги в одной очереди', 'Черновики ответов', 'Статус канала и ручная отправка'], nextAction: 'После оплаты подключите первый канал и проверьте тестовый диалог.' },
+  { path: '/dashboard/progress', capability: 'progress', title: 'Прогресс', previewItems: ['Одна приоритетная задача', 'Прогресс недели', 'Сравнение до и после'] },
+  { path: '/dashboard/card', capability: 'maps', title: 'Работа с картами', previewItems: ['Проверка заполненности и свежести карточки', 'Сводка отзывов и услуг', 'План первых улучшений'] },
+  { path: '/dashboard/web-analytics', capability: 'web_analytics', title: 'Аналитика сайта', previewItems: ['Посещения и источники трафика', 'Звонки, формы и переходы в мессенджеры', 'Статус подключения tracker-скрипта'] },
+  { path: '/dashboard/finance', capability: 'finance', title: 'Финансы', previewItems: ['Выручка, расходы и маржа', 'Динамика по периодам', 'Точки, где бизнес теряет деньги'] },
+  { path: '/dashboard/work-journal', capability: 'operator', title: 'Рабочий журнал', previewItems: ['Наблюдения', 'Рекомендации', 'Правила владельца'] },
+  { path: '/dashboard/average-ticket', capability: 'average_ticket', title: 'Средний чек', previewItems: ['Пары основных и дополнительных услуг', 'Пакеты с прозрачной выгодой', 'Метрики роста среднего чека'] },
+  { path: '/dashboard/content', capability: 'social_content', title: 'Контент для соцсетей', previewItems: ['Календарь публикаций по каналам', 'Черновики в формате каждой площадки', 'Проверка и ручное подтверждение размещения'] },
+  { path: '/dashboard/ai-chat-promotion', capability: 'ai_visibility', title: 'AI-видимость', previewItems: ['Проверка упоминаний бизнеса', 'Недостающие факты для AI-ответов', 'План роста видимости'] },
+  { path: '/dashboard/influencers/operations', capability: 'influencers', title: 'Полная работа с инфлюенсерами', previewItems: ['Подбор локальных авторов', 'Предложение и черновики сообщений', 'Статусы размещений'] },
+  { path: '/dashboard/operator', capability: 'operator', title: 'Оператор', previewItems: ['Единая очередь задач', 'Черновики с ручным подтверждением', 'Журнал запусков и ошибок'] },
+  { path: '/dashboard/telegram-radar', capability: 'telegram_radar', title: 'Telegram-радар', previewItems: ['Темы, которые обсуждают в вашей отрасли', 'Новые возможности и риски', 'Краткая ежедневная сводка'] },
+  { path: '/dashboard/agents', capability: 'agents', title: 'Автоматизация', previewItems: ['Задачи по расписанию', 'Результаты и статусы', 'Ручные подтверждения важных шагов'] },
+  { path: '/dashboard/chats', capability: 'chats', title: 'Рабочие чаты', previewItems: ['Входящие диалоги в одной очереди', 'Черновики ответов', 'Статус канала и ручная отправка'] },
 ];
 
-const LockedSectionPreview = ({ section, currentTierName, paywallHref }: { section: PaidDashboardSection; currentTierName: string; paywallHref: string }) => {
+export function LockedSectionPreview({ section, paywallHref, paid }: {
+  section: PaidDashboardSection; paywallHref: string; paid: boolean;
+}) {
   const { language } = useLanguage();
   const destination = workDestinations.find(item => item.path === section.path);
-  return (
-  <section className="space-y-5" aria-labelledby="locked-section-title">
+  const [, , preview, , choose] = dashboardPlanCopy[language];
+  const ru = language === 'ru';
+  return <section className="space-y-5" aria-labelledby="locked-section-title">
     <DashboardPageHeader title={destination ? workNavigationCopy(language).label(destination.id) : section.title} />
-    <div className="max-w-4xl rounded-2xl border border-border bg-card p-5 sm:p-6">
-      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-        <span className="rounded-full bg-slate-100 px-3 py-1.5">Сейчас: {currentTierName}</span>
-        <span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-800">Откроется после повышения</span>
-      </div>
-      <h2 id="locked-section-title" className="mt-4 text-balance text-lg font-medium text-foreground">{section.title}</h2>
-      <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-slate-600 sm:text-base">{section.hint}</p>
-
-      <div className="mt-7 grid gap-3 sm:grid-cols-3" aria-label="Пример результата">
-        {section.previewItems.map(item => (
-          <div key={item} className="rounded-2xl bg-slate-50 p-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.05)]">
-            <p className="mt-2 text-pretty text-sm font-semibold leading-5 text-slate-800">{item}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="relative mt-4 overflow-hidden rounded-2xl bg-slate-50 p-4" aria-hidden="true">
-        <div className="space-y-3 opacity-45 blur-[3px]">
-          <div className="h-4 w-2/3 rounded-full bg-slate-300" />
-          <div className="h-16 rounded-xl bg-slate-200" />
-          <div className="h-16 rounded-xl bg-slate-200" />
-        </div>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-white/80" />
-      </div>
-
-      <div className="mt-6 rounded-2xl bg-slate-950 p-5 text-white sm:flex sm:items-center sm:justify-between sm:gap-6">
-        <div>
-          <p className="text-sm font-semibold">Следующий шаг</p>
-          <p className="mt-1 max-w-xl text-pretty text-sm leading-6 text-slate-300">{section.nextAction}</p>
-        </div>
-        <a href={paywallHref} className="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-white px-4 text-sm font-bold text-slate-950 transition-[background-color,scale] duration-150 hover:bg-slate-100 active:scale-[0.96] sm:mt-0">
-          Выбрать подходящий тариф
-        </a>
+    <div className="max-w-3xl space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <h2 id="locked-section-title" className="text-lg font-normal">{paid
+        ? (ru ? 'Проверьте права на этот раздел' : 'Check your access to this section')
+        : subscriptionPlanCopy(language).subtitle}</h2>
+      {paid ? <p className="text-sm text-muted-foreground">{ru ? 'Обратитесь к владельцу кабинета.' : 'Contact the account owner.'}</p> : <>
+        {ru && <ul className="list-disc space-y-1 pl-5 text-sm" aria-label={preview}>
+          {section.previewItems.map(item => <li key={item}>{item}</li>)}
+        </ul>}
+        <p className="text-sm text-muted-foreground">{ru ? 'После оплаты вернём вас в этот раздел.' : 'You’ll return to this section after payment.'}</p>
+      </>}
+      <div className="flex flex-wrap gap-2">
+        {!paid && <Button asChild className="min-h-11 font-normal"><a href={paywallHref}>{choose}</a></Button>}
+        <Button asChild variant="outline" className="min-h-11 font-normal"><a href="/dashboard/today">
+          {ru ? 'К результатам на «Сегодня»' : 'Back to Today'}
+        </a></Button>
       </div>
     </div>
-  </section>
-  );
-};
+  </section>;
+}
 
 const DashboardWorkspace = () => {
   const location = useLocation();
@@ -449,7 +435,7 @@ const DashboardWorkspace = () => {
               {shouldLockPaidSection && prepared.active ? null : shouldLockPaidSection && lockedPaidSection ? (
                 <LockedSectionPreview
                   section={lockedPaidSection}
-                  currentTierName={sectionAccess?.tierName || 'Без тарифа'}
+                  paid={currentBusiness?.subscription_access?.active === true}
                   paywallHref={paywallHref}
                 />
               ) : (

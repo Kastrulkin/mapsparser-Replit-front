@@ -37,15 +37,15 @@ describe('subscription capability matrix', () => {
     expect(getCapabilityAccessForBusiness(business('starter'), 'maps.news').allowed).toBe(true);
     expect(getCapabilityAccessForBusiness(business('starter'), 'telegram_radar').allowed).toBe(true);
     expect(getCapabilityAccessForBusiness(business('starter'), 'web_analytics').allowed).toBe(true);
-    expect(getCapabilityAccessForBusiness(business('starter'), 'influencers').allowed).toBe(false);
-    expect(getCapabilityAccessForBusiness(business('starter'), 'social_content').allowed).toBe(false);
+    expect(getCapabilityAccessForBusiness(business('starter'), 'influencers').allowed).toBe(true);
+    expect(getCapabilityAccessForBusiness(business('starter'), 'social_content').allowed).toBe(true);
   });
 
-  it('opens acquisition but not management on Acquisition', () => {
+  it('opens all features on Acquisition', () => {
     expect(getCapabilityAccessForBusiness(business('professional'), 'partnerships').allowed).toBe(true);
     expect(getCapabilityAccessForBusiness(business('professional'), 'ai_visibility').allowed).toBe(true);
-    expect(getCapabilityAccessForBusiness(business('professional'), 'finance').allowed).toBe(false);
-    expect(getCapabilityAccessForBusiness(business('professional'), 'average_ticket').allowed).toBe(false);
+    expect(getCapabilityAccessForBusiness(business('professional'), 'finance').allowed).toBe(true);
+    expect(getCapabilityAccessForBusiness(business('professional'), 'average_ticket').allowed).toBe(true);
   });
 
   it('opens management for concierge, promo, elite and the enterprise alias', () => {

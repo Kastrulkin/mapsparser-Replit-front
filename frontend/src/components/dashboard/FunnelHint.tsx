@@ -1,3 +1,5 @@
+import { listingNextStep } from './listingNextStep';
+import { RegistrationPreview } from '@/pages/dashboard/RegistrationResult';
 import { AccessNext, type AccessChoice } from './MapAccessChoice';
 import { registrationWorking, TodayRegistrationMapCheck, type RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -27,7 +29,7 @@ type Order = {
   preview?: { report: ListingReport; proof: string } | null;
 };
 export type ListingReviewStage = 'pending' | 'next' | 'done' | null;
-type ReviewListener = (stage: ListingReviewStage, hasReportWork: boolean) => void;
+type ReviewListener = (stage: ListingReviewStage, hasReportWork: boolean, hintsEnabled: boolean) => void;
 type Payload = { map_work?: MapWorkOverview; enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
 export type FunnelHintScope = {
   currentBusinessId?: string | null;
@@ -157,11 +159,17 @@ function offerDescription(offer: Offer, ru: boolean) {
 }
 
 function ChatCheck({ business, ru, children }: {
-  business: string; ru: boolean; children: (showing: boolean, check?: RegistrationMapCheck | null) => ReactNode;
+  business: string; ru: boolean; children: (showing: boolean, check?: RegistrationMapCheck | null, listener?: ReviewListener) => ReactNode;
 }) {
   const [check, setCheck] = useState<RegistrationMapCheck | null>();
   const [revision, setRevision] = useState(0);
   const working = registrationWorking(check);
+  const [reported, setReported] = useState<boolean>();
+  const [quiet, setQuiet] = useState(false);
+  const onReport = useCallback<ReviewListener>((stage, _hasWork, enabled) => {
+    setReported(stage === 'next' || stage === 'done');
+    setQuiet(!enabled);
+  }, []);
   useEffect(() => {
     if (check !== undefined && !working) return;
     const controller = new AbortController();
@@ -186,15 +194,16 @@ function ChatCheck({ business, ru, children }: {
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [business, check, working, revision]);
   return <>
-    {check && <TodayRegistrationMapCheck key={check.id} inChat check={check} businessId={business} ru={ru}
+    {check && (reported === false || !featureFlags.funnelHints || working || check.status !== 'completed'
+      || (reported === undefined && !check.result?.analysis?.price_quality)) && <TodayRegistrationMapCheck key={check.id} inChat quiet={quiet} check={check} businessId={business} ru={ru}
       onUpdate={setCheck} refresh={() => { setCheck(undefined); setRevision(n => n + 1); }} />}
-    {children(Boolean(check) || check === undefined, check)}
+    {children(Boolean(check) || check === undefined, check, onReport)}
   </>;
 }
 
-export function FunnelHint({ surface, automaticReview = false, registrationChat = false, suppressOffer = false, refreshKey, fallback, scope: panelScope, onListingReview, compact = false, active = true, listingShown = false }: {
+export function FunnelHint({ surface, automaticReview = false, registrationChat = false, registration, attention = false, suppressOffer = false, refreshKey, fallback, scope: panelScope, onListingReview, compact = false, active = true, listingShown = false }: {
   automaticReview?: boolean;
-  registrationChat?: boolean;
+  registrationChat?: boolean; registration?: RegistrationMapCheck | null; attention?: boolean;
   listingShown?: boolean;
   active?: boolean;
   compact?: boolean;
@@ -208,16 +217,16 @@ export function FunnelHint({ surface, automaticReview = false, registrationChat 
   const business = scope?.currentBusinessId;
   if (!active || !business || scope.demoMode || scope.user?.demo_mode
       || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return <>{fallback}</>;
-  const renderHint = (showing: boolean, check?: RegistrationMapCheck | null) => !featureFlags.funnelHints ? (showing ? null : fallback) :
-    <ScopedFunnelHint automaticReview={automaticReview || showing} welcome={check}
+  const renderHint = (showing: boolean, check?: RegistrationMapCheck | null, listener?: ReviewListener) => !featureFlags.funnelHints ? (showing ? null : fallback) :
+    <ScopedFunnelHint automaticReview={automaticReview || showing} welcome={check ?? registration} attention={attention}
       key={`${business}:${surface}:${refreshKey || ''}:${check?.id || ''}:${registrationWorking(check) ? 'working' : 'ready'}`} business={business} surface={surface}
-    compact={compact} listingShown={listingShown} onListingReview={onListingReview} inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={showing ? undefined : fallback} />;
+    compact={compact} listingShown={listingShown} onListingReview={listener || onListingReview} inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={showing ? undefined : fallback} />;
   return registrationChat ? <ChatCheck key={business} business={business} ru={language === 'ru'}>{renderHint}</ChatCheck> : renderHint(false);
 }
 
-function ScopedFunnelHint({ automaticReview, welcome, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown }: {
+function ScopedFunnelHint({ automaticReview, welcome, attention, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown }: {
   automaticReview: boolean;
-  welcome?: RegistrationMapCheck | null;
+  welcome?: RegistrationMapCheck | null; attention: boolean;
   listingShown: boolean;
   compact: boolean;
   onListingReview?: ReviewListener;
@@ -258,7 +267,7 @@ function ScopedFunnelHint({ automaticReview, welcome, business, surface, ru, sup
   // Keep the next step attached to its verified report even when Today has a higher priority.
   const reportFollowup = surface === 'today' && first?.result && data?.offer?.kind === 'review_replies';
   const redundant = automaticReview && data?.offer?.kind === 'review_first_results';
-  const analysis = welcome?.result?.analysis;
+  const analysis = !welcome?.business_id || welcome.business_id === business ? welcome?.result?.analysis : undefined;
   // When the welcome check has already supplied drafts, offer only the existing
   // priority report. Never prompt the owner to rerun setup or write the same replies.
   const priorityReview = redundant && inChat && surface === 'progress' && !suppressOffer && !first
@@ -289,7 +298,7 @@ function ScopedFunnelHint({ automaticReview, welcome, business, surface, ru, sup
     : drafting || batch?.items.length || data?.offer?.kind === 'review_replies' || data?.orders.some(order => order.offer.kind === 'review_replies' && order.status !== 'completed') ? 'next' : 'done';
 
   useEffect(() => {
-    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work));
+    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work), data?.enabled !== false);
   }, [onListingReview, phase, data]);
 
   const refresh = useCallback(async (changed = false) => {
@@ -388,23 +397,51 @@ function ScopedFunnelHint({ automaticReview, welcome, business, surface, ru, sup
     return <>{fallback}</>;
   }
 
+  const allDrafts = !analysis?.working && welcome?.status === 'completed' ? analysis?.drafts || 0 : 0;
+  const showAll = Boolean(allDrafts && (!batch?.items.length || allDrafts > batch.items.length));
+  const step = listingNextStep({
+    blocked: attention || data.orders.some(order => order.status === 'blocked') ||
+      data.map_work?.orders.some(order => order.status === 'blocked'),
+    working: trackingMaps || requested || pending,
+    hints: data.enabled, quality: first?.result?.price_quality,
+    mapOffer: Boolean(data.map_work?.offers.length), changes: first?.result?.changes,
+    replies: allDrafts || batch?.items.length,
+  });
+  const otherResults = first?.result && <>
+    {data.map_work && <TodayMapWork part="report" quiet={step !== 'services'} data={data.map_work} ru={ru}
+      submit={request => change({ action: 'report_map_work', report_id: first.id, request })} />}
+    {batch && <ListingReplies key={first.id} batch={batch} totalDrafts={allDrafts} secondary={step !== 'replies'} branch={first.result.title} ru={ru} busy={busy}
+      requested={requested} onPublish={(selected, version, confirmation) => change({
+        action: 'request_publication', kind: 'review_replies', version, selected, confirmation,
+      })} />}
+    {showAll && welcome && <div className="pt-2">
+      <RegistrationPreview businessId={business} inChat={inChat} ru={ru} id={welcome.id}
+        endpoint={'/operator/today/registration-map-check?business_id=' + encodeURIComponent(business)}
+        branch={first.result.title} secondary={Boolean(batch?.items.length) || step !== 'replies'}
+        label={ru ? allDrafts === 1 ? 'Посмотреть ответ' : 'Все ' + counted(allDrafts, 'ответ', 'ответа', 'ответов') : 'All draft replies · ' + allDrafts} />
+    </div>}
+  </>;
   const content = <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
     {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
       {first?.result && <div className="py-4">
         <FirstListingReport key={first.id} report={first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru}
-          onServicesChanged={surface === 'today' ? () => {
+          quietQuality={data.enabled === false || step === 'attention' || step === 'tracking'} inlineReplies={allDrafts}
+          onServicesChanged={() => {
             void refresh(true);
             listingChannel.current?.postMessage('services');
-          } : undefined}
+          }}
           servicePreview={data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
             || data.map_work?.orders.some(item => item.offer.kind === 'update_yandex_services' && item.status !== 'cancelled')} />
-        {data.map_work && <TodayMapWork part="report" data={data.map_work} ru={ru}
-          submit={request => change({ action: 'report_map_work', report_id: first.id, request })} />}
-        {batch && <ListingReplies key={first.id} batch={batch} branch={first.result.title} ru={ru} busy={busy}
-          requested={requested} onPublish={(selected, version, confirmation) => change({
-            action: 'request_publication', kind: 'review_replies', version, selected, confirmation,
-          })} />}
+        {step === 'price' && Boolean(data.map_work?.offers.length || batch?.items.length || showAll) && !data.map_work?.orders.length
+          ? <details className="mt-3 border-t border-border text-sm">
+            <summary className="min-h-11 cursor-pointer py-3">{ru
+              ? 'Также готовы' + (data.map_work?.offers.some(item => item.kind === 'update_yandex_services') ? ' · правки услуг' : '')
+                + (data.map_work?.offers.some(item => item.kind !== 'update_yandex_services') ? ' · карты' : '')
+                + (allDrafts || batch?.items.length ? ' · ответы на отзывы' : '')
+              : 'More results'}</summary>
+            {otherResults}
+          </details> : otherResults}
       </div>}
       {data.orders.filter(order => !order.result).map(order => <div key={order.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
         <div className="min-w-0">

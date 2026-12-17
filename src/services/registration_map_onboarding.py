@@ -219,6 +219,8 @@ def _registration_analysis(cursor, job, preview):
     """A read-only summary for both surfaces. Never start work or infer an approval from a view."""
     cursor.execute("""
         SELECT s.data->'services' items, s.data->>'seo_dirty' dirty,
+               s.data->'price_review' price_review, s.data->'sources' quality_sources,
+               s.data->>'seo_prepared' prepared, s.data->'service_ai'->>'state' editor_state,
                s.data->'service_ai'->>'regional_checked' regional_checked,
                s.data->'completion'->'stages'->'seo'->>'processed' processed,
                (EXISTS (SELECT 1 FROM operator_async_jobs j
@@ -254,6 +256,13 @@ def _registration_analysis(cursor, job, preview):
     summary = dict(working=bool(setup['working']), unanswered=len(unanswered), drafts=len(drafts),
                    changes=len(changes))
     if items and len(items) == len(setup['items']) and setup['dirty'] != 'true':
+        if (not summary['working'] and setup.get('editor_state') not in ('pending', 'queued')
+                and (setup.get('prepared') == 'true' or setup.get('editor_state') == 'ready')):
+            from services import service_price_quality
+            quality = service_price_quality.analyze(items, business=job['business_id'],
+                answers=setup.get('price_review'), sources=setup.get('quality_sources'))
+            if quality:
+                summary['price_quality'] = quality
         if setup['processed'] == str(len(items)):
             summary['checked'] = len(items)
         if setup['regional_checked'] == str(len(items)):

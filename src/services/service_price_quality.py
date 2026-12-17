@@ -31,7 +31,8 @@ def _groups(items):
                 or re.fullmatch(r'(?:цена|стоимость|длительность|продолжительность)\b[\s\d₽.,—–-]+', description)):
             continue
         group = (row.get('source_business_id'), row.get('source_url'), _normalized(row.get('category')),
-                 _normalized(str(row.get('price_text') or '')), description)
+                 _normalized(str(row.get('price_text') or '')), row.get('currency'),
+                 row.get('price_min'), row.get('price_max'), description)
         groups[group].append(i)
     return [indices for indices in groups.values() if len(indices) > 1]
 
@@ -130,22 +131,135 @@ def duration_proposal(row):
                 reason='Использовали подтверждённую вами длительность и убрали противоречие во времени.')
 
 
-def analyze(items):
+def _stamp(kind, rows, business):
+    fields = ('key', 'original', 'description', 'category', 'source_business_id', 'source_url',
+              'service_id', 'price_text', 'price_min', 'price_max', 'currency')
+    snapshot = [[row.get(field) for field in fields] for row in rows]
+    return sha256(json.dumps([business, kind, snapshot], ensure_ascii=False, default=str).encode()).hexdigest()
+
+
+def _ruble_price(text):
+    if not isinstance(text, str) or len(text) > 32:
+        return None
+    match = re.fullmatch(r'(от )?([1-9]\d{0,7}|[1-9]\d{0,2}(?: \d{3}){1,2})(?:[.,](\d{1,2}))?(?: ?(?:₽|руб\.?|RUB))?',
+                         ' '.join(text.lower().split()), re.I)
+    if not match:
+        return None
+    whole = match[2].replace(' ', '')
+    if len(whole) > 8:
+        return None
+    fraction = (match[3] or '').ljust(2, '0')
+    return (match[1] or '') + whole + (',' + fraction if fraction != '00' else '') + ' ₽'
+
+
+def _reference_prices(sources, business):
+    """Only compare observed prices from this branch's own non-competing sources."""
+    candidates = defaultdict(set)
+    if not business or not isinstance(sources, dict):
+        return candidates
+    for source in sources.values():
+        if (not isinstance(source, dict) or source.get('status') != 'ready' or source.get('competitor')
+                or (source.get('source_business_id') or business) != business
+                or source.get('kind') not in ('website', 'map')
+                or (source.get('business_id') or business) != business):
+            continue
+        for row in source.get('catalog') or []:
+            if (not isinstance(row, dict) or (row.get('source_business_id') or business) != business
+                    or (row.get('business_id') or business) != business or row.get('competitor')
+                    or row.get('price_conflict') or row.get('currency') not in (None, '', 'RUB', '₽')):
+                continue
+            price = _ruble_price(row.get('price_text') or row.get('reference_price'))
+            if price and price not in ('1 ₽', 'от 1 ₽'):
+                candidates[_normalized(row.get('name'))].add((
+                    _normalized(row.get('category')), price, source['kind'], source.get('url') or ''))
+    return candidates
+
+
+def _decision(kind, rows, business, answers, **details):
+    source = _stamp(kind, rows, business)
+    prior = answers.get(source) or {}
+    return dict(kind=kind, source=source, names=[row['original'] for row in rows],
+                choice=prior.get('choice'), amount=prior.get('amount'), **details)
+
+
+def analyze(items, *, business=None, answers=None, sources=None):
+    items = [row for row in items if isinstance(row, dict) and (
+        not business or ((row.get('source_business_id') or business) == business
+                         and (row.get('business_id') or business) == business))]
     groups = _groups(items)
+    keys = defaultdict(int)
+    names = defaultdict(int)
+    for row in items:
+        keys[row.get('key')] += 1
+        names[_normalized(row.get('original'))] += 1
+
+    def actionable(row):
+        return row.get('key') and keys[row['key']] == 1 and _editable(row)
+
+    answers = answers or {}
+    references = _reference_prices(sources or {}, business)
     result = dict(duplicates=[[items[i]['original'] for i in group] for group in groups],
-                  prices=[], missing=[], search_titles=[], durations=[])
+                  prices=[], missing=[], search_titles=[], durations=[], decisions=[])
+    for group in groups:
+        rows = [items[i] for i in group]
+        if not all(actionable(row) for row in rows):
+            continue
+        titles = {re.split(r' (?:на|у метро|метро|рядом с метро) ', row['original'], maxsplit=1)[0] for row in rows}
+        title = rows[0]['original']
+        if len(titles) == 1 and any(' метро ' in row['original'] for row in rows):
+            base = next(iter(titles))
+            if base.strip() and not names[_normalized(base)]:
+                title = base
+        result['decisions'].append(_decision('duplicate', rows, business, answers, title=title,
+            description=rows[0]['description'], price=rows[0].get('price_text')))
     for row in items:
         if not _public(row):
             continue
         name = row['original']
         price = str(row.get('price_text') or '').strip()
-        if re.fullmatch(r'(?:от\s+)?1(?:[.,]00?)?\s*(?:₽|руб\.?|RUB)?', price, re.I):
+        if (row.get('currency') in (None, '', 'RUB', '₽')
+                and re.fullmatch(r'(?:от\s+)?1(?:[.,]00?)?\s*(?:₽|руб\.?|RUB)?', price, re.I)):
             result['prices'].append(name)
+            if actionable(row):
+                category = _normalized(row.get('category'))
+                matches = [(amount, kind) for group, amount, kind, url in references[_normalized(name)]
+                           if (not group or not category or category == group)
+                           and (not url or url != row.get('source_url'))]
+                distinct = {amount for amount, _ in matches}
+                unique = len(distinct) == 1 and names[_normalized(name)] == 1
+                suggestion = next(iter(distinct)) if unique else None
+                origin = 'website' if any(kind == 'website' for _, kind in matches) else 'map'
+                result['decisions'].append(_decision('price', [row], business, answers,
+                    price='от 1 ₽' if price.lower().startswith('от') else '1 ₽', suggestion=suggestion, origin=origin if suggestion else None,
+                    conflicting=len(distinct) > 1))
         if not (row.get('description') or '').strip() and not row.get('proposed_description'):
             result['missing'].append(name)
         if re.search(r'\bрядом$|^(?:салон красоты|парикмахерская)\s+', name, re.I):
             result['search_titles'].append(name)
         options = duration_options(row)
-        if options:
+        if options and actionable(row):
             result['durations'].append(dict(options, choice=resolution(row, options)))
     return result if any(result.values()) else None
+
+
+def save_decision(data, business, payload, actor_id):
+    quality = analyze(data.get('services') or [], business=business,
+                      sources=data.get('sources'), answers=data.get('price_review'))
+    current = next((item for item in (quality or {}).get('decisions', [])
+                    if item['source'] == payload.get('source')), None)
+    if not current:
+        return False
+    choice = payload.get('choice')
+    allowed = ('merge', 'keep', 'later') if current['kind'] == 'duplicate' else ('price', 'confirm', 'later')
+    if choice not in allowed:
+        raise ValueError('Выберите решение для этой позиции.')
+    answer = dict(choice=choice, actor_id=actor_id, names=current['names'])
+    if choice == 'price':
+        amount = _ruble_price(payload.get('amount'))
+        if not amount or amount in ('1 ₽', 'от 1 ₽'):
+            raise ValueError('Введите стоимость в рублях или подтвердите цену 1 ₽ отдельно.')
+        answer.update(amount=amount, original_price=current['price'])
+    if choice == 'merge':
+        answer.update(title=current['title'], description=current['description'], aliases=current['names'])
+    data.setdefault('price_review', {})[current['source']] = answer
+    return True

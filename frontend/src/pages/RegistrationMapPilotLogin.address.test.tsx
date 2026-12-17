@@ -17,6 +17,8 @@ afterEach(() => {
 it.each([
   'Санкт-Петербург, улица Савушкина, 127',
   'улица Савушкина, 127',
+  'улица Савушкина, 127, Санкт-Петербург',
+  'Санкт-Петербург, улица Савушкина, 127, Санкт-Петербург',
 ])('shows the city once in the result and after selection for %s', async address => {
   const fetchMock = vi.fn()
     .mockResolvedValueOnce({ ok: true, json: async () => ({ branches: [{

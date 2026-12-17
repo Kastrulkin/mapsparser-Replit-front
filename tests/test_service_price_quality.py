@@ -101,3 +101,62 @@ def test_registration_offer_and_report_agree_on_edits_for_one_branch():
     assert changes[0]['key'] == 'на Садовой'
     assert registration_map_onboarding.service_changes(setup, 'selected', url.replace('1234567', '7654321')) == ([], [])
     assert not registration_map_onboarding.service_changes(dict(setup, dirty='true'), 'selected', url)[1]
+
+
+def test_merge_is_a_separate_source_bound_draft_and_can_be_reconsidered():
+    text = 'Женская стрижка. Цена от 2500 ₽. Продолжительность — 40 минут.'
+    names = ['Женская стрижка на Садовой', 'Женская стрижка у метро Парк']
+    rows = [entry(name, text, 2500, key=str(i), source_business_id='point') for i, name in enumerate(names)]
+    data = dict(services=[dict(row) for row in rows])
+    issue, = service_price_quality.analyze(rows, business='point')['decisions']
+    payload = dict(source=issue['source'], choice='merge', title='Не от клиента', names=['Другая услуга'])
+    assert not service_price_quality.save_decision(data, 'other', payload, 'owner')
+    assert service_price_quality.save_decision(data, 'point', payload, 'owner')
+    stored = data['price_review'][issue['source']]
+    assert stored['title'] == 'Женская стрижка' and stored['aliases'] == names
+    assert stored['description'] == text and stored['actor_id'] == 'owner'
+    assert data['services'] == rows
+    for choice in ('keep', 'later'):
+        assert service_price_quality.save_decision(data, 'point', dict(payload, choice=choice), 'owner')
+        updated = service_price_quality.analyze(rows, business='point', answers=data['price_review'])
+        assert updated['decisions'][0]['choice'] == choice
+        assert 'aliases' not in data['price_review'][issue['source']]
+    for row in data['services']:
+        row['price_text'] = 2600
+    assert not service_price_quality.save_decision(data, 'point', payload, 'owner')
+    assert service_price_quality.analyze(data['services'], business='point', answers=data['price_review'])['decisions'][0]['choice'] is None
+
+
+def test_price_suggestion_uses_only_unique_branch_evidence():
+    row = entry('Биоботокс для волос', 'Описание процедуры', '1 ₽', key='one', category='Уход', source_url='primary')
+    price = dict(name=row['original'], category='Уход', price_text='от 2 500 ₽')
+    source = dict(kind='website', status='ready', catalog=[price])
+    def current(**sources):
+        return service_price_quality.analyze([row], sources=sources, business='point')['decisions'][0]
+    assert current(one=source)['suggestion'] == 'от 2500 ₽'
+    for other in [dict(source, competitor=True), dict(source, status='added'), dict(source, url='primary'),
+                  dict(source, business_id='other'), dict(source, source_business_id='other')]:
+        assert current(one=other)['suggestion'] is None
+    for changes in [dict(category='Пакет'), dict(currency='USD'), dict(business_id='another'),
+                    dict(source_business_id='another'), dict(name='Биоботокс'), dict(price_conflict=True)]:
+        assert current(one=dict(source, catalog=[dict(price, **changes)]))['suggestion'] is None
+    conflict = current(one=source, two=dict(source, kind='map', catalog=[dict(price, price_text='3800')]))
+    assert conflict['conflicting'] and conflict['suggestion'] is None
+    data = dict(services=[row])
+    payload = dict(source=current()['source'], choice='price')
+    for invalid in (None, '0', -1, True, '1', 'от 1.0 ₽', ' USD 200', '1e3', '999 999 999', '2–4 тысячи'):
+        with pytest.raises(ValueError):
+            service_price_quality.save_decision(data, 'point', dict(payload, amount=invalid), 'owner')
+    assert 'price_review' not in data
+    with pytest.raises(ValueError):
+        service_price_quality.save_decision(data, 'point', dict(payload, choice='merge'), 'owner')
+    assert service_price_quality.save_decision(data, 'point', dict(payload, amount='от 2 500,50'), 'owner')
+    assert data['price_review'][payload['source']]['amount'] == 'от 2500,50 ₽'
+    assert row['price_text'] == '1 ₽'
+
+
+def test_website_price_requires_one_explicit_ruble_offer():
+    offer = dict(priceCurrency='RUB', price=2700)
+    assert initial_setup_sources._website_price(dict(offers=[offer]))['reference_price'] == '2700'
+    for candidate in (None, [offer, offer], dict(price=3), dict(offer, priceCurrency='EUR'), dict(offer, price='сегодня')):
+        assert initial_setup_sources._website_price(dict(offers=candidate)) == {}

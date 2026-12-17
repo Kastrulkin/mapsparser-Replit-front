@@ -1116,3 +1116,35 @@ def test_all_services_across_leases_retry_only_missing_and_never_publish(pilot, 
     cursor.execute("SELECT payload_json FROM operator_async_jobs WHERE id=%s", (job['id'],))
     assert 'seo_work' not in cursor.fetchone()['payload_json']
     assert setup.load(cursor, HAMIK)['revision'] == row['revision'] + 1
+
+
+def test_price_decisions_are_scoped_versioned_and_do_not_apply_the_catalog(pilot):
+    from services import service_price_quality
+    client, conn = pilot
+    cursor = conn.cursor()
+    row = setup.init(cursor, JINLIAN, 'registration')
+    items = [dict(key='one', original='Ламинирование волос', description='Уход', price_text='1 ₽',
+                  source_business_id=JINLIAN, keywords=[], service_id=None, accepted=False)]
+    row['data'].update(services=items, started=True, seo_prepared=True, seo_dirty=False, saved=False)
+    setup.persist(cursor, row)
+    conn.commit()
+    before = setup.load(cursor, JINLIAN)['data']['services']
+    source = service_price_quality.analyze(before, business=JINLIAN)['decisions'][0]['source']
+    payload = dict(action='price_decision', revision=row['revision'], source=source, choice='price', amount='от 2500')
+    url = SETUP + JINLIAN
+    assert client.post(url, json=payload, headers={'X-Pilot-Actor': 'other'}).status_code == 403
+    assert client.post(url, json=dict(payload, source='stale')).status_code == 409
+    assert client.post(url, json=dict(payload, choice='merge')).status_code == 400
+    assert client.post(url, json=dict(payload, amount='0')).status_code == 400
+    for choice in ['price', 'later', 'confirm']:
+        response = client.post(url, json=dict(payload, choice=choice))
+        assert response.status_code == 200, response.get_json()
+        assert client.post(url, json=payload).status_code == 409
+        state = response.get_json()['setup']
+        payload['revision'] = state['revision']
+        assert 'price_review' not in state
+        draft = setup.load(cursor, JINLIAN)['data']
+        assert draft['services'] == before
+        answer = draft['price_review'][source]
+        assert answer['choice'] == choice
+        assert answer.get('amount') == ('от 2500 ₽' if choice == 'price' else None)

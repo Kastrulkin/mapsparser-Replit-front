@@ -28,15 +28,13 @@ MANAGEMENT_CAPABILITIES = ACQUISITION_CAPABILITIES | {
     'social_content', 'automation',
 }
 TIER_CAPABILITIES = {
-    'starter': MAPS_CAPABILITIES,
-    'professional': ACQUISITION_CAPABILITIES,
+    'starter': MANAGEMENT_CAPABILITIES,
+    'professional': MANAGEMENT_CAPABILITIES,
     'concierge': MANAGEMENT_CAPABILITIES,
     'elite': MANAGEMENT_CAPABILITIES,
     'promo': MANAGEMENT_CAPABILITIES,
 }
-CAPABILITY_MINIMUM_TIER = {capability: 'starter' for capability in MAPS_CAPABILITIES}
-CAPABILITY_MINIMUM_TIER.update({capability: 'professional' for capability in ACQUISITION_CAPABILITIES - MAPS_CAPABILITIES})
-CAPABILITY_MINIMUM_TIER.update({capability: 'concierge' for capability in MANAGEMENT_CAPABILITIES - ACQUISITION_CAPABILITIES})
+CAPABILITY_MINIMUM_TIER = {capability: 'starter' for capability in MANAGEMENT_CAPABILITIES}
 TIER_PUBLIC_NAMES = {
     'starter': 'Карты', 'professional': 'Привлечение', 'concierge': 'Управление',
     'elite': 'Elite', 'promo': 'Промо', 'trial': 'Без тарифа', 'none': 'Без тарифа',
@@ -136,7 +134,7 @@ def capability_access_payload(access: dict, capability: str) -> dict:
             'screen': 'current' if allowed else 'settings',
             'url': '/dashboard/profile?focus=subscription#subscription',
         },
-        'reason': 'Доступно для текущего тарифа.' if allowed else f'Функция входит в тариф «{minimum_name}».',
+        'reason': 'Доступно для текущего тарифа.' if allowed else 'Все функции доступны на любом активном тарифе.',
     }
 
 

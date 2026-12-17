@@ -247,3 +247,25 @@ it('offers a priority review only after the welcome data is ready and the drafts
   await waitFor(() => expect(commands).toHaveLength(1));
   expect(JSON.parse(commands[0])).toEqual({ action: 'accept', kind: offer.kind, version: offer.version });
 });
+
+
+it('replaces the welcome summary with a single completed report and keeps every draft open to trial users', async () => {
+  const items = Array.from({ length: 35 }, (_, i) => ({ id: String(i), text: 'Отзыв ' + i, reply: 'Ответ на отзыв ' + i, rating: 5 }));
+  const registration = { id: 'welcome', business_id: 'point', status: 'completed',
+    result: { details_status: 'ready', reviews: 75, services: 63,
+      analysis: { working: false, drafts: 35, unanswered: 35, changes: 56, edits: [], replies: items } } };
+  const result = { title: 'Оливер', address: 'Савушкина, 127', confirmed_at: '2026-12-17T10:00:00Z',
+    texts: 75, services: 63, changes: 56, unanswered: 35, priority: 4, automatic: true };
+  request.mockImplementation(async path => path.includes('funnel-hints') ? {
+    offer: null, orders: [{ id: 'done', status: 'completed', requires_report: true, result,
+      offer: { kind: 'review_first_results' }, replies: { state: 'ready', items: items.slice(0, 10) } }],
+  } : { registration_map_check: registration });
+  render(<MemoryRouter><FunnelHint registrationChat surface="progress" scope={{ currentBusinessId: 'point' }} /></MemoryRouter>);
+  const all = await screen.findByRole('button', { name: 'Все 35 ответов' });
+  expect(screen.getByText('Сначала 10 из 35 готовых ответов')).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Открыть отзывы без ответа' })).toBeNull();
+  await waitFor(() => expect(screen.queryByText('Посмотреть результат')).toBeNull());
+  fireEvent.click(all);
+  expect(await screen.findByText('Ответ на отзыв 34')).toBeVisible();
+  expect(request.mock.calls.every(([, init]) => !init?.method || init.method === 'GET')).toBe(true);
+});

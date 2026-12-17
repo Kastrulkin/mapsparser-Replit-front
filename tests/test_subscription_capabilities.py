@@ -13,17 +13,10 @@ def capabilities(tier: str, status: str = 'active', ends_at=None, is_superadmin:
     return set(access['capabilities'])
 
 
-def test_starter_only_opens_maps_radar_and_web_analytics():
-    available = capabilities('starter')
-    assert {'maps', 'maps.news', 'telegram_radar', 'web_analytics'} <= available
-    assert {'partnerships', 'influencers', 'automation', 'average_ticket'}.isdisjoint(available)
-
-
-def test_professional_adds_acquisition_without_management():
-    available = capabilities('professional')
-    assert {'maps', 'partnerships', 'influencers', 'ai_visibility'} <= available
-    assert {'finance', 'average_ticket', 'agents'}.isdisjoint(available)
-    assert 'operator' in available
+def test_every_active_paid_tier_supports_the_same_work():
+    for tier in ('starter','professional','concierge','elite'):
+        assert capabilities(tier) == capabilities('concierge')
+        assert {'maps.reviews', 'social_content', 'finance', 'operator', 'team_work'} <= capabilities(tier)
 
 
 def test_concierge_elite_promo_and_legacy_enterprise_open_management():
@@ -60,8 +53,8 @@ def test_payment_required_payload_names_minimum_tier():
     assert payload['allowed'] is False
     assert payload['code'] == 'payment_required'
     assert payload['payment_required'] is True
-    assert payload['required_tier'] == 'professional'
-    assert payload['required_tier_name'] == 'Привлечение'
+    assert payload['required_tier'] == 'starter'
+    assert payload['required_tier_name'] == 'Карты'
 
 
 def test_content_pilot_only_opens_content_for_exact_business(monkeypatch):

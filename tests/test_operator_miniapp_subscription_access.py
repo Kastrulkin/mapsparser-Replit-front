@@ -51,28 +51,33 @@ def test_unpaid_business_does_not_expose_paid_miniapp_modules():
     )
 
 
-def test_starter_opens_maps_radar_reviews_and_progress_only():
+def test_starter_opens_maps_radar_reviews_and_progress():
     navigation = _navigation("starter")
 
     for key in ("cards", "services", "reviews", "progress", "feed", "community_sources"):
         assert navigation[key]["status"] == "available"
     assert navigation['operator']['status'] == 'available'
+    for key in ("content", "finance", "partnerships", "influencers"):
+        assert navigation[key]["status"] == "available"
+
+
+def test_trial_keeps_operations_closed_and_allows_preview():
+    navigation = _navigation("trial")
     for key in ("content", "finance"):
         assert navigation[key]["status"] == "read_only"
         assert navigation[key]["preview_available"] is True
     for key in ("partnerships", "influencers"):
-        assert navigation[key]["status"] == "available"
         assert navigation[key]["available_actions"] == ["browse", "shortlist"]
-        assert navigation[key]["operations_access"]["required_tier"] == "professional"
+        assert navigation[key]["operations_access"]["required_tier"] == "starter"
 
 
-def test_professional_opens_acquisition_but_not_management():
+def test_professional_opens_acquisition_and_management():
     navigation = _navigation("professional")
 
     assert navigation["partnerships"]["status"] == "available"
     assert navigation["influencers"]["status"] == "available"
-    assert navigation["finance"]["status"] == "read_only"
-    assert navigation["content"]["required_tier_name"] == "Управление"
+    assert navigation["finance"]["status"] == "available"
+    assert navigation["content"]["status"] == "available"
     assert navigation["operator"]["status"] == "available"
 
 
@@ -113,7 +118,7 @@ def test_mobile_actions_map_to_the_same_capabilities_as_navigation():
 
 
 def test_today_and_workspace_payloads_drop_closed_module_items():
-    access = build_subscription_capabilities(tier="starter", status="active")
+    access = {"capabilities": ["maps", "operator"]}
     payload = {
         "items": [
             {"id": "maps", "screen": "cards", "title": "Обновить карточку"},
@@ -143,9 +148,9 @@ def test_today_keeps_locked_journey_visible_but_removes_paid_commands():
     decorated = _decorate_mobile_journey_actions(payload, access)
 
     action = decorated["journey_actions"][0]
-    assert action["access"]["required_tier"] == "professional"
+    assert action["access"]["required_tier"] == "starter"
     assert action["allowed_commands"] == ["open_upgrade"]
-    assert decorated["focus_action"]["cta_label"] == "Выбрать тариф «Привлечение»"
+    assert decorated["focus_action"]["cta_label"] == "Выбрать тариф «Карты»"
 
 
 def test_web_progress_requires_progress_capability(monkeypatch):

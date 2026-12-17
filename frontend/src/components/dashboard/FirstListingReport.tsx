@@ -1,3 +1,5 @@
+import type { BusinessRecord } from '@/types/business';
+import { getCapabilityAccessForBusiness } from '@/lib/subscriptionAccess';
 import { ServiceAnalysisNote, ServiceChangeReason, type ServiceAnalysis, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { ServiceProposals, type SaveServiceProposal } from '@/components/initial-setup/ServiceProposals';
 import { useInitialBusinessSetup } from '@/components/initial-setup/useInitialBusinessSetup';
@@ -6,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useState } from 'react';
 import { hasServiceEdit } from './cardServicesLogic';
 import { CircleCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
 import { businessResultHref } from '@/components/operator/businessResultHref';
 import { PriceListQuality, type PriceQuality } from './PriceListQuality';
@@ -26,8 +28,8 @@ export type ListingReport = {
   example?: ServiceExplanation & { name: string; before: string; proposed: string; after: string } | null;
 };
 
-function ServiceChanges({ business, report, ru, onChanged }: {
-  business: string; report: ListingReport; ru: boolean; onChanged: () => void;
+function ServiceChanges({ business, report, ru, onChanged, canOpenServices }: {
+  business: string; report: ListingReport; ru: boolean; onChanged: () => void; canOpenServices: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [changed, setChanged] = useState(false);
@@ -60,11 +62,11 @@ function ServiceChanges({ business, report, ru, onChanged }: {
         ? <p role="status">{ru ? 'Загружаем правки…' : 'Loading changes…'}</p>
         : !available || !state || state.seo_dirty
           ? <div className="space-y-3 text-sm">
-            <p role="alert">{ru ? 'Не удалось показать актуальные правки. Попробуйте ещё раз или откройте услуги филиала.' : 'Current edits are unavailable. Try again or open the branch services.'}</p>
+            <p role="alert">{ru ? 'Не удалось загрузить правки. Попробуйте ещё раз.' : 'Current edits are unavailable. Try again.'}</p>
             <Button type="button" variant="outline" onClick={() => void setup.refresh()}>{ru ? 'Повторить' : 'Retry'}</Button>
-            <Link className="block underline" to={businessResultHref('/dashboard/card?tab=services', business)}>
+            {canOpenServices && <Link className="block underline" to={businessResultHref('/dashboard/card?tab=services', business)}>
               {ru ? 'Открыть услуги' : 'Open services'}
-            </Link>
+            </Link>}
           </div>
           : edits.length ? <>
             <p className="text-sm text-muted-foreground">{ru ? 'Сравните варианты. На карте ничего не меняли.' : 'Compare drafts. The listing is unchanged.'}</p>
@@ -75,11 +77,14 @@ function ServiceChanges({ business, report, ru, onChanged }: {
   </Dialog>;
 }
 
-export function FirstListingReport({ report, confirmedAt, business, ru, servicePreview, onServicesChanged }: {
+export function FirstListingReport({ report, confirmedAt, business, ru, servicePreview, onServicesChanged, quietQuality, inlineReplies }: {
   report: ListingReport; servicePreview?: boolean; confirmedAt?: string; business: string; ru: boolean;
-  onServicesChanged?: () => void;
+  onServicesChanged?: () => void; quietQuality?: boolean; inlineReplies?: number;
 }) {
   const { title, address, texts, unanswered, priority, services, changes, example } = report;
+  const context = useOutletContext<{ currentBusiness?: BusinessRecord; user?: { is_superadmin?: boolean } }>();
+  const canOpen = (section: 'maps.services' | 'maps.reviews') => !context?.currentBusiness || context.user?.is_superadmin
+    || getCapabilityAccessForBusiness(context.currentBusiness, section).allowed;
   const showChanges = confirmedAt && !servicePreview && services > 0 && changes > 0 && onServicesChanged;
   const timestamp = confirmedAt && new Date(confirmedAt).toLocaleString(ru ? 'ru-RU' : 'en-GB', {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
@@ -105,7 +110,8 @@ export function FirstListingReport({ report, confirmedAt, business, ru, serviceP
     {texts > 0 && <p>{ru
       ? !unanswered ? `Проверили ${counted(texts, 'отзыв', 'отзыва', 'отзывов')}. Все с ответами.` : `Из ${counted(texts, 'отзыва', 'отзывов', 'отзывов')} без ответа — ${unanswered}.`
       : `Reviews checked · ${texts}. Unanswered · ${unanswered}.`}{' '}
-      {priority > 0
+      {inlineReplies ? (ru ? 'Подготовили ' + counted(inlineReplies, 'ответ', 'ответа', 'ответов') + '.' : 'Draft replies · ' + inlineReplies)
+        : priority > 0
         ? (ru ? `Рекомендуем начать с оценок от 1 до 3 звёзд. Таких отзывов — ${priority}.`
           : `Start with the ${priority} reviews rated 1 to 3 stars.`)
         : unanswered > 0 && (ru ? 'Предлагаем начать с самых свежих.' : 'We suggest starting with the latest reviews.')}
@@ -113,9 +119,9 @@ export function FirstListingReport({ report, confirmedAt, business, ru, serviceP
     {services > 0 && <p>{ru ? `Проверили ${counted(services, 'услугу', 'услуги', 'услуг')}. ${changes ? `Подготовили ${counted(changes, 'правку', 'правки', 'правок')}.` : 'Новых правок нет.'}`
       : `Services checked · ${services}. Suggested edits · ${changes}.`}</p>}
     {confirmedAt && onServicesChanged && report.price_quality && <PriceListQuality
-      key={[business, ...report.price_quality.durations.map(item => item.source + item.choice)].join('|')}
+      quiet={quietQuality}
       business={business} quality={report.price_quality} ru={ru} onChanged={onServicesChanged} />}
-    {showChanges && <ServiceChanges business={business} report={report} ru={ru} onChanged={onServicesChanged} />}
+    {showChanges && <ServiceChanges business={business} canOpenServices={canOpen('maps.services')} report={report} ru={ru} onChanged={onServicesChanged} />}
     {services > 0 && <ServiceAnalysisNote analysis={report.service_ai} ru={ru} />}
     {!servicePreview && example && <details open={confirmedAt ? undefined : true}>
       <summary className="min-h-11 cursor-pointer py-2 text-foreground underline decoration-border underline-offset-4">
@@ -130,12 +136,12 @@ export function FirstListingReport({ report, confirmedAt, business, ru, serviceP
       <div className="mt-3"><ServiceChangeReason item={example} ru={ru} /></div>
       <p className="mt-2 text-muted-foreground">{ru ? 'Это черновик. На карте ничего не меняли.' : 'Draft only. The listing is unchanged.'}</p>
     </details>}
-    {!servicePreview && !showChanges && confirmedAt && !unanswered && services > 0 && <Link
+    {!servicePreview && !showChanges && canOpen('maps.services') && confirmedAt && !unanswered && services > 0 && <Link
       className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground"
       to={businessResultHref('/dashboard/card?tab=services', business)}>
       {ru ? 'Посмотреть услуги' : 'View services'}
     </Link>}
-    {confirmedAt && unanswered > 0 && <Link
+    {!inlineReplies && canOpen('maps.reviews') && confirmedAt && unanswered > 0 && <Link
       className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground"
       to={businessResultHref('/dashboard/card?tab=reviews&review_filter=needs_reply', business)}>
       {ru ? 'Открыть отзывы без ответа' : 'View unanswered reviews'}

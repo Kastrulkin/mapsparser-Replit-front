@@ -8,7 +8,11 @@ export type RegistrationBranch = BranchAddress & {
 export function branchAddressLabel({ city, address }: Pick<BranchAddress, 'city' | 'address'>) {
   const locality = city.trim();
   const streetAddress = address.trim();
-  const firstPart = streetAddress.split(',', 1)[0].trim();
-  if (firstPart.toLowerCase() === locality.toLowerCase()) return streetAddress;
+  const parts = streetAddress.split(',').map(part => part.trim());
+  const sameCity = (part: string) => part.toLowerCase() === locality.toLowerCase();
+  if (locality && sameCity(parts[parts.length - 1])) {
+    return [locality, ...parts.slice(0, -1).filter(part => !sameCity(part))].filter(Boolean).join(', ');
+  }
+  if (parts.some(sameCity)) return streetAddress;
   return [locality, streetAddress].filter(Boolean).join(', ');
 }

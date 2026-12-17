@@ -104,6 +104,19 @@ def _schema_types(item):
     return {entry.rsplit('/', 1)[-1] for entry in values if isinstance(entry, str)}
 
 
+def _website_price(item):
+    # Only a single, explicit RUB price can help resolve a placeholder.
+    offer = item.get('offers')
+    if isinstance(offer, list) and len(offer) == 1:
+        offer = offer[0]
+    if not isinstance(offer, dict) or offer.get('priceCurrency') != 'RUB':
+        return {}
+    amount = offer.get('price')
+    if type(amount) not in (int, float, str) or not re.fullmatch(r'[0-9 ]{1,12}(?:[.,][0-9]{1,2})?', str(amount)):
+        return {}
+    return {'reference_price': str(amount), 'currency': 'RUB'}
+
+
 def _profile_rows(url, **fields):
     return [{'field': field, **dated(value, url)} for field, raw in fields.items()
             if (value := clean(raw, 250))]
@@ -172,7 +185,8 @@ def read_website(url):
             if _schema_types(item) & {'Service', 'Product', 'MenuItem'}:
                 name = clean(item.get('name'), 240)
                 if name:
-                    catalog.append({'name': name, 'description': clean(item.get('description'), 900), 'url': page})
+                    catalog.append({'name': name, 'description': clean(item.get('description'), 900), 'url': page,
+                                    **_website_price(item)})
 
         for hidden in soup.select('script,style,noscript,svg,form'):
             hidden.decompose()

@@ -24,7 +24,7 @@ import { todayClarityCopy } from '@/i18n/todayClarityCopy';
 import { hasFirstMapCheck, isInternalCreatorGap, isPreparedPost, todayResultHighlights, workSections, workRoute, statusKey, validDate, needsHuman } from './todayWorkModel';
 import { localizedFocusAction, localizedGrowthText } from './progressPageCopy';
 
-type DashboardContext = { currentBusinessId?: string | null; controlScope?: ControlScope | null; onControlScopeChange?: (scope: ControlScope) => void; onBusinessChange?: (businessId: string) => void };
+type DashboardContext = { demoMode?: boolean; user?: { demo_mode?: boolean }; currentBusinessId?: string | null; controlScope?: ControlScope | null; onControlScopeChange?: (scope: ControlScope) => void; onBusinessChange?: (businessId: string) => void };
 
 import type { Mission, TodayItem, TodayPreference, TodayOverview, PriorityProposal } from './todayWorkModel';
 
@@ -149,7 +149,7 @@ export const TodayPage = () => {
   const { language } = useLanguage();
   const copy = getTodayPageCopy(language);
   const operationalCopy = getTodayOperationalCopy(language);
-  const { currentBusinessId, controlScope, onControlScopeChange, onBusinessChange } = useOutletContext<DashboardContext>();
+  const { currentBusinessId, controlScope, onControlScopeChange, onBusinessChange, demoMode, user } = useOutletContext<DashboardContext>();
   const [cachedOverview, setOverview] = useState<TodayOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -267,9 +267,9 @@ export const TodayPage = () => {
   const workspacePilot = controlScope?.kind !== 'network' && Boolean(currentBusinessId && (
     isBranchWorkspacePilot(currentBusinessId) || overview?.branch_workspace_id === currentBusinessId
   ));
-  const [reviewState, setReviewState] = useState<{ scope: string | null; stage: ListingReviewStage; hasReportWork: boolean }>();
-  const onListingReview = useLatestCallback((stage: ListingReviewStage, hasReportWork: boolean) => {
-    setReviewState(previous => previous?.scope === scopeKey && previous.stage === stage && previous.hasReportWork === hasReportWork ? previous : { scope: scopeKey, stage, hasReportWork });
+  const [reviewState, setReviewState] = useState<{ scope: string | null; stage: ListingReviewStage; hasReportWork: boolean; hintsEnabled: boolean }>();
+  const onListingReview = useLatestCallback((stage: ListingReviewStage, hasReportWork: boolean, hintsEnabled: boolean) => {
+    setReviewState(previous => previous?.scope === scopeKey && previous.stage === stage && previous.hasReportWork === hasReportWork && previous.hintsEnabled === hintsEnabled ? previous : { scope: scopeKey, stage, hasReportWork, hintsEnabled });
   });
   const reviewStage = reviewState?.scope === scopeKey ? reviewState.stage : null;
   const branchSetup = workspacePilot && !registrationCheck ? overview?.branch_setup : undefined;
@@ -510,9 +510,16 @@ export const TodayPage = () => {
   </section>
   );
 
-  const showCheckSummary = (!workspacePilot || registrationCheck?.status === 'completed') && (!reviewStage || reviewStage === 'pending');
+  const urgent = Boolean(mapWorkNeedsAttention || sections.decisions.length || primaryItem?.urgency === 'urgent' ||
+    ['overdue', 'blocked', 'failed'].includes(primaryStatus));
+  const checkingReport = featureFlags.funnelHints && !demoMode && !user?.demo_mode &&
+    (!controlScope?.kind || (controlScope.kind === 'business' && controlScope.id === currentBusinessId)) &&
+    registrationCheck?.status === 'completed' && registrationCheck.result?.analysis?.price_quality &&
+    reviewState?.scope !== scopeKey;
+  const hasReport = reviewStage === 'next' || reviewStage === 'done';
+  const showCheckSummary = !checkingReport && (!workspacePilot || registrationCheck?.status === 'completed') && (!reviewStage || reviewStage === 'pending');
   const checkPanel = registrationCheck && <TodayRegistrationMapCheck key={`${scopeKey}:${registrationCheck.id}`} check={registrationCheck}
-    businessId={currentBusinessId} ru={isRussian} workspacePilot={workspacePilot} reviewPending={reviewStage === 'pending'} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />;
+    businessId={currentBusinessId} ru={isRussian} quiet={urgent || (reviewState?.scope === scopeKey && !reviewState.hintsEnabled)} workspacePilot={workspacePilot} reviewPending={reviewStage === 'pending'} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />;
 
   return (
     <div key={scopeKey} className="space-y-6 pb-10" data-tour-target="today-overview">
@@ -521,6 +528,12 @@ export const TodayPage = () => {
       {unavailableSources.length ? <p role="status" className="text-sm text-muted-foreground">{ui.sourceUnavailable}: {unavailableSources.map(([flow]) => { const knownFlow = flowOrder.find(value => value === flow); return knownFlow ? flowLabels[language][knownFlow] : ui.data; }).join(', ')}</p> : null}
       {branchSetup && <TodayBranchSetup setup={branchSetup} businessId={currentBusinessId} ru={isRussian} onStart={onBranchStart} />}
       {workspacePilot && registrationCheck?.status !== 'completed' && checkPanel}
+      {urgent && attention}
+      {checkingReport && <p role="status" className="text-sm text-muted-foreground">
+        {isRussian ? 'Загружаем разбор филиала…' : 'Loading the branch report…'}
+      </p>}
+      <FunnelHint surface="today" registration={registrationCheck} attention={urgent} automaticReview={Boolean(registrationCheck?.result?.analysis)} onListingReview={onListingReview} listingShown={Boolean(registrationCheck?.branch)} refreshKey={`${registrationCheck?.status}:${requestSequence.current}`} fallback={starterIsFallback ? attention : undefined}
+        suppressOffer={Boolean(mapWork?.offers.length || mapWork?.orders.some(order => order.status !== 'completed') || primaryItem || (nextMission && !starterIsFallback) || onboardingInProgress)} />
       {(showCheckSummary || highlights.items.length > 0 || mapWorkHasResult) && <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="today-highlights" className="text-lg font-normal">{isRussian ? 'Что сделали' : ui.completed}</h2>
@@ -532,11 +545,11 @@ export const TodayPage = () => {
         {!registrationCheck &&
           <Button type="button" variant="ghost" className="mt-2 min-h-11" onClick={() => navigate('/dashboard/progress')}>{highlights.items.length && isRussian ? 'Все результаты' : copy.openProgress}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>}
       </section>}
-      {!starterIsFallback && attention}
+      {!checkingReport && !urgent && !starterIsFallback && attention && (hasReport
+        ? <details className="text-sm"><summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">{primaryItem ? localizedGrowthText(language, primaryItem.title) : isRussian ? 'Другие рекомендации' : 'Other suggestions'}</summary>{attention}</details>
+        : attention)}
       {mapWork && <TodayMapWork discuss={workspacePilot} part="other" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} quiet={Boolean(primaryItem || nextMission || mapWorkNeedsAttention)} />}
       {overview?.map_work_unavailable && <p role="status" className="text-sm text-muted-foreground">{isRussian ? 'Подсказки по картам временно недоступны.' : 'Map suggestions are temporarily unavailable.'}</p>}
-      <FunnelHint surface="today" automaticReview={Boolean(registrationCheck?.result?.analysis)} onListingReview={onListingReview} listingShown={Boolean(registrationCheck?.branch)} refreshKey={`${registrationCheck?.status}:${requestSequence.current}`} fallback={starterIsFallback ? attention : undefined}
-        suppressOffer={Boolean(mapWork?.offers.length || mapWork?.orders.some(order => order.status !== 'completed') || primaryItem || (nextMission && !starterIsFallback) || onboardingInProgress)} />
       {(!workspacePilot || pulse) && <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
           <h2 id="today-pulse" className="text-lg font-normal">{copy.pulseTitle}</h2>

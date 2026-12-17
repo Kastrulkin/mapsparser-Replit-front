@@ -70,7 +70,7 @@ const copy = {
   },
 };
 
-export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilot = false, reviewPending = false, inChat = false, onUpdate, refresh }: {
+export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilot = false, reviewPending = false, inChat = false, quiet, onUpdate, refresh }: {
   check: RegistrationMapCheck;
   businessId: string;
   ru: boolean;
@@ -79,6 +79,7 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
   inChat?: boolean;
   onUpdate: (check: RegistrationMapCheck | null) => void;
   refresh: () => void;
+  quiet?: boolean;
 }) {
   const text = ru ? copy.ru : copy.en;
   const [submitting, setSubmitting] = useState(false);
@@ -149,7 +150,7 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
     </div>
     {check.status === 'failed' && <Button type="button" variant="outline" className="min-h-11 font-normal" disabled={submitting} onClick={() => void retry()}>{submitting ? text.sending : text.retry}</Button>}
     {completed && check.result?.analysis && <RegistrationResult key={businessId + ':' + check.id}
-      businessId={businessId} inChat={inChat} result={check.result.analysis} ru={ru}
+      businessId={businessId} inChat={inChat} result={check.result.analysis} ru={ru} quiet={quiet} onChanged={refresh}
       branch={branch} id={check.id} endpoint={endpoint} />}
     {completed && automatic && !inChat && !registrationWorking(check) &&
       <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"

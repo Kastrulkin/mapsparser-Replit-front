@@ -77,6 +77,7 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
         SELECT c.title,c.address,c.url,c.company_location_id::text AS location,c.overview,
                c.created_at,s.data->>'registration_check_id' AS check_id,
                s.data->'service_ai' AS service_ai, s.data->>'saved' AS setup_saved,
+               s.data->'price_review' AS price_review, s.data->'sources' AS quality_sources,
                s.data->'services' AS drafts, s.data->>'seo_prepared' AS prepared,
                s.data->>'seo_dirty' AS dirty, s.provisional, reviews.*,
                (SELECT jsonb_agg(jsonb_build_object('original',u.name,'description',u.description,
@@ -152,8 +153,8 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
     preview_data = {"report": result, "proof": proof}
     if (row['check_id'] and row.get('setup_saved') != 'true'
             and (ai or {}).get('state') not in ('pending', 'queued')):
-        quality = service_price_quality.analyze([service for service in services
-            if (service.get('source_business_id') or business_id) == business_id])
+        quality = service_price_quality.analyze(services, business=business_id,
+            answers=row.get('price_review'), sources=row.get('quality_sources'))
         if quality:
             preview_data['price_quality'] = quality
     if include_inputs and not row['check_id']:

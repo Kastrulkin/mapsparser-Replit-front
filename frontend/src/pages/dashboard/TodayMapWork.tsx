@@ -119,12 +119,12 @@ const dialogStyle = 'max-h-[90dvh] w-11/12 max-w-2xl overflow-y-auto break-words
 type MapWorkProps = { data: MapWorkOverview; ru: boolean } & ({
   scopeQuery: string; part: 'services' | 'attention' | 'other';
   onChange: (data: MapWorkOverview) => void; refresh: () => void; quiet?: boolean; discuss?: boolean;
-} | { part: 'report'; submit: (request: Record<string, unknown>) => Promise<boolean> });
+} | { part: 'report'; quiet?: boolean; submit: (request: Record<string, unknown>) => Promise<boolean> });
 
 export function TodayMapWork(props: MapWorkProps) {
   const { data, part, ru } = props;
   const discuss = part !== 'report' && props.discuss;
-  const quiet = part !== 'report' && props.quiet;
+  const quiet = props.quiet;
   const copy = ru ? COPY.ru : COPY.en;
   const placements = { create_2gis: { name: ru ? '2ГИС' : '2GIS', add: copy.add, title: copy.twoGis, prepared: copy.prepared,
     confirmation: copy.twoGisConfirmation }, ...additionalPlacements[ru ? 'ru' : 'en'] };
@@ -245,7 +245,7 @@ export function TodayMapWork(props: MapWorkProps) {
             ? (ru ? 'Обновим услуги на Яндекс Картах?' : 'Update your services on Yandex Maps?')
             : copy.serviceTitle(service.changes.length)}</h3>
           {part === 'report'
-            ? <p className="text-sm text-muted-foreground">{ru ? 'Покажем все правки. Внесём их после вашего согласия.' : 'Review all changes before you approve them.'}</p>
+            ? <p className="text-sm text-muted-foreground">{ru ? 'Покажем названия и описания. Обновим их после вашего согласия.' : 'Review names and descriptions before approving the update.'}</p>
             : <p className="break-words text-sm text-muted-foreground">{[service.business_name, service.address].filter(Boolean).join(' · ')}</p>}
           {part !== 'report' && service.changes[0] && <p className="mt-2 break-words text-sm leading-6">
             {ru ? 'Пример' : 'Example'} · {service.changes[0].after.length > 170
@@ -253,7 +253,7 @@ export function TodayMapWork(props: MapWorkProps) {
           </p>}
         </div>
         <div className="flex flex-wrap items-center gap-1">
-          <Button type="button" variant="default" className={actionStyle} onClick={event => openDetail({ offer: service }, event.currentTarget)}>{copy.review}</Button>
+          <Button type="button" variant={quiet ? 'outline' : 'default'} className={actionStyle} onClick={event => openDetail({ offer: service }, event.currentTarget)}>{copy.review}</Button>
           {part === 'report' && <Button type="button" variant="ghost" className={actionStyle} disabled={busy}
             onClick={() => void mutate(service, 'later')}>{copy.later}</Button>}
           {chat(service)}
@@ -278,7 +278,7 @@ export function TodayMapWork(props: MapWorkProps) {
       <p className="break-words text-sm text-muted-foreground">{access.business_name} · {access.address}</p>
       <p className="text-sm text-muted-foreground">{ru ? 'Карточка уже есть. С доступом мы сможем обновлять её после вашего согласия.' : 'Your listing exists. Access lets us make changes after you approve them.'}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" className={actionStyle} disabled={busy} onClick={event => openDetail({ offer: access }, event.currentTarget)}>
+        <Button type="button" variant={quiet || service ? 'outline' : 'default'} className={actionStyle} disabled={busy} onClick={event => openDetail({ offer: access }, event.currentTarget)}>
           {ru ? 'Посмотреть, как подключить' : 'Review access'}</Button>
         <Button variant="ghost" type="button" className={actionStyle} disabled={busy} onClick={() => void mutate(access, 'later')}>{copy.later}</Button>
       </div>
@@ -297,7 +297,7 @@ export function TodayMapWork(props: MapWorkProps) {
           {!grouped && <Button type="button" variant="link" className={`${actionStyle} px-0`} onClick={event => openDetail({ offer: place }, event.currentTarget)}>{copy.what}</Button>}
         </div>
         <div className="mt-1 flex flex-wrap gap-2">
-          <Button type="button" variant={quiet ? 'outline' : 'default'} className={actionStyle} disabled={busy} onClick={event => {
+          <Button type="button" variant={quiet || service || access ? 'outline' : 'default'} className={actionStyle} disabled={busy} onClick={event => {
             if (!grouped) { void mutate(place, 'accept'); return; }
             opener.current = event.currentTarget;
             setError('');

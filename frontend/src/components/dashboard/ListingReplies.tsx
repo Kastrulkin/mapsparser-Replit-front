@@ -11,9 +11,9 @@ export type ReplyBatch = {
   items: ReplyItem[]; pending_access?: string; version?: string; access?: boolean;
 };
 
-export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, inline = false }: {
+export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, totalDrafts, secondary, inline = false }: {
   batch: ReplyBatch; branch: string; ru: boolean; busy: boolean; requested: boolean;
-  inline?: boolean;
+  inline?: boolean; totalDrafts?: number; secondary?: boolean;
   onPublish: (selected: string[], version: string, confirmation?: AccessChoice) => Promise<boolean>;
 }) {
   const [choice, setChoice] = useState<AccessChoice>('arrange');
@@ -26,7 +26,8 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
   const { items, state, access } = batch;
   const pending = state === 'pending' || state === 'preparing';
   const count = items.length;
-  const title = ru ? `Подготовили ${counted(count, 'ответ', 'ответа', 'ответов')} на отзывы` : `Draft replies ready · ${count}`;
+  const subset = totalDrafts && totalDrafts > count;
+  const title = subset ? (ru ? 'Сначала ' + count + ' из ' + totalDrafts + ' готовых ответов' : 'First ' + count + ' of ' + totalDrafts + ' drafts') : ru ? `Подготовили ${counted(count, 'ответ', 'ответа', 'ответов')} на отзывы` : `Draft replies ready · ${count}`;
   const action = access || batch.pending_access ? (ru ? 'Поручить публикацию' : 'Request publication')
     : (ru ? 'Дать доступ для публикации' : 'Arrange access for publishing');
   async function copy(item: ReplyItem) {
@@ -118,7 +119,7 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
       setOpen(value);
       if (!value) { setChoice('arrange'); setConfirm(false); setSelected([]); setVersion(undefined); setCopied(''); setManual(''); }
     }}>
-      <DialogTrigger asChild><Button type="button" className="min-h-11 font-normal">
+      <DialogTrigger asChild><Button type="button" variant={secondary ? 'outline' : 'default'} className="min-h-11 font-normal">
         {ru ? 'Посмотреть ответы' : 'View replies'}
       </Button></DialogTrigger>
       <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-3 overflow-hidden p-4 sm:p-6">
