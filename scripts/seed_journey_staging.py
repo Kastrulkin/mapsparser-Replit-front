@@ -117,26 +117,30 @@ def ensure_business(owner_id: str, name: str, city: str) -> str:
 
 def ensure_network(owner_id: str, name: str, business_ids: tuple[str, ...]) -> str:
     network_id = fixture_id(f"network:{name}")
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute(
-        """
-        INSERT INTO networks (id, owner_id, name, description, entity_group)
-        VALUES (%s, %s, %s, 'Синтетическая сеть для изолированных E2E-тестов LocalOS.', 'demo')
-        ON CONFLICT (id) DO UPDATE SET
-            owner_id = EXCLUDED.owner_id,
-            name = EXCLUDED.name,
-            entity_group = 'demo',
-            updated_at = NOW()
-        """,
-        (network_id, owner_id, name),
-    )
-    cursor.execute(
-        "UPDATE businesses SET network_id = %s WHERE id = ANY(%s)",
-        (network_id, list(business_ids)),
-    )
-    conn.commit()
-    conn.close()
+    with DatabaseManager() as manager:
+        cursor = manager.conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO networks (id, owner_id, name, description, entity_group)
+            VALUES (%s, %s, %s, 'Синтетическая сеть для изолированных E2E-тестов LocalOS.', 'demo')
+            ON CONFLICT (id) DO UPDATE SET
+                owner_id = EXCLUDED.owner_id,
+                name = EXCLUDED.name,
+                entity_group = 'demo',
+                updated_at = NOW()
+            """,
+            (network_id, owner_id, name),
+        )
+        cursor.execute(
+            "UPDATE businesses SET network_id = %s WHERE id = ANY(%s)",
+            (network_id, list(business_ids)),
+        )
+        # The location switcher uses the network's own business ID for aggregate scope.
+        manager.ensure_network_parent_business(network_id, owner_id, name)
+        cursor.execute(
+            "UPDATE businesses SET entity_group = 'demo', moderation_status = 'approved' WHERE id = %s",
+            (network_id,),
+        )
     return network_id
 
 

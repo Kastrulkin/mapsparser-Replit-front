@@ -2,7 +2,7 @@ from services.operator_fresh_reviews import classify_fresh_reviews_intent, refre
 
 
 class FakeCursor:
-    def __init__(self, *, map_url="https://yandex.ru/maps/org/oliver", without_response=2, balance=100):
+    def __init__(self, *, map_url="https://yandex.ru/maps/org/oliver/123456789/", without_response=2, balance=100):
         self.map_url = map_url
         self.without_response = without_response
         self.balance = balance

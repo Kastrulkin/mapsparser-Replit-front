@@ -26,6 +26,8 @@ def projection_db():
     cursor = connection.cursor()
     cursor.execute(f'CREATE SCHEMA "{schema}"')
     cursor.execute(f'SET search_path TO "{schema}"')
+    cursor.execute("CREATE TABLE businesses(id TEXT PRIMARY KEY, name TEXT)")
+    cursor.execute("INSERT INTO businesses VALUES ('business', 'Test business'), ('other', 'Other business')")
     cursor.execute("CREATE TABLE agent_blueprints(id TEXT PRIMARY KEY, name TEXT, status TEXT DEFAULT 'active')")
     cursor.execute("""CREATE TABLE agent_runs(id TEXT PRIMARY KEY,blueprint_id TEXT,business_id TEXT,
         status TEXT,updated_at TIMESTAMPTZ DEFAULT NOW(),input_json JSONB DEFAULT '{}'::jsonb)""")

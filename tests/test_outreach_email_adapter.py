@@ -661,7 +661,7 @@ def test_email_runtime_has_no_global_smtp_or_openclaw_fallback():
 def test_worker_syncs_telegram_and_email_before_dispatch():
     source = open("src/worker.py", encoding="utf-8").read()
     sync_start = source.index("def _sync_outreach_replies_if_due()")
-    function_start = source.index("def _dispatch_outreach_queue_if_due()")
+    function_start = source.index("def _dispatch_outreach_queue_cycle()")
     function_end = source.index("\ndef _run_card_automation_if_due()", function_start)
     sync_block = source[sync_start:function_start]
     worker_block = source[function_start:function_end]

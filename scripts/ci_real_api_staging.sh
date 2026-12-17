@@ -219,6 +219,7 @@ app_container="$(compose ps -q app)"
 verify_resource_label container "$app_container" || fail "refusing fixture access outside owned project"
 write_metadata
 
+echo "::notice::Staging image built and started. Synthetic seed and API smoke passed. Starting Playwright."
 cd "$root/frontend"
 env -i \
   PATH="$PATH" \

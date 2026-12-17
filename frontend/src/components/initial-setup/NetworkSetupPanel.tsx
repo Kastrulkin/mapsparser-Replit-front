@@ -7,7 +7,7 @@ import { browserBearerToken } from '@/lib/browserSessionFetch';
 import { HttpError } from '@/lib/auth_new';
 import { api } from '@/services/api';
 
-export type NetworkSetupRequest = { action: 'preview' | 'discover'; text?: string };
+import type { NetworkSetupRequest } from './networkChatRequest';
 type ImportRow = {
   row: number; name: string; address: string; status: string; note?: string;
   links: { url: string; provider: string }[];
@@ -48,18 +48,6 @@ function reviewLabel(review: Card['reviews']) {
 
 function formatError(error: unknown) {
   return error instanceof Error ? error.message : 'Не удалось загрузить точки. Повторите попытку.';
-}
-
-export function networkChatRequest(message: string): NetworkSetupRequest | null {
-  if (/(найди|найти|поищи|поискать|проверь|проверить|подбери).{0,65}(точк|филиал)/i.test(message) && !/https?:\/\//i.test(message)) {
-    return { action: 'discover' };
-  }
-  if (/^конкурент(?:\s|:|$)/i.test(message)) return null;
-  const links = message.match(/https?:\/\/[^\s<>]+/gi);
-  if (links && links.every(url => /https?:\/\/(?:[\w-]+\.)?(?:yandex\.[\w.]+|ya\.ru|2gis\.[a-z]+|google\.[\w.]+|maps\.app\.goo\.gl)(?:\/|$)/i.test(url))) {
-    return { action: 'preview', text: links.join('\n') };
-  }
-  return null;
 }
 
 export function NetworkSetupPanel({ businessId, request }: { businessId: string; request: NetworkSetupRequest | null }) {

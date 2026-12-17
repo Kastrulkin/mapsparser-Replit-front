@@ -46,8 +46,9 @@ class _Cursor:
                 "has_network_membership": self.state["access_kind"] == "network_viewer",
                 "owns_network": False,
             }
-        elif "select bm.role" in normalized:
-            assert params == (self.state["business_id"], self.state["user_id"]) * 3
+        elif "select bm.role" in normalized or normalized.startswith("select role from business_members"):
+            repeats = 3 if "select bm.role" in normalized else 2
+            assert params == (self.state["business_id"], self.state["user_id"]) * repeats
             role = "manager" if self.state["access_kind"] == "manager" else "viewer"
             self._many = [{"role": role}]
         elif "from businesses" in normalized and "select name, business_type" in normalized:

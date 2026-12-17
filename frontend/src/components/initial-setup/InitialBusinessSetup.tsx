@@ -1,6 +1,9 @@
-import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './SetupRunProgress';
+import { ServiceProposals, ServiceEvidence, type ServiceProposal as Proposal } from './ServiceProposals';
+import { SetupReply, SetupRunProgress } from './SetupRunProgress';
+import { counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './setupRunProgressState';
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useInitialBusinessSetup, setupUrl, visibleError } from './initialBusinessSetupState';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,23 +12,10 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { api } from '@/services/api';
 import { SetupNextStep, SetupReportDownload, SetupPhotoResults, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
-import { NetworkSetupPanel, networkChatRequest, type NetworkSetupRequest } from './NetworkSetupPanel';
+import { NetworkSetupPanel } from './NetworkSetupPanel';
+import type { NetworkSetupRequest } from './networkChatRequest';
 
 type Keyword = { text: string; views: number | null; source: string; dated: string };
-type Proposal = {
-  key: string;
-  original: string;
-  description: string;
-  proposed: string;
-  proposed_description: string;
-  keywords: Keyword[];
-  source_url?: string;
-  source_quote?: string;
-  source_origin?: string;
-  price_conflict?: boolean;
-  source_variants?: { url: string; description?: string; price_text?: string }[];
-  accepted?: boolean;
-};
 type Source = SetupProgressSource & {
   connection_required?: string;
 };
@@ -70,123 +60,15 @@ type Setup = {
   comparisons: Comparison[];
   activity: { message: string; reply: string; at: string }[];
 };
-type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string; network_business_id?: string | null; can_enable_network?: boolean };
-type Action = { action: string; category?: string; key?: string; message?: string; name?: string; description?: string; text?: string; auto?: boolean; confirmed?: boolean };
+export type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string; network_business_id?: string | null; can_enable_network?: boolean };
+export type Action = { action: string; category?: string; key?: string; message?: string; name?: string; description?: string; text?: string; auto?: boolean; confirmed?: boolean };
 type Invite = { email: string; invite_url?: string; login_path?: string; existing_account: boolean };
 
 const fieldNames: Record<string, string> = {
   name: 'Название', city: 'Город', address: 'Адрес', website: 'Сайт', contact_phone: 'Телефон', contact_email: 'Email',
 };
 const platforms: Record<string, string> = { yandex: 'Яндекс Карты', '2gis': '2ГИС', google: 'Google Maps', telegram: 'Telegram', vk: 'ВКонтакте' };
-const setupUrl = (id: string) => '/operator/initial-setup/' + encodeURIComponent(id);
 const companyUrl = (path: string, businessId: string) => path + (path.includes('?') ? '&' : '?') + 'business_id=' + encodeURIComponent(businessId);
-
-function visibleError(error: unknown) {
-  if (error instanceof Error && error.message) return error.message;
-  if (error && typeof error === 'object' && 'response' in error) {
-    const response = error.response;
-    if (response && typeof response === 'object' && 'data' in response) {
-      const data = response.data;
-      if (data && typeof data === 'object' && 'error' in data && typeof data.error === 'string') return data.error;
-    }
-  }
-  return 'Не удалось загрузить или сохранить настройку. Попробуйте ещё раз.';
-}
-
-export function useInitialBusinessSetup(businessId: string | null, active: boolean) {
-  const [data, setData] = useState<SetupResponse | null>(null);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [networkRequest, setNetworkRequest] = useState<NetworkSetupRequest | null>(null);
-  const context = active ? businessId : null;
-  const generation = useRef(0);
-  const mutation = useRef(0);
-  const scope = useRef<string | null>(null);
-  const inFlight = useRef(false);
-  scope.current = context;
-  const refresh = useCallback(async (signal?: AbortSignal) => {
-    if (!context) return;
-    const issued = ++generation.current;
-    try {
-      const response = await api.get(setupUrl(context), { signal });
-      if (scope.current === context && generation.current === issued && !signal?.aborted) {
-        setData(response.data);
-        setError('');
-      }
-    } catch (err) {
-      if (scope.current === context && generation.current === issued && !signal?.aborted) setError(visibleError(err));
-    }
-  }, [context]);
-  useEffect(() => {
-    mutation.current += 1;
-    setData(null);
-    setNotice('');
-    setNetworkRequest(null);
-    setError('');
-    setBusy(false);
-    inFlight.current = false;
-    if (!context) return;
-    const controller = new AbortController();
-    setLoading(true);
-    void refresh(controller.signal).finally(() => {
-      if (!controller.signal.aborted) setLoading(false);
-    });
-    return () => controller.abort();
-  }, [context, refresh]);
-
-  const state = context && data?.setup?.business_id === context ? data.setup : null;
-  const { reading, working, searchingOpportunities } = setupRunState(state);
-  const polling = working || searchingOpportunities;
-  useEffect(() => {
-    if (!context || !polling || busy) return;
-    const controller = new AbortController();
-    const interval = window.setInterval(() => {
-      if (!inFlight.current) void refresh(controller.signal);
-    }, 2500);
-    return () => { window.clearInterval(interval); controller.abort(); };
-  }, [context, polling, busy, refresh]);
-
-  const send = async (action: Action) => {
-    if (!context || inFlight.current) return false;
-    if (data?.network_business_id === context && (state?.can_edit ?? data.can_edit) && action.message) {
-      const request = networkChatRequest(action.message);
-      if (request) {
-        setNetworkRequest(request);
-        return true;
-      }
-    }
-    inFlight.current = true;
-    generation.current += 1;
-    const issued = ++mutation.current;
-    const isCurrent = () => scope.current === context && mutation.current === issued;
-    setBusy(true);
-    setError('');
-    setNotice('');
-    try {
-      const result = await api.post(setupUrl(context), { ...action, revision: state?.revision });
-      if (!isCurrent()) return false;
-      setData(result.data);
-      const submittedMessage = action.action === 'message' || action.action === 'start';
-      if (!submittedMessage) setNotice(result.data.message || '');
-      return result.data.available;
-    } catch (err) {
-      if (!isCurrent()) return false;
-      await refresh();
-      if (isCurrent()) setError(visibleError(err));
-      return false;
-    } finally {
-      if (isCurrent()) {
-        inFlight.current = false;
-        setBusy(false);
-      }
-    }
-  };
-  return { state, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh,
-    networkBusinessId: data?.network_business_id === context ? context : null,
-    canEnableNetwork: data?.can_enable_network === true, networkRequest };
-}
 
 function ViewLinks({ businessId }: { businessId: string }) {
   return <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Данные в кабинете">
@@ -209,12 +91,7 @@ function Services({ items, send, disabled }: { items: Proposal[]; send?: (action
         <div><h4 className="font-medium">Предлагаем</h4><p>{item.proposed}</p><p className="text-muted-foreground">{item.proposed_description || 'Описание пока не подготовлено'}</p></div>
       </div>
       <p className="mb-2 text-sm">Запросы по услуге · {item.keywords.map(keyword => keyword.text).join(', ')}</p>
-      {item.price_conflict && !item.accepted && <div className="mb-2 rounded-md border p-2 text-sm" role="note">
-        <p className="font-medium">В источниках разные цены. Проверьте и подтвердите описание услуги.</p>
-        <ul>{item.source_variants?.map((variant, index) => <li key={variant.url + index}><a className="underline" href={variant.url} target="_blank" rel="noreferrer">Источник</a> · {variant.price_text || variant.description}</li>)}</ul>
-      </div>}
-      {item.source_quote && <blockquote className="mb-2 border-l-2 pl-2 text-sm text-muted-foreground">{item.source_origin === 'owner_text' ? 'Из предоставленного текста: ' : 'В источнике: '}{item.source_quote}</blockquote>}
-      {item.source_url && <a className="text-sm underline" href={item.source_url} rel="noreferrer" target="_blank">Источник услуги</a>}
+      <ServiceEvidence item={item} />
       {send && !item.accepted && <ServiceEdit key={item.key + item.proposed + item.proposed_description} item={item} send={send} disabled={disabled} />}
     </details>)}
   </div>;
@@ -460,6 +337,22 @@ function SourceActions({ source, state, send, busy }: {
     <SetupDetails label={ready ? label : 'Открыть источник'} title={platform}
       description={source.competitor ? 'Карточка для сравнения' : 'Что нашли по этой ссылке'}>
       <a href={source.url} target="_blank" rel="noreferrer" className="break-all text-sm underline underline-offset-4">Открыть исходную ссылку</a>
+      {ready && own && source.kind === 'website' && <>
+        {source.website_audit?.status === 'queued' || source.website_audit?.status === 'running'
+          ? <p role="status">{source.website_audit.status === 'queued' ? 'SEO-проверка в очереди' : 'Проверяем SEO сайта…'}</p>
+          : state.can_edit && <Button size="sm" variant="outline" disabled={busy}
+            onClick={() => void send({ action: 'website_audit', key: source.key })}>Провести SEO-аудит сайта</Button>}
+        {source.website_audit?.status === 'unavailable' && <p role="alert">{source.website_audit.note || 'Не удалось проверить сайт.'}</p>}
+        {source.website_audit?.status === 'ready' && source.website_audit.pages && <details>
+          <summary className="cursor-pointer font-medium">SEO-аудит сайта · Рекомендаций: {source.website_audit.pages.reduce((total, page) => total + page.findings.length, 0)}</summary>
+          {source.website_audit.pages.map(page => <section key={page.url} className="mt-2 space-y-2 text-sm">
+            <a href={page.url} target="_blank" rel="noreferrer" className="break-all underline">{page.url}</a>
+            {page.findings.map(finding => <div key={finding.rule}>
+              <p className="font-medium">{finding.title}</p><p>{finding.fix}</p>
+            </div>)}
+          </section>)}
+        </details>}
+      </>}
       {source.working_hours && <p className="text-sm break-words">Часы работы · {source.working_hours}</p>}
       {source.service_count > 0 && <p className="text-sm">Нашли {counted(source.service_count, 'услугу', 'услуги', 'услуг')}.</p>}
       {services.length > 0 && <Services items={services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />}
@@ -576,7 +469,8 @@ function PhotoReply({ photos, send, busy }: {
   </SetupReply>;
 }
 
-function SeoReplies({ state, send, busy }: {
+function SeoReplies({ state, send, busy, error }: {
+  error: string;
   state: Setup;
   send: (action: Action) => Promise<boolean>;
   busy: boolean;
@@ -608,7 +502,8 @@ function SeoReplies({ state, send, busy }: {
       <p>{state.seo_dirty ? 'Источники обновились. Варианты требуют повторной проверки.'
         : state.saved ? 'Варианты сохранены в каталоге.' : 'Сравните новые названия и описания с текущими.'}</p>
       <SetupDetails label="Показать варианты услуг" title="Варианты услуг" description="Названия, описания и запросы">
-        <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />
+        <ServiceProposals items={state.services} send={state.can_edit ? send : undefined}
+          disabled={busy || state.seo_dirty} error={error} />
       </SetupDetails>
     </SetupReply>}
   </>;
@@ -768,7 +663,7 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
     </div>)}
     {state && <SetupRunProgress state={state} sourceActions={source => <SourceActions
       source={source} state={state} send={send} busy={busy} />}>
-      <SeoReplies state={state} send={send} busy={busy} />
+      <SeoReplies state={state} send={send} busy={busy} error={error} />
       {state.facts.length > 0 && <SetupReply>
         <p className="font-medium">Собрали {counted(state.facts.length, 'факт о компании', 'факта о компании', 'фактов о компании')}</p>
         <p>Они пригодятся для первого контент-плана.</p>

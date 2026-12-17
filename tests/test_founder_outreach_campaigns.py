@@ -3368,7 +3368,7 @@ def test_manual_first_touch_blocks_automatic_continuation_until_user_action():
 def test_worker_syncs_replies_before_dispatch_and_fails_closed():
     worker = (ROOT / "src/worker.py").read_text()
     sync_start = worker.index("def _sync_outreach_replies_if_due()")
-    function_start = worker.index("def _dispatch_outreach_queue_if_due()")
+    function_start = worker.index("def _dispatch_outreach_queue_cycle()")
     function_end = worker.index("\ndef _run_card_automation_if_due()", function_start)
     sync_block = worker[sync_start:function_start]
     dispatch_block = worker[function_start:function_end]
@@ -3708,7 +3708,7 @@ def test_persisted_server_touch_is_not_restored_as_an_unsaved_device_edit():
     admin_source = (ROOT / "frontend/src/components/prospecting/AdminLeadRegistry.tsx").read_text()
 
     restore_start = admin_source.index("const storedValue = localStorage.getItem(outreachTouchEditsStorageKey)")
-    restore_end = admin_source.index("\n  useEffect(restoreTouchEdits, [", restore_start)
+    restore_end = admin_source.index("\n  }, [outreachTouchEditsStorageKey, savedOutreachCampaign?.touches]", restore_start)
     restore_block = admin_source[restore_start:restore_end]
 
     assert "savedOutreachCampaign?.touches" in restore_block
@@ -4210,8 +4210,12 @@ def test_lead_drawer_shows_the_real_connected_sender_and_refreshes_it_after_setu
     source = (ROOT / "frontend/src/components/prospecting/AdminLeadRegistry.tsx").read_text()
 
     assert "const loadSenderAccounts" in source
-    assert "connectedEmailSender?.sender_identity" in source
-    assert "connectedEmailSender?.display_name" in source
+    label = source[source.index("const outreachSenderDisplayLabel ="):source.index("const summarySenderId =")]
+    assert "account.sender_identity" in label
+    assert "account.display_name" in label
+    assert "senderAccounts.find(account => account.id === summarySenderId)" in source
+    assert "summarySender ? outreachSenderDisplayLabel(summarySender)" in source
+    assert "senderAccountsLoading ? 'Проверяем отправителя…' : summarySenderLabel" in source
     assert "Проверить или заменить email отправителя" in source
     setup_start = source.index("<OutreachEmailSetup")
     setup_end = source.index("/>", setup_start)

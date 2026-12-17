@@ -277,12 +277,12 @@ def test_vk_is_an_automatic_campaign_channel_with_runtime_gates():
     assert 'AUTOMATIC_CHANNELS = {"telegram", "email", "vk"}' in campaign_source
     assert 'item.get("channel") in {"telegram", "email", "vk"}' in safety_source
     dispatch_block = worker_source[
-        worker_source.index("def _dispatch_outreach_queue_if_due"):
+        worker_source.index("def _dispatch_outreach_queue_cycle"):
         worker_source.index("def _run_card_automation_if_due")
     ]
     reply_sync_block = worker_source[
         worker_source.index("def _sync_outreach_replies_if_due"):
-        worker_source.index("def _dispatch_outreach_queue_if_due")
+        worker_source.index("def _dispatch_outreach_queue_cycle")
     ]
     assert "sync_vk_replies" in reply_sync_block
     assert "reply_sync_ready = _sync_outreach_replies_if_due()" in dispatch_block

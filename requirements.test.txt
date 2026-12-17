@@ -1,7 +1,8 @@
 pytest
 ruff==0.15.0
 psycopg2-binary
-sqlalchemy
+# Match the release image. SQLAlchemy 2.1 defaults postgresql:// to psycopg 3.
+sqlalchemy==2.0.54
 testcontainers
 docker
 flask

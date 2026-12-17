@@ -89,12 +89,38 @@ def reject_calls(path_text, disallowed, findings):
             findings.append(f"{path_text}:{line_no}: disallowed boundary call {name}")
 
 
+def verified_handoff_calls(tree):
+    """Only allow the scheduler consent in its original capability and scope."""
+    expected = ast.parse(
+        "canonical_capability == 'content.publish_handoff' and "
+        "self._has_scheduled_content_handoff_consent(run, version, payload)", mode="eval"
+    ).body
+    for function in ast.walk(tree):
+        if not isinstance(function, ast.FunctionDef) or function.name != "_execute_capability_step":
+            continue
+        stores = [node for node in ast.walk(function) if isinstance(node, ast.Name)
+                  and isinstance(node.ctx, ast.Store) and node.id == "standing_handoff_consent"]
+        if len(stores) != 1:
+            continue
+        verified = False
+        for statement in function.body:
+            if (isinstance(statement, ast.Assign) and statement.targets == stores
+                    and ast.dump(statement.value) == ast.dump(expected)):
+                verified = True
+            elif verified and isinstance(statement, ast.Assign) and isinstance(statement.value, ast.Call):
+                if call_name(statement.value) == "self.orchestrator.execute":
+                    yield statement.value
+
+
 def audit_blueprint_boundaries(findings):
     for path_text in BLUEPRINT_FILES:
         reject_calls(path_text, BLUEPRINT_DISALLOWED_CALLS, findings)
 
     runner_path = "src/services/agent_blueprint_runner.py"
-    for node in ast.walk(ast.parse(read_text(runner_path), filename=runner_path)):
+    tree = ast.parse(read_text(runner_path), filename=runner_path)
+    handoff_calls = set(verified_handoff_calls(tree))
+    scoped_approval = ast.parse("approval_verified or standing_handoff_consent", mode="eval").body
+    for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or call_name(node) != "self.orchestrator.execute":
             continue
         for keyword in node.keywords:
@@ -109,6 +135,7 @@ def audit_blueprint_boundaries(findings):
             elif not (
                 isinstance(value, ast.Name) and value.id == "approval_verified"
                 or isinstance(value, ast.Constant) and value.value is False
+                or (node in handoff_calls and ast.dump(value) == ast.dump(scoped_approval))
             ):
                 findings.append(f"{runner_path}:{node.lineno}: unverified approval override expression")
 

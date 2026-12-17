@@ -259,9 +259,15 @@ def test_activate_version_marks_blueprint_active_for_trigger_runtime(monkeypatch
             self.metadata = {}
             self.status = "draft"
 
+        def fetchone(self):
+            return {"acquired": True}
+
         def execute(self, query, params=None):
             normalized_query = " ".join(query.split()).lower()
             params = params or ()
+            if normalized_query == "select pg_try_advisory_xact_lock(hashtext(%s)) as acquired":
+                assert "bp1" in params[0]
+                return
             if normalized_query.startswith("update agent_blueprints") and "set metadata_json" in normalized_query:
                 self.metadata = json.loads(params[0])
                 return None
@@ -305,15 +311,28 @@ def test_rollback_recognizes_previously_active_version_and_records_transition(mo
         def __init__(self):
             self.metadata = {}
 
+        def fetchone(self):
+            return {"acquired": True}
+
         def execute(self, query, params=None):
             normalized_query = " ".join(query.split()).lower()
             params = params or ()
+            if normalized_query == "select pg_try_advisory_xact_lock(hashtext(%s)) as acquired":
+                assert "bp1" in params[0]
+                return
             if normalized_query.startswith("update agent_blueprints") and "set metadata_json" in normalized_query:
                 self.metadata = json.loads(params[0])
                 return None
             if normalized_query.startswith("update agent_blueprints") and "set status = 'active'" in normalized_query:
                 return None
+            if normalized_query.startswith("select j.* from operator_async_jobs j join agent_runs r"):
+                assert params == ("bp1", "ver1")
+                assert "for update of j" in normalized_query
+                return
             raise AssertionError(f"Unhandled rollback SQL: {query}")
+
+        def fetchall(self):
+            return []
 
     blueprint = {
         "id": "bp1",

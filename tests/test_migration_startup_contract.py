@@ -51,7 +51,7 @@ def test_migration_lock_is_held_for_upgrade_and_released_on_failure():
         return SimpleNamespace(returncode=1, stdout="", stderr="migration failed")
     assert localos_migrator.upgrade(connection, command, lambda _seconds: None) == 1
     assert len(attempts) == 1
-    assert attempts[0][:3] == [sys.executable, "-m", "flask"]
+    assert attempts[0] == [sys.executable, "-m", "flask", "--app", "src.main:app", "db", "upgrade"]
     assert connection.calls[-1] == ("SELECT pg_advisory_unlock(%s)", (883741,))
 
 

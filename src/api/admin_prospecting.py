@@ -259,6 +259,7 @@ from api.prospecting import delivery_runtime as _chunk_delivery_runtime
 from api.prospecting import search_routes as _chunk_search_routes
 from api.prospecting import analytics_routes as _chunk_analytics_routes
 from api.prospecting import audit_routes as _chunk_audit_routes
+from api.prospecting import match_result as _chunk_match_result
 from api.prospecting import outreach_routes as _chunk_outreach_routes
 from api.prospecting import sales_room_routes as _chunk_sales_room_routes
 from api.prospecting import admin_routes as _chunk_admin_routes
@@ -273,6 +274,7 @@ _CHUNK_MODULES = (
     _chunk_search_routes,
     _chunk_analytics_routes,
     _chunk_audit_routes,
+    _chunk_match_result,
     _chunk_outreach_routes,
     _chunk_sales_room_routes,
     _chunk_admin_routes,

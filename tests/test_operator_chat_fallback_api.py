@@ -226,7 +226,8 @@ def test_operator_action_confirm_passes_authenticated_tenant_scope(monkeypatch) 
     client = _client(monkeypatch)
     calls = []
 
-    def confirm(cursor, *, action_id, business_id, user_id, subscription_access=None):
+    def confirm(cursor, *, action_id, business_id, user_id, actor_context, subscription_access=None):
+        assert actor_context["user_id"] == user_id
         calls.append((action_id, business_id, user_id))
         return {"status": "completed", "chat_response": "Готово."}, False
 

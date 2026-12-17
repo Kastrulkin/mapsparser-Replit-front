@@ -6,6 +6,16 @@ from services.operator_social_post_generation import (
 
 
 class FakeCursor:
+    @property
+    def connection(self):
+        return self
+
+    def cursor(self):
+        return self
+
+    def close(self):
+        pass
+
     def __init__(self, *, balance=100):
         self.balance = balance
         self.last_query = ""

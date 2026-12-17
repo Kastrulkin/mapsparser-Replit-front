@@ -64,6 +64,7 @@ services:
 
   app:
     build:
+      network: !reset null
       args:
         INSTALL_PLAYWRIGHT_BROWSER: "false"
         VITE_CONTENT_JOURNEY_ENABLED: "true"
@@ -123,7 +124,13 @@ services:
       JOURNEY_NOTIFICATIONS_ENABLED: "false"
       JOURNEY_UPSELL_ENABLED: "false"
 
+  operator-worker:
+    build:
+      network: !reset null
+
   worker:
+    build:
+      network: !reset null
     restart: "no"
     volumes: !override []
     environment:

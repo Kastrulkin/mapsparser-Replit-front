@@ -12,7 +12,9 @@ def test_telegram_sdk_is_loaded_only_by_the_telegram_control_bootstrap():
     bootstrap = FRONTEND_BOOTSTRAP.read_text(encoding="utf-8")
 
     assert TELEGRAM_SDK_URL not in html, "Ordinary web routes must not depend on the Telegram CDN"
-    assert TELEGRAM_SDK_URL in bootstrap, "Telegram Mini App SDK bootstrap is missing"
-    assert "window.location.pathname === TELEGRAM_CONTROL_PATH" in bootstrap
-    assert "if (isTelegramControlRoute()) await loadTelegramSdk();" in bootstrap
-    assert "renderApplication();" in bootstrap
+    platform = (FRONTEND_BOOTSTRAP.parent / "lib/miniAppPlatform.ts").read_text(encoding="utf-8")
+    assert TELEGRAM_SDK_URL in platform
+    assert "https://st.max.ru/js/max-web-app.js" in platform
+    assert bootstrap.count("loadMiniAppSdk()") == 1
+    gate = "if (['/telegram/control', '/max/control'].includes(window.location.pathname)) await loadMiniAppSdk();"
+    assert bootstrap.index(gate) < bootstrap.index("renderApplication();")

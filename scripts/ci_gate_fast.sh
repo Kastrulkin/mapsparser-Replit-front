@@ -48,4 +48,4 @@ npm --prefix frontend run typecheck
 
 echo "== Frontend production builds =="
 npm --prefix frontend run build:all
-python3 scripts/verify_public_site_release.py --dist frontend/dist
+"${python_command[@]}" scripts/verify_public_site_release.py --dist frontend/dist

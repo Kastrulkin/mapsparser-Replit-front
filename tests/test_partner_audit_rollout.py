@@ -637,7 +637,7 @@ def test_parsed_card_identity_uses_top_level_title_and_address() -> None:
     assert parsed["address"] == "Санкт-Петербург, Невский проспект, 1"
 
 
-def test_sender_profile_confirmation_refreshes_only_the_selected_lead() -> None:
+def test_sender_profile_confirmation_refreshes_data_without_starting_contact_intelligence() -> None:
     page = Path("frontend/src/pages/dashboard/PartnershipSearchPage.tsx").read_text(encoding="utf-8")
     drawer = Path("frontend/src/components/prospecting/PartnershipLeadDetailDrawer.tsx").read_text(encoding="utf-8")
     profile = Path("frontend/src/components/prospecting/OutreachSenderProfileSetup.tsx").read_text(encoding="utf-8")
@@ -648,7 +648,11 @@ def test_sender_profile_confirmation_refreshes_only_the_selected_lead() -> None:
     assert "ready: Boolean(savedCompleteness?.ready)" in profile
     assert "onSenderProfileChanged={handleSenderProfileChanged}" in page
     assert "setMatchData(null);" in page
-    assert "startPartnershipContactIntelligence(currentBusinessId, leadId, workstreamId)" in page
+    handler = page.split("const handleSenderProfileChanged =", 1)[1].split("const enrichContacts", 1)[0]
+    assert "if (!currentBusinessId || !selectedLead) return" in handler
+    assert "refreshOperationalData()" in handler
+    assert "startPartnershipContactIntelligence" not in handler
+    assert "runDraft(" not in handler
     assert "onChanged={onSenderProfileChanged}" in drawer
     assert "/contact-intelligence" in api
 

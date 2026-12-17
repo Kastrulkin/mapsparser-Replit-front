@@ -5,6 +5,16 @@ from services.operator_social_post_generation import generate_social_post_draft_
 
 
 class EditorialCursor(FakeCursor):
+    @property
+    def connection(self):
+        return self
+
+    def cursor(self):
+        return self
+
+    def close(self):
+        pass
+
     def fetchone(self):
         if 'information_schema.columns' in self.last_query:
             return {'columns':list(self.last_params[1])}

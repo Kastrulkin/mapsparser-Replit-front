@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:0.8.0-pg16-trixie
         env:
           POSTGRES_USER: localos_test
           POSTGRES_PASSWORD: localos_test
@@ -40,6 +40,19 @@ jobs:
           cache: pip
       - name: Install backend dependencies
         run: python -m pip install -r requirements.txt -r requirements.test.txt
+      - name: Check migration dependencies and Flask CLI registration
+        run: |
+          python -m pip check
+          python - <<'PYTHON'
+          from importlib.metadata import version
+          packages = ("Flask", "Flask-Migrate", "Flask-SQLAlchemy", "SQLAlchemy", "alembic", "click", "psycopg2-binary")
+          print("::notice::" + ", ".join(f"{name} {version(name)}" for name in packages))
+          PYTHON
+          python -m flask --app src.main:app db upgrade --help
+      - name: Migrate clean isolated PostgreSQL
+        run: python scripts/localos_migrator.py upgrade
+      - name: Verify migration head and content schema
+        run: python scripts/localos_migrator.py check
       - name: Backend contracts and real PostgreSQL regressions
         run: bash scripts/ci_gate_localos_plan.sh
       - name: Isolated compiled-source adversarial integration

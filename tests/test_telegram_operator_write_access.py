@@ -23,6 +23,10 @@ class StrictRoleCursor:
             assert bound_params == (self.actor_id,)
             self.last_operation = "user"
             return
+        if normalized.startswith("select n.owner_id from networks n join businesses b"):
+            assert bound_params == ("business-1",)
+            self.last_operation = "network_owner"
+            return
         if "from businesses b" in normalized:
             assert bound_params == (self.actor_id, self.actor_id, self.actor_id, "business-1")
             self.business_access_queries += 1
@@ -48,6 +52,8 @@ class StrictRoleCursor:
         raise AssertionError(f"unexpected SQL in Telegram operator admission test: {normalized}")
 
     def fetchone(self):
+        if self.last_operation == "network_owner":
+            return {"owner_id": "network-owner-1"}
         if self.last_operation == "user":
             return {"id": self.actor_id, "is_active": self.active, "is_superadmin": self.superadmin}
         if self.last_operation == "business_access":

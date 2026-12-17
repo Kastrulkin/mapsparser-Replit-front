@@ -283,3 +283,57 @@ def test_confirm_reset_accepts_an_aware_postgres_expiry(monkeypatch):
     )
 
     assert response.status_code == 200
+
+
+def test_concurrent_reset_consumes_token_once_on_postgres(postgres_container, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from uuid import uuid4
+
+    import psycopg2
+    from psycopg2 import sql
+
+    dsn = postgres_container.get_connection_url().replace("postgresql+psycopg2://", "postgresql://", 1)
+    schema = "reset_test_" + uuid4().hex
+    token = uuid4().hex
+    barrier = Barrier(2)
+
+    def use_token(index):
+        with main.app.test_client() as client:
+            barrier.wait(timeout=10)
+            response = client.post(
+                "/api/auth/confirm-reset",
+                json={"email": "user@example.invalid", "token": token, "password": f"test-password-{index}"},
+                environ_overrides={"REMOTE_ADDR": f"127.0.0.{51 + index}"},
+            )
+            return response.status_code
+
+    connection = psycopg2.connect(dsn)
+    try:
+        with connection, connection.cursor() as cursor:
+            cursor.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+            cursor.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema)))
+            cursor.execute("""CREATE TABLE users (
+                id text PRIMARY KEY, email text, password_hash text, reset_token text,
+                reset_token_expires timestamptz, updated_at timestamptz)""")
+            cursor.execute("CREATE TABLE usersessions(user_id text)")
+            cursor.execute("""INSERT INTO users VALUES
+                ('u1','user@example.invalid','old',%s,now()+interval '10 minutes',now())""", (token,))
+            cursor.execute("INSERT INTO usersessions VALUES ('u1'),('u2')")
+        monkeypatch.setenv("DATABASE_URL", psycopg2.extensions.make_dsn(dsn, options=f"-csearch_path={schema}"))
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            codes = list(pool.map(use_token, [0, 1]))
+        assert sorted(codes) == [200, 400]
+        with connection, connection.cursor() as cursor:
+            cursor.execute("SELECT reset_token, password_hash FROM users WHERE id='u1'")
+            reset, hashed = cursor.fetchone()
+            assert reset is None
+            assert auth_system.verify_password(f"test-password-{codes.index(200)}", hashed)
+            cursor.execute("SELECT user_id FROM usersessions")
+            assert cursor.fetchall() == [("u2",)]
+    finally:
+        try:
+            with connection, connection.cursor() as cursor:
+                cursor.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(schema)))
+        finally:
+            connection.close()

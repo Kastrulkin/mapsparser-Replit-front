@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { GUIDED_TOUR_STEPS } from '@/components/guided-tour/tourConfig';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { CardOverviewPage } from './CardOverviewPage';
 import { getCardOverviewPageCopy } from './cardOverviewPageCopy';
@@ -97,6 +98,9 @@ describe('CardOverviewPage localization', () => {
 
     expect(await screen.findByText('Βαθμολογία')).toBeInTheDocument();
     expect(await screen.findByText('90', { exact: true })).toBeInTheDocument();
+    const tourTabs = GUIDED_TOUR_STEPS.filter(step => step.target?.startsWith('card-tab-'));
+    const tabTargets = screen.getAllByRole('tab').map(tab => tab.dataset.tourTarget);
+    for (const step of tourTabs) expect(tabTargets).toContain(step.target);
     expect(screen.getByRole('tab', { name: 'Υπηρεσίες' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Κριτικές' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Νέα' })).toBeInTheDocument();

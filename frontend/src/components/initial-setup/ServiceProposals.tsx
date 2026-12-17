@@ -14,6 +14,10 @@ export type ServiceProposal = {
   proposed_description: string;
   keywords: { text: string; views: number | null; source: string; dated: string }[];
   source_url?: string;
+  source_quote?: string;
+  source_origin?: string;
+  price_conflict?: boolean;
+  source_variants?: { url: string; description?: string; price_text?: string }[];
   category?: string;
   accepted?: boolean;
 };
@@ -149,7 +153,18 @@ export function ServiceProposalDetail({ id, focusRef, item, send, disabled, erro
         <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-slate-700">{item.proposed_description || 'Без описания'}</p>
       </CardServiceDraft>}
     </>}
-    {item.source_url && <a className="block w-fit text-sm underline" href={item.source_url} rel="noreferrer" target="_blank">Источник услуги</a>}
+    <ServiceEvidence item={item} />
     {saveFailed && <p role="alert" className="text-sm text-destructive">{error || 'Не удалось сохранить услугу. Попробуйте ещё раз.'}</p>}
   </CardServiceDetail>;
+}
+
+export function ServiceEvidence({ item }: { item: ServiceProposal }) {
+  return <>
+    {item.price_conflict && !item.accepted && <div className="mb-2 rounded-md border p-2 text-sm" role="note">
+      <p className="font-medium">В источниках разные цены. Проверьте и подтвердите описание услуги.</p>
+      <ul>{item.source_variants?.map((variant, index) => <li key={variant.url + index}><a className="underline" href={variant.url} target="_blank" rel="noreferrer">Источник</a> · {variant.price_text || variant.description}</li>)}</ul>
+    </div>}
+    {item.source_quote && <blockquote className="mb-2 border-l-2 pl-2 text-sm text-muted-foreground">{item.source_origin === 'owner_text' ? 'Из предоставленного текста: ' : 'В источнике: '}{item.source_quote}</blockquote>}
+    {item.source_url && <a className="text-sm underline" href={item.source_url} rel="noreferrer" target="_blank">Источник услуги</a>}
+  </>;
 }

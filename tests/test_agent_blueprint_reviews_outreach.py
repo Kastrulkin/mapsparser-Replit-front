@@ -907,6 +907,7 @@ def test_runner_applies_finance_requests_only_after_explicit_apply():
             }
 
     cursor = FakeCursor()
+    cursor.tables["agent_blueprints"]["bp1"] = {"id": "bp1", "business_id": "biz1", "status": "active"}
     cursor.tables["agent_runs"]["run1"] = {
         "id": "run1",
         "blueprint_id": "bp1",

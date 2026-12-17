@@ -18,7 +18,7 @@ def test_audit_rejects_unconditional_orchestrator_approval_override(monkeypatch)
     def unsafe_runner(path):
         source = original_read(path)
         if path == "src/services/agent_blueprint_runner.py":
-            return source.replace("allow_execute_when_approved=approval_verified", "allow_execute_when_approved=True")
+            return source.replace("allow_execute_when_approved=approval_verified or standing_handoff_consent", "allow_execute_when_approved=True")
         return source
 
     monkeypatch.setattr(audit_approval_boundaries, "read_text", unsafe_runner)
@@ -46,9 +46,9 @@ def test_audit_rejects_unverified_approval_expressions(monkeypatch, override):
     def mutated_runner(path):
         source = original_read(path)
         if path == "src/services/agent_blueprint_runner.py":
-            marker = "allow_execute_when_approved=approval_verified"
-            assert source.count(marker) >= 2
-            return source.replace(marker, override, 1)
+            marker = "allow_execute_when_approved=approval_verified or standing_handoff_consent"
+            assert source.count(marker) == 1
+            return source.replace(marker + ",", override + "," if override else "", 1)
         return source
 
     monkeypatch.setattr(audit_approval_boundaries, "read_text", mutated_runner)
@@ -64,12 +64,36 @@ def test_audit_allows_safe_override_forms_without_weakening_other_checks(monkeyp
     def denied_runner(path):
         source = original_read(path)
         if path == "src/services/agent_blueprint_runner.py":
-            marker = "allow_execute_when_approved=approval_verified"
-            assert source.count(marker) >= 2
-            return source.replace(marker, override, 1)
+            marker = "allow_execute_when_approved=approval_verified or standing_handoff_consent"
+            assert source.count(marker) == 1
+            return source.replace(marker + ",", override + "," if override else "", 1)
         return source
 
     monkeypatch.setattr(audit_approval_boundaries, "read_text", denied_runner)
     findings = []
     audit_approval_boundaries.audit_blueprint_boundaries(findings)
     assert findings == []
+
+
+@pytest.mark.parametrize("old,new", [
+    ('canonical_capability == "content.publish_handoff"\n            and', 'True and'),
+    ('self._has_scheduled_content_handoff_consent(run, version, payload)', 'True'),
+    ('self._has_scheduled_content_handoff_consent(run, version, payload)',
+     'self._has_scheduled_content_handoff_consent(run, version, {})'),
+    ('allow_execute_when_approved=approval_verified,',
+     'allow_execute_when_approved=approval_verified or standing_handoff_consent,'),
+])
+def test_audit_rejects_broadened_scheduled_consent(monkeypatch, old, new):
+    read = audit_approval_boundaries.read_text
+
+    def mutated(path):
+        source = read(path)
+        if path == "src/services/agent_blueprint_runner.py":
+            assert old in source
+            return source.replace(old, new)
+        return source
+
+    monkeypatch.setattr(audit_approval_boundaries, "read_text", mutated)
+    findings = []
+    audit_approval_boundaries.audit_blueprint_boundaries(findings)
+    assert any("unverified approval override" in item for item in findings)

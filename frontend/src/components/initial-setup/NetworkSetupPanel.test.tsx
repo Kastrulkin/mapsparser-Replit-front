@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { api } from '@/services/api';
-import { networkChatRequest, NetworkSetupPanel } from './NetworkSetupPanel';
+import { NetworkSetupPanel } from './NetworkSetupPanel';
+import { networkChatRequest } from './networkChatRequest';
 
 vi.mock('@/services/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
 const blank = { name: 'Бисквит', can_manage: true, working: false, points: [], partners: [] };

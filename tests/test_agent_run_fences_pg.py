@@ -19,8 +19,11 @@ def fenced_db():
     cursor = first.cursor()
     cursor.execute(f'CREATE SCHEMA "{schema}"')
     cursor.execute(f'SET search_path TO "{schema}"')
+    cursor.execute("CREATE TABLE agent_blueprints(id TEXT PRIMARY KEY, status TEXT NOT NULL)")
+    cursor.execute("INSERT INTO agent_blueprints VALUES ('blueprint', 'active')")
     cursor.execute("""CREATE TABLE agent_runs(
-        id TEXT PRIMARY KEY, status TEXT NOT NULL, heartbeat_at TIMESTAMPTZ,
+        id TEXT PRIMARY KEY, blueprint_id TEXT DEFAULT 'blueprint', input_json JSONB DEFAULT '{}'::jsonb,
+        status TEXT NOT NULL, heartbeat_at TIMESTAMPTZ,
         next_attempt_at TIMESTAMPTZ, queued_at TIMESTAMPTZ DEFAULT NOW(),
         started_at TIMESTAMPTZ, completed_at TIMESTAMPTZ, updated_at TIMESTAMPTZ DEFAULT NOW(),
         attempt_count INTEGER NOT NULL DEFAULT 0, max_attempts INTEGER NOT NULL DEFAULT 3,

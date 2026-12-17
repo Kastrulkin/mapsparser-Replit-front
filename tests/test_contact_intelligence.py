@@ -135,7 +135,11 @@ def test_enrichment_enqueue_reuses_terminal_job_until_explicit_retry():
     assert reused["reused"] is True
     assert cursor.inserted is False
 
-    restarted = enqueue_enrichment_job(cursor, "ws-1", force=True)
+    denied = enqueue_enrichment_job(cursor, "ws-1", force=True)
+    assert denied["reason"] == "manual_request_required"
+    assert cursor.inserted is False
+
+    restarted = enqueue_enrichment_job(cursor, "ws-1", force=True, requested_by_user_id="operator-1")
 
     assert restarted["id"] == "new-job"
     assert restarted["reused"] is False
@@ -1617,7 +1621,7 @@ def test_contact_intelligence_runtime_has_no_message_send_capability():
 
 def test_worker_uses_database_wrapper_cursor_contract():
     source = (ROOT / "src" / "worker.py").read_text(encoding="utf-8")
-    start = source.index("def _process_contact_intelligence_if_due()")
+    start = source.index("def _process_contact_intelligence_if_due(")
     end = source.index("\ndef _prepare_contact_intelligence_room", start)
     worker_block = source[start:end]
 
@@ -1625,7 +1629,7 @@ def test_worker_uses_database_wrapper_cursor_contract():
     assert "db.conn.cursor()" in worker_block
     assert 'PROSPECTING_CONTACT_INTELLIGENCE_BATCH_SIZE", "1"' in worker_block
     assert "min(20" in worker_block
-    assert "if not _process_one_contact_intelligence_job():" in worker_block
+    assert "if not _process_one_contact_intelligence_job(reviewed_sources_only=reviewed_sources_only):" in worker_block
 
 
 def test_contact_routes_are_registered():

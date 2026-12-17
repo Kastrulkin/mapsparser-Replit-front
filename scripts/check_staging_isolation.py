@@ -98,6 +98,11 @@ def validate(config: dict[str, Any]) -> list[str]:
     failures: list[str] = []
     services = config.get("services") if isinstance(config.get("services"), dict) else {}
 
+    for name, service in services.items():
+        build = service.get("build")
+        if isinstance(build, dict) and (build.get("network") == "host" or "network.host" in (build.get("entitlements") or [])):
+            failures.append(f"{name}: host networking is forbidden for staging builds")
+
     for service_name in RUNTIME_SERVICES:
         service = services.get(service_name) if isinstance(services.get(service_name), dict) else {}
         environment = service.get("environment") if isinstance(service.get("environment"), dict) else {}

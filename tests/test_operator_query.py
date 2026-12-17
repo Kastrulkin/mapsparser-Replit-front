@@ -312,6 +312,7 @@ def test_explicit_new_reviews_check_uses_refresh_policy_instead_of_stored_query(
     ],
 )
 def test_query_paraphrases_reach_one_universal_contract(monkeypatch, message, resource):
+    monkeypatch.setattr("services.business_knowledge.installed", lambda cursor: False)
     calls = []
     monkeypatch.setattr(
         operator_core,
@@ -345,3 +346,25 @@ def test_query_paraphrases_reach_one_universal_contract(monkeypatch, message, re
     assert result["capability"] == "operator.query"
     assert calls == [("business-1", {"resource": resource, "limit": 10, "view": "full"})]
     assert pending == {}
+
+
+def test_deterministic_read_does_not_finish_a_multi_step_request():
+    tool = operator_query_tool_contract()
+    tool["execute"] = lambda args: {
+        "status": "completed", "resource": args["resource"], "items": [], "count": 0,
+        "chat_response": "Данные получены.", "external_writes_performed": False,
+    }
+    second = {**tool, "name": "another.read"}
+    decisions = iter([
+        {"action": "tool_call", "tool": "localos.query", "arguments": {"resource": "reviews"},
+         "remaining_actions": ["another.read"]},
+        {"action": "tool_call", "tool": "another.read", "arguments": {"resource": "services"},
+         "remaining_actions": []},
+        {"action": "final", "message": "Сопоставил отзывы и услуги."},
+    ])
+    result = run_operator_tool_loop(
+        business_id="business-1", user_id="user-1", message="Сопоставь отзывы и услуги",
+        tools=[tool, second], planner=lambda state: next(decisions),
+    )
+    assert result["status"] == "completed"
+    assert [item["tool"] for item in result["tool_trace"]] == ["localos.query", "another.read"]

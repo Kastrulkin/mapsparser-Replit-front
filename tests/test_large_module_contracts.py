@@ -44,6 +44,6 @@ def test_frontend_route_and_component_exports_remain_stable() -> None:
 
     assert 'path="agents"' in app_source
     assert 'path="content"' in app_source
-    assert 'to="/dashboard/content"' in app_source
+    assert 'path="content-plan" element={<WorkRouteAlias path="/dashboard/content"' in app_source
     assert "export const AgentBlueprintsPage" in agents_source
     assert "export default function ContentPlanTab" in content_source

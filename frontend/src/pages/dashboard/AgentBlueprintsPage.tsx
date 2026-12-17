@@ -23,6 +23,7 @@ const AgentWorkspaceFallback = () => (
 export const AgentBlueprintsPage = () => {
   const [params, setParams] = useSearchParams();
   const { language } = useLanguage(); const copy = workCoherenceCopy(language);
+  const pageCopy = getAgentsWorkspaceCopy(language);
   const { demoMode, currentBusinessId } = useOutletContext<DashboardContext>();
   const googleAutomationBusiness = currentBusinessId && ['d4354347-4ac7-4f49-b682-7eac9fd78a76','ac19d7c3-53eb-4bc2-9dbe-d41a062864b4','aafc48df-58fd-4de5-9fd6-11cf2cd9a73a','b3fa40f5-2072-4db7-9c40-35b94659163b','97f44bd2-5f24-45b7-b7c3-dfd14d494eba','edbd961a-273f-4f15-836e-33aacc0aa0e3'].includes(currentBusinessId) ? currentBusinessId : null;
   if (params.get('test') === 'dialog') return <div className="space-y-4"><Button variant="outline" asChild><Link to="/dashboard/agents">{copy.backEmployees}</Link></Button><EmployeeChatTest /></div>;
@@ -35,7 +36,7 @@ export const AgentBlueprintsPage = () => {
   };
   return (
     <div className="space-y-5">
-      {!demoMode && <DashboardPageHeader title={getAgentsWorkspaceCopy(language).title} />}
+      {!demoMode && <DashboardPageHeader title={pageCopy.title} />}
       {!demoMode && <nav aria-label="Направления автоматизации" className="flex flex-wrap gap-2">
         <Button variant={communication ? 'outline' : 'default'} aria-pressed={!communication} onClick={() => selectSection(false)}>Задачи и обработка данных</Button>
         <Button variant={communication ? 'default' : 'outline'} aria-pressed={communication} onClick={() => selectSection(true)}>Общение с клиентами</Button>

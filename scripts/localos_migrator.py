@@ -57,7 +57,7 @@ def upgrade(connection, run_command=None, wait=None):
         cursor.execute("SELECT pg_advisory_lock(%s)", (LOCK_ID,))
         locked = True
         for attempt in range(3):
-            result = run_command([sys.executable, "-m", "flask", "db", "upgrade"], cwd=str(ROOT), capture_output=True, text=True, check=False)
+            result = run_command([sys.executable, "-m", "flask", "--app", "src.main:app", "db", "upgrade"], cwd=str(ROOT), capture_output=True, text=True, check=False)
             if result.stdout:
                 print(result.stdout, end="")
             if result.stderr:

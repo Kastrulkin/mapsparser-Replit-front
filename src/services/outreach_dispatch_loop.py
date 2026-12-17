@@ -3,6 +3,16 @@ import logging
 import threading
 
 
+def email_sync_sender_scope(pending_sender_ids: list[str]) -> tuple[str | None, list[str]]:
+    """Refresh the oldest due mailbox first. Defer all others until their own sync."""
+    if not pending_sender_ids:
+        return None, []  # Normal idle mailbox monitoring.
+    if any(not item.strip() for item in pending_sender_ids):
+        raise ValueError("missing sender scope")
+    first, *deferred = dict.fromkeys(pending_sender_ids)
+    return first, deferred
+
+
 class SerializedDispatchLoop:
     def __init__(self, callback, *, interval=10):
         self.callback = callback
@@ -17,6 +27,8 @@ class SerializedDispatchLoop:
         if not self._tick_lock.acquire(blocking=False):
             return False
         try:
+            if self._stop.is_set():
+                return False
             self.callback()
             return True
         finally:
@@ -37,3 +49,13 @@ class SerializedDispatchLoop:
             self._thread = threading.Thread(target=self.run, name='outreach-native-dispatch', daemon=True)
             self._thread.start()
             return self._thread
+
+    def request_stop(self):
+        self._stop.set()
+
+    def stop(self):
+        """Wake the idle thread and drain its active callback before returning."""
+        self.request_stop()
+        thread = self._thread
+        if thread is not None and thread is not threading.current_thread():
+            thread.join()
