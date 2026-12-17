@@ -194,7 +194,7 @@ function PriceReview({ business, quality, ru, onChanged, items, quiet, afterSave
         {action(item)}
       </div>)}
     {!question && decisions.some(item => item.choice === 'price' || item.choice === 'merge') &&
-      <p className="text-sm text-muted-foreground">{ru ? 'Объединения и цены сохранены отдельно от правок текста. Прайс на картах не меняли.' : 'Merges and prices were saved separately from copy edits. Listings are unchanged.'}</p>}
+      <p className="text-sm text-muted-foreground">{ru ? 'Сохранили ваши решения в черновике. Прайс на картах не меняли.' : 'Saved your decisions in the draft. Listings are unchanged.'}</p>}
     {setup.busy && <p role="status">{ru ? 'Сохраняем ответ…' : 'Saving…'}</p>}
     {setup.error && <div role="alert">{setup.error}
       <Button type="button" variant="link" className={buttonStyle} onClick={() => { void setup.refresh(); onChanged(); }}>{ru ? 'Обновить' : 'Refresh'}</Button>

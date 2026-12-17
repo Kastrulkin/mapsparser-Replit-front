@@ -26,6 +26,15 @@ type Preview = RegistrationAnalysis & {
 
 type WelcomeScope = { businessId: string; inChat?: boolean; branch: string; id: string; ru: boolean; endpoint: string };
 
+function notifyListing(businessId: string, change: 'services' | 'accepted') {
+  if (typeof BroadcastChannel !== 'undefined') {
+    const channel = new BroadcastChannel(`localos:listing:${businessId}`);
+    channel.postMessage(change);
+    channel.close();
+  }
+  window.dispatchEvent(new CustomEvent('localos:welcome-order', { detail: businessId }));
+}
+
 function DraftReply({ item, ru }: { item: ReplyItem; ru: boolean }) {
   const [copy, setCopy] = useState<'copied' | 'manual'>();
   return <article className="space-y-2 break-words rounded-xl border border-border p-3 text-sm leading-6">
@@ -67,7 +76,8 @@ function PreviewContent({ endpoint, id, ru, branch, businessId, inChat, showAllR
     <p>{ru ? 'Не удалось открыть результат проверки.' : 'Could not load the check results.'}</p>
     <Button variant="outline" onClick={() => setAttempt(n => n + 1)}>{ru ? 'Повторить' : 'Retry'}</Button>
   </div>;
-  const { edits, replies } = preview;
+  const { replies } = preview;
+  const edits = showAllReplies ? [] : preview.edits;
   if (!edits.length && !replies.length) return <p role="status">{ru ? 'Актуальных черновиков нет.' : 'No current drafts.'}</p>;
   const repliesVisible = !edits.length || (replies.length > 0 && showReplies);
   const publication = featureFlags.funnelHints && preview.publication;
@@ -90,12 +100,7 @@ function PreviewContent({ endpoint, id, ru, branch, businessId, inChat, showAllR
           await newAuth.makeRequest('/operator/funnel-hints?' + query, { method: 'POST',
             body: JSON.stringify({ action: 'request_publication', kind: 'review_replies', registration_id: id,
               selected, version, confirmation }) });
-          if (typeof BroadcastChannel !== 'undefined') {
-            const channel = new BroadcastChannel(`localos:listing:${businessId}`);
-            channel.postMessage('accepted');
-            channel.close();
-          }
-          window.dispatchEvent(new CustomEvent('localos:welcome-order', { detail: businessId }));
+          notifyListing(businessId, 'accepted');
           onSaved();
           return true;
         } catch (e) {
@@ -118,7 +123,8 @@ export function RegistrationPreview({ label, secondary, ...scope }: WelcomeScope
       <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="flex max-h-[90dvh] w-11/12 flex-col max-w-4xl overflow-y-auto break-words rounded-2xl p-4 sm:p-6">
         <DialogHeader className="min-w-0 pr-7 text-left">
           <DialogTitle className="font-normal">{branch || (ru ? 'Разбор карточки' : 'Listing review')}</DialogTitle>
-          <DialogDescription>{ru ? 'Подготовили черновики. На Яндекс Картах ничего не меняли.' : 'These are drafts. Nothing has changed on Yandex Maps.'}</DialogDescription>
+          <DialogDescription>{label ? (ru ? 'Ответы на отзывы · Яндекс Карты' : 'Review replies · Yandex Maps')
+            : ru ? 'Подготовили черновики. На Яндекс Картах ничего не меняли.' : 'These are drafts. Nothing has changed on Yandex Maps.'}</DialogDescription>
         </DialogHeader>
         {open && <PreviewContent {...scope} showAllReplies={Boolean(label)} onSaved={() => setOpen(false)} />}
       </DialogContent>
@@ -141,7 +147,7 @@ export function RegistrationResult({ result, onChanged, quiet, ...scope }: Welco
       </>}
     </div>
     {!result.working && result.price_quality && <PriceListQuality business={scope.businessId} quality={result.price_quality}
-      ru={ru} onChanged={onChanged} quiet={quiet} />}
+      ru={ru} onChanged={() => { onChanged(); notifyListing(scope.businessId, 'services'); }} quiet={quiet} />}
     {!result.working && (result.changes > 0 || result.drafts > 0) &&
       <RegistrationPreview {...scope} secondary={priceFirst} />}
   </div>;

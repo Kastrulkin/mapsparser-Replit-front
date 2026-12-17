@@ -269,3 +269,67 @@ it('replaces the welcome summary with a single completed report and keeps every 
   expect(await screen.findByText('Ответ на отзыв 34')).toBeVisible();
   expect(request.mock.calls.every(([, init]) => !init?.method || init.method === 'GET')).toBe(true);
 });
+
+describe('Unified service price approval', () => {
+  const offer = {
+    kind: 'update_yandex_services', version: 'p'.repeat(64), business_id: 'point', registration_id: 'check',
+    access_verified_at: '2026-12-17', business_name: 'Оливер', address: 'Савушкина, 127',
+    listing_url: 'https://yandex.ru/maps/org/123456/',
+    price_plan: { original: 3, total: 2, changed: 2, pending: 0, edits: 1, merges: 1, kept: 0, prices: 1, corrected: 1, durations: 0 },
+    changes: [{ id: '1', proposed: 'Стрижка', name: 'Стрижка у метро', merged_names: ['Стрижка у метро', 'Стрижка рядом'],
+      before: 'С укладкой', after: 'Стрижка с укладкой', price_before: '1000 ₽', price_after: '1000 ₽' },
+    { id: '2', name: 'Уход', proposed: 'Уход', before: '', after: '', price_confirmed: true, price_before: '1 ₽', price_after: 'от 2500 ₽' }],
+  };
+  const report = { id: 'done', status: 'completed', requires_report: true, offer: { kind: 'review_first_results' },
+    result: { title: 'Оливер', address: offer.address, texts: 2, unanswered: 1, services: 3, changes: 1,
+      automatic: true, confirmed_at: '2026-12-17T12:00:00Z' },
+    replies: { state: 'ready', items: [{ id: 'review', text: 'Отзыв', reply: 'Спасибо' }] } };
+  const phase = (status?: string) => ({
+    offer: null, orders: [report], map_work: { offers: status ? [] : [offer], can_manage: false,
+      orders: status ? [{ id: 'work', offer, status, revision: 1,
+        verified_at: status === 'completed' ? '2026-12-17T12:45:00Z' : undefined }] : [] },
+  });
+
+  it('requires a separate approval after comparison and sends only a version-scoped request', async () => {
+    request.mockResolvedValueOnce(phase()).mockResolvedValue(phase('ready'));
+    render(<MemoryRouter><FunnelHint surface="progress" scope={{ currentBusinessId: 'point' }} /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть готовый прайс' }));
+    expect(screen.getByText(/1 ₽ → от 2500 ₽/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Поручить обновление' })).toBeNull();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Стрижка рядом' } });
+    expect(screen.getByText('Показано 1 из 2')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'К согласованию' }));
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(request).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Поручить обновление' }));
+    expect(await screen.findByText(/Прайс передан команде/)).toBeVisible();
+    expect(request.mock.calls[1][1]?.body).toBe(JSON.stringify({ action: 'report_map_work', report_id: 'done',
+      request: { action: 'accept', business_id: 'point', kind: offer.kind, version: offer.version } }));
+    expect(screen.queryByText(/Прайс обновлён/)).toBeNull();
+    expect(screen.queryByText(/Следующий шаг · Ответы/)).toBeNull();
+  });
+
+  it('retains all verified branch drafts while SEO is running without restarting the report in Chat', async () => {
+    const replies = Array.from({ length: 35 }, (_, i) => ({ id: String(i), text: 'Оценка ' + i, reply: 'Ответ ' + i }));
+    const check = { id: 'check', business_id: 'point', status: 'completed',
+      result: { details_status: 'ready', services: 3, review_texts: 35, analysis: { working: true, drafts: 35,
+        unanswered: 35, changes: 1, edits: [{ key: 'old' }], replies } } };
+    request.mockImplementation(async path => path.includes('funnel-hints') ? phase('completed') : { registration_map_check: check });
+    render(<MemoryRouter><FunnelHint registrationChat surface="progress" scope={{ currentBusinessId: 'point' }} /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Все 35 ответов' }));
+    expect(await screen.findByText('Ответ 34')).toBeVisible();
+    expect(screen.queryByText(/Правки услуг/)).toBeNull();
+    expect(screen.queryByText(/Готовим разбор/)).toBeNull();
+  });
+
+  it('presents replies after verified completion, even with edit counts still in the original report', async () => {
+    request.mockResolvedValue(phase('completed'));
+    render(<MemoryRouter><FunnelHint surface="today" scope={{ currentBusinessId: 'point' }} /></MemoryRouter>);
+    expect(await screen.findByText('Прайс обновлён на Яндекс Картах')).toBeVisible();
+    expect(screen.getByText(/Следующий шаг · Ответы/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Поручить обновление' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }));
+    expect(screen.getByText('Спасибо')).toBeVisible();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+});

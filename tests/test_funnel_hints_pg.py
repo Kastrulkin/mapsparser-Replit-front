@@ -952,3 +952,84 @@ def test_welcome_internal_report_respects_pending_seo_and_snoozed_catalog(local_
     with db.cursor() as c:
         c.execute("SELECT payload_json->>'result_proof' proof FROM journey_actions WHERE id=%s", (order["id"],))
         assert len(c.fetchone()["proof"]) == 64
+
+
+def test_approved_price_and_replies_follow_verified_branch_without_pilot(local_funnel, monkeypatch):
+    from psycopg2.extras import Json
+    from services import today_map_work
+    from tests.test_service_price_plan import draft
+
+    client, db, actor = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
+    monkeypatch.setattr(today_map_work, "require_permission", business_permissions.require_permission)
+    _welcome_schema(db)
+    _ready_welcome(db, "check", "owner")
+    items, answers = draft()
+    cur = db.cursor()
+    cur.execute("""UPDATE initial_business_setups SET data=data || %s WHERE business_id='point'""",
+                (Json(dict(services=items, price_review={})),))
+    db.commit()
+    response = client.post(chat, json=accept)
+    assert response.status_code == 200, response.json
+    result = response.json
+    original, = result['map_work']['offers']
+    assert original['price_plan']['pending'] == 3
+    request = dict(action='accept', kind=original['kind'], business_id='point', version=original['version'])
+    command = dict(action='report_map_work', request=request, report_id=result['orders'][0]['id'])
+    assert client.post(today, json=command).status_code == 409
+    cur.execute("UPDATE initial_business_setups SET data=data || %s", (Json(dict(price_review=answers)),))
+    db.commit()
+    assert client.post(chat, json=command).status_code == 409
+    offer, = client.get(today).json['map_work']['offers']
+    assert offer['price_plan']['total'] == 4 and offer['price_plan']['pending'] == 0
+    request['version'] = offer['version']
+    approved = client.post(chat, json=command)
+    assert approved.status_code == 200, approved.json
+    order, = approved.json['map_work']['orders']
+    assert order['offer'] == offer and order['status'] == 'ready'
+    assert client.post(today, json=command).json['map_work']['orders'] == [order]
+    request.update(action='set_status', status='in_progress', id=order['id'], revision=1)
+    assert client.post(chat, json=command).status_code == 403
+    actor.update(user_id='staff', is_superadmin=True)
+    assert client.post(today, json=command).status_code == 200
+    request.update(status='completed', result_url=offer['listing_url'], verified=True, revision=2)
+    assert client.post(chat, json=command).status_code == 409
+    request.update(status='waiting')
+    assert client.post(chat, json=command).status_code == 200
+    actual = [dict(name=item['proposed'], description=item['after'], price=item['price_after'])
+              for item in offer['changes']]
+    cur.execute("""UPDATE cards SET is_latest=false;
+        INSERT INTO cards(id,business_id,title,address,url,products,is_latest,created_at,company_location_id)
+        SELECT 'updated',business_id,title,address,url,%s,true,clock_timestamp(),'other' FROM cards WHERE id='card'""",
+                (Json(actual),))
+    today_map_work.reconcile_map_work(cur, '*')
+    cur.execute("SELECT status FROM journey_actions WHERE id=%s", (order['id'],))
+    assert cur.fetchone()['status'] == 'waiting'
+    cur.execute("UPDATE cards SET company_location_id='branch',products=%s WHERE id='updated'",
+                (Json([actual[0], dict(actual[1], price='2500'), *actual[2:]]),))
+    today_map_work.reconcile_map_work(cur, '*')
+    cur.execute("SELECT status FROM journey_actions WHERE id=%s", (order['id'],))
+    assert cur.fetchone()['status'] == 'waiting'
+    cur.execute("UPDATE cards SET products=%s WHERE id='updated'", (Json(actual),))
+    for _ in range(2):
+        funnel_hints.reconcile_listing_reports(cur)
+    db.commit()
+    actor.update(user_id='owner', is_superadmin=False)
+    for page in (chat, today):
+        body = client.get(page).json
+        done, = body['map_work']['orders']
+        assert done['status'] == 'completed' and done['verified_at'] and not body['map_work']['offers']
+        assert len(body['orders'][0]['replies']['items']) == 10
+    cur.execute("SELECT COUNT(*) n FROM journey_action_events WHERE action_id=%s AND command='verify_map'", (order['id'],))
+    assert cur.fetchone()['n'] == 1
+    cur.execute("""UPDATE cards SET is_latest=false;
+        INSERT INTO cards(id,business_id,title,address,url,products,is_latest,created_at,company_location_id)
+        SELECT 'refreshed',business_id,title,address,url,products,true,clock_timestamp(),company_location_id
+        FROM cards WHERE id='updated'""")
+    db.commit()
+    assert len(client.get(chat).json['orders'][0]['replies']['items']) == 10
+    cur.execute("UPDATE cards SET company_location_id='other' WHERE id='refreshed'")
+    db.commit()
+    assert client.get(today).json['orders'][0]['replies']['items'] == []

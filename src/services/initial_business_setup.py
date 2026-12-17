@@ -1406,6 +1406,14 @@ def restart_setup(cursor, row, actor_id, profile, confirmed):
 def operate(cursor, row, actor, profile, payload):
     action = payload.get('action')
     actor_id = actor['user_id']
+    if action in ('service_duration', 'price_decision') and row['data'].get('registration_check_id'):
+        cursor.execute("""SELECT 1 FROM journey_actions WHERE business_id=%s AND entity_type='today_map_work'
+            AND action_type='update_yandex_services' AND status IN ('ready','in_progress','waiting','blocked','completed')
+            AND payload_json->'offer'->>'registration_id'=%s
+            AND payload_json->'offer'->'price_plan' IS NOT NULL LIMIT 1""",
+            (row['business_id'], row['data']['registration_check_id']))
+        if cursor.fetchone():
+            raise Conflict('Этот прайс уже согласован. Откройте поручение, чтобы проверить его статус.')
     if action == 'price_decision':
         data = row['data']
         state = (data.get('service_ai') or {}).get('state')

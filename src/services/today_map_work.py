@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlsplit
 
 from core.parsing_runtime_config import REGISTRATION_YANDEX_SOURCE
-from services import first_listing_report, service_seo
+from services import first_listing_report, service_price_plan, service_seo
 from services.admin_map_connections import pending_yandex_access, verified_yandex_connection, yandex_cabinet_access_date
 from services.business_permissions import actor_roles, require_permission, roles_allow
 from services.card_growth_service import _latest_sources
@@ -235,6 +235,7 @@ def _welcome_services(cursor, business_id, url):
     if not cursor.fetchone()["present"]:
         return None
     cursor.execute("""SELECT s.data->'services' items, s.data->>'seo_dirty' dirty,
+               s.data->'price_review' answers, c.id source_card, c.company_location_id::text location,
                s.data->>'registration_check_id' check_id, c.title, c.address, c.url,
                s.data->>'seo_prepared' prepared, s.data->'service_ai'->>'state' seo_state
         FROM initial_business_setups s JOIN cards c ON c.business_id=s.business_id
@@ -251,8 +252,11 @@ def _welcome_services(cursor, business_id, url):
     row = rows[0]
     if row["seo_state"] in ("queued", "pending") or (row["prepared"] != "true" and row["seo_state"] != "ready"):
         return []
-    _, changes = service_changes(row, business_id, url)
-    if not changes or not row["title"] or not row["address"]:
+    items, changes = service_changes(row, business_id, url)
+    if row["dirty"] == "true" or not row["title"] or not row["address"] or len(items) != len(row["items"] or []):
+        return []
+    plan = service_price_plan.build(items, changes, business_id, row["answers"])
+    if not changes and not plan:
         return []
     offer = dict(business_id=business_id, business_name=row["title"], address=row["address"],
                  kind="update_yandex_services", listing_url=url, registration_id=row["check_id"],
@@ -260,6 +264,12 @@ def _welcome_services(cursor, business_id, url):
                                proposed=item.get("proposed") or item["original"],
                                after=item.get("proposed_description") or "", reason=item["reason"],
                                search_query=item.get("search_query"), ai_edit=item.get("ai_edit")) for item in changes])
+    if plan:
+        if plan.get('blocked'):
+            offer.update(price_plan=dict(blocked=True), changes=[])
+        else:
+            offer.update(price_plan=plan['summary'], changes=plan['rows'],
+                         source_card=str(row['source_card']), location=row['location'])
     _access(cursor, offer)
     return [offer]
 
@@ -279,7 +289,8 @@ def _user_id(user):
 def _public_order(row):
     data = row["payload_json"]
     return {"id": str(row["id"]), "status": row["status"], "revision": row["version"],
-            "result_url": data.get("result_url"), "confirmation": data.get("confirmation"), "next_step": data.get("next_step"), "offer": data["offer"]}
+            "result_url": data.get("result_url"), "verified_at": (data.get("result_proof") or {}).get("observed_at"),
+            "confirmation": data.get("confirmation"), "next_step": data.get("next_step"), "offer": data["offer"]}
 
 
 def overview(cursor, scope, user):
@@ -453,6 +464,10 @@ def change(cursor, scope, user, command, *, report_id=None, from_journal=False):
         if not requested:
             return
 
+    if "update_yandex_services" in requested and action == "accept":
+        cursor.execute("SELECT to_regclass('initial_business_setups') IS NOT NULL AS present")
+        if cursor.fetchone()["present"]:
+            cursor.execute("SELECT 1 FROM initial_business_setups WHERE business_id=%s FOR SHARE", (business_id,))
     if report_id or from_journal:
         state = preferences(cursor, user_id, lock=action == "accept")
         available = report_work(cursor, business_id, user, report_id, state)["offers"]
@@ -464,6 +479,10 @@ def change(cursor, scope, user, command, *, report_id=None, from_journal=False):
     if action != "accept":
         dismiss_offers(cursor, user_id, (_hint_key(offers[kind]) for kind in requested), hide=action == "hide")
         return
+    if "update_yandex_services" in requested:
+        plan = offers["update_yandex_services"].get("price_plan") or {}
+        if plan.get("pending") or plan.get("blocked") or plan.get("changed") == 0:
+            raise MapWorkConflict("Сначала проверьте решения по прайсу.")
     cursor.execute("""SELECT 1 FROM journey_actions WHERE business_id=%s AND entity_type=%s
         AND action_type=ANY(%s) AND status IN ('ready','blocked','waiting','in_progress') LIMIT 1""",
         (business_id, ENTITY, list(requested)))
@@ -482,7 +501,7 @@ def change(cursor, scope, user, command, *, report_id=None, from_journal=False):
         _event(cursor, action_id, user_id, "accept", None, "ready", 1)
 
 
-def _catalog_matches(products, changes):
+def _catalog_matches(products, changes, *, full_price=False):
     from services.registration_map_onboarding import service_items
     entries = []
     for group in service_items(products):
@@ -491,6 +510,9 @@ def _catalog_matches(products, changes):
         children = group.get("items")
         entries.extend(item for item in (children if isinstance(children, list) else [group])
                        if isinstance(item, dict))
+
+    if full_price:
+        return service_price_plan.matches(entries, changes)
 
     def normalized(value):
         return " ".join((value or "").split()) if isinstance(value, str) else ""
@@ -556,7 +578,7 @@ def _map_proof(cursor, business_id, offer, url, since):
     if kind == "update_yandex_services":
         if entity_key(provider, url) != entity_key(provider, offer["listing_url"]):
             return None
-        cursor.execute("""SELECT id::text, url, products, created_at FROM cards
+        cursor.execute("""SELECT id::text, url, products, created_at, to_jsonb(cards)->>'company_location_id' location FROM cards
             WHERE business_id=%s AND is_latest IS TRUE AND created_at > %s
               AND NULLIF(btrim(title),'') IS NOT NULL AND NULLIF(btrim(address),'') IS NOT NULL
             ORDER BY created_at DESC LIMIT 2""", (business_id, since))
@@ -565,7 +587,10 @@ def _map_proof(cursor, business_id, offer, url, since):
             return None
         row = cards[0]
         if (not _listing_url(provider, row["url"]) or entity_key(provider, row["url"]) != entity_key(provider, url)
-                or not _catalog_matches(row["products"], offer.get("changes", []))):
+                or (offer.get("location") and row["location"] != offer["location"])
+                or (offer.get("price_plan") and (offer["price_plan"]["total"] != len(offer["changes"])
+                                               or row["id"] == offer.get("source_card")))
+                or not _catalog_matches(row["products"], offer.get("changes", []), full_price=bool(offer.get("price_plan")))):
             return None
         return {"card": row["id"], "observed_at": row["created_at"].isoformat()}
     cursor.execute("""SELECT a.id::text, a.created_at, a.payload_json->>'url' AS url
@@ -590,6 +615,8 @@ def reconcile_map_work(cursor, scope):
         (list(KINDS), scope in ("*", ""), scope))
     for row in cursor.fetchall():
         data = row["payload_json"]
+        if data["offer"].get("price_plan") and row["status"] != "waiting":
+            continue
         url = data.get("submitted_url") or data["offer"].get("listing_url")
         proof = _map_proof(cursor, row["business_id"], data["offer"], url, data["verify_after"])
         if not proof:
@@ -635,6 +662,9 @@ def _update_order(cursor, business_id, kind, user_id, command):
             report_id = data["offer"].get("report_id")
             if kind in ACCESS_KINDS:
                 current = _access_candidates(cursor, business_id)
+            elif data["offer"].get("price_plan"):
+                current = [dict(item, version=_offer_version(item)) for item in
+                           _welcome_services(cursor, business_id, data["offer"]["listing_url"]) or []]
             elif report_id:
                 current = _report_candidates(cursor, business_id, report_id, starting=True)
             else:
@@ -643,6 +673,9 @@ def _update_order(cursor, business_id, kind, user_id, command):
                 raise MapWorkConflict("Подтверждённые данные изменились. Отмените устаревшее поручение и запросите новое согласие.")
         data["started"] = True
         data.setdefault("verify_after", datetime.now(timezone.utc).isoformat())
+    if status == "waiting" and data["offer"].get("price_plan"):
+        # Only observations made after submission may close this price list.
+        data["verify_after"] = datetime.now(timezone.utc).isoformat()
     if status == "waiting" and kind in CREATE_KINDS and command.get("result_url"):
         url = _listing_url(KINDS[kind], command["result_url"])
         if not url:
@@ -654,6 +687,8 @@ def _update_order(cursor, business_id, kind, user_id, command):
             raise ValueError("Опишите, что нужно сделать владельцу.")
         data["next_step"] = step.strip()
     if status == "completed":
+        if data["offer"].get("price_plan") and row["status"] != "waiting":
+            raise MapWorkConflict("Перед сверкой переведите прайс на проверку площадки.")
         url = _listing_url(KINDS[kind], command.get("result_url"))
         if not url or command.get("verified") is not True:
             raise ValueError("Укажите ссылку и подтвердите проверку результата на карте.")

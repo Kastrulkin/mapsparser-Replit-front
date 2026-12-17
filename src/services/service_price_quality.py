@@ -175,14 +175,16 @@ def _reference_prices(sources, business):
     return candidates
 
 
-def _decision(kind, rows, business, answers, **details):
+def _decision(kind, rows, business, answers, include_keys, **details):
+    if include_keys:
+        details['keys'] = [row['key'] for row in rows]
     source = _stamp(kind, rows, business)
     prior = answers.get(source) or {}
     return dict(kind=kind, source=source, names=[row['original'] for row in rows],
                 choice=prior.get('choice'), amount=prior.get('amount'), **details)
 
 
-def analyze(items, *, business=None, answers=None, sources=None):
+def analyze(items, *, business=None, answers=None, sources=None, include_keys=False):
     items = [row for row in items if isinstance(row, dict) and (
         not business or ((row.get('source_business_id') or business) == business
                          and (row.get('business_id') or business) == business))]
@@ -210,7 +212,7 @@ def analyze(items, *, business=None, answers=None, sources=None):
             base = next(iter(titles))
             if base.strip() and not names[_normalized(base)]:
                 title = base
-        result['decisions'].append(_decision('duplicate', rows, business, answers, title=title,
+        result['decisions'].append(_decision('duplicate', rows, business, answers, include_keys, title=title,
             description=rows[0]['description'], price=rows[0].get('price_text')))
     for row in items:
         if not _public(row):
@@ -229,7 +231,7 @@ def analyze(items, *, business=None, answers=None, sources=None):
                 unique = len(distinct) == 1 and names[_normalized(name)] == 1
                 suggestion = next(iter(distinct)) if unique else None
                 origin = 'website' if any(kind == 'website' for _, kind in matches) else 'map'
-                result['decisions'].append(_decision('price', [row], business, answers,
+                result['decisions'].append(_decision('price', [row], business, answers, include_keys,
                     price='от 1 ₽' if price.lower().startswith('от') else '1 ₽', suggestion=suggestion, origin=origin if suggestion else None,
                     conflicting=len(distinct) > 1))
         if not (row.get('description') or '').strip() and not row.get('proposed_description'):

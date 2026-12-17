@@ -194,7 +194,8 @@ function ChatCheck({ business, ru, children }: {
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [business, check, working, revision]);
   return <>
-    {check && (reported === false || !featureFlags.funnelHints || working || check.status !== 'completed'
+    {check && (reported === false || !featureFlags.funnelHints || check.status !== 'completed'
+      || (working && (reported !== true || check.result?.details_status !== 'ready'))
       || (reported === undefined && !check.result?.analysis?.price_quality)) && <TodayRegistrationMapCheck key={check.id} inChat quiet={quiet} check={check} businessId={business} ru={ru}
       onUpdate={setCheck} refresh={() => { setCheck(undefined); setRevision(n => n + 1); }} />}
     {children(Boolean(check) || check === undefined, check, onReport)}
@@ -397,19 +398,41 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     return <>{fallback}</>;
   }
 
-  const allDrafts = !analysis?.working && welcome?.status === 'completed' ? analysis?.drafts || 0 : 0;
+  const priceOffer = data.map_work?.offers.find(item => item.kind === 'update_yandex_services');
+  const pricePlan = priceOffer?.kind === 'update_yandex_services' ? priceOffer.price_plan : undefined;
+  const priceOrder = data.map_work?.orders.find(item => item.offer.kind === 'update_yandex_services'
+    && item.offer.price_plan && item.status !== 'cancelled');
+  const lockedPrice = Boolean(priceOrder && !priceOffer && (priceOrder.status !== 'completed'
+    || !first?.result?.price_quality || (priceOrder.offer.kind === 'update_yandex_services'
+      && priceOrder.offer.registration_id === welcome?.id)));
+  const priceReady = Boolean(pricePlan && !pricePlan.pending && !pricePlan.blocked);
+  const verifiedPrice = lockedPrice && priceOrder?.status === 'completed' && Boolean(priceOrder.verified_at);
+  const sameCheck = !lockedPrice || (priceOrder?.offer.kind === 'update_yandex_services'
+    && priceOrder.offer.registration_id === welcome?.id);
+  // The registration check can keep processing SEO after the confirmed price.
+  // Its draft count is independently checked against the branch's current reviews.
+  const allDrafts = sameCheck && (!analysis?.working || verifiedPrice) && welcome?.status === 'completed'
+    ? analysis?.drafts || 0 : 0;
   const showAll = Boolean(allDrafts && (!batch?.items.length || allDrafts > batch.items.length));
+  const nextReplies = verifiedPrice && Boolean(batch?.items.length || allDrafts) && !requested && data.enabled !== false;
   const step = listingNextStep({
     blocked: attention || data.orders.some(order => order.status === 'blocked') ||
       data.map_work?.orders.some(order => order.status === 'blocked'),
     working: trackingMaps || requested || pending,
-    hints: data.enabled, quality: first?.result?.price_quality,
-    mapOffer: Boolean(data.map_work?.offers.length), changes: first?.result?.changes,
+    hints: data.enabled, quality: lockedPrice ? undefined : first?.result?.price_quality,
+    mapOffer: !nextReplies && Boolean(data.map_work?.offers.length),
+    changes: lockedPrice || pricePlan?.pending || pricePlan?.blocked ? 0 : first?.result?.changes,
     replies: allDrafts || batch?.items.length,
   });
-  const otherResults = first?.result && <>
+  const priceWork = first?.result && <>
     {data.map_work && <TodayMapWork part="report" quiet={step !== 'services'} data={data.map_work} ru={ru}
       submit={request => change({ action: 'report_map_work', report_id: first.id, request })} />}
+  </>;
+  const replyWork = first?.result && <>
+    {nextReplies && step === 'replies' && <p className="mt-4 flex items-center gap-2 text-sm">
+      <span className="size-2 rounded-full bg-warning" aria-hidden="true" />
+      {ru ? 'Следующий шаг · Ответы на отзывы' : 'Next step · Review replies'}
+    </p>}
     {batch && <ListingReplies key={first.id} batch={batch} totalDrafts={allDrafts} secondary={step !== 'replies'} branch={first.result.title} ru={ru} busy={busy}
       requested={requested} onPublish={(selected, version, confirmation) => change({
         action: 'request_publication', kind: 'review_replies', version, selected, confirmation,
@@ -421,27 +444,55 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
         label={ru ? allDrafts === 1 ? 'Посмотреть ответ' : 'Все ' + counted(allDrafts, 'ответ', 'ответа', 'ответов') : 'All draft replies · ' + allDrafts} />
     </div>}
   </>;
+  const otherResults = <>{priceWork}{replyWork}</>;
+  const initialReport = first?.result && <FirstListingReport key={first.id} report={lockedPrice ? { ...first.result, price_quality: undefined } : first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru}
+    quietQuality={data.enabled === false || step === 'attention' || step === 'tracking'} inlineReplies={allDrafts}
+    onServicesChanged={() => {
+      void refresh(true).then(() => {
+        requestAnimationFrame(() => {
+          const target = queue.current?.querySelector<HTMLElement>('[data-price-ready]');
+          if (target && !document.querySelector('[role="dialog"]')) {
+            target.focus({ preventScroll: true });
+            target.scrollIntoView?.({ block: 'nearest' });
+          }
+        });
+      });
+      listingChannel.current?.postMessage('services');
+    }}
+    servicePreview={data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
+      || data.map_work?.orders.some(item => item.offer.kind === 'update_yandex_services' && item.status !== 'cancelled')} />;
   const content = <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
     {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
       {first?.result && <div className="py-4">
-        <FirstListingReport key={first.id} report={first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru}
-          quietQuality={data.enabled === false || step === 'attention' || step === 'tracking'} inlineReplies={allDrafts}
-          onServicesChanged={() => {
-            void refresh(true);
-            listingChannel.current?.postMessage('services');
-          }}
-          servicePreview={data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
-            || data.map_work?.orders.some(item => item.offer.kind === 'update_yandex_services' && item.status !== 'cancelled')} />
-        {step === 'price' && Boolean(data.map_work?.offers.length || batch?.items.length || showAll) && !data.map_work?.orders.length
+        {lockedPrice || priceReady ? <>
+          {priceWork}
+          {verifiedPrice && replyWork}
+          <details key={lockedPrice ? 'history' : 'decisions'} className="mt-3 border-t border-border">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground">
+              {priceReady ? (ru ? 'Проверить или изменить решения' : 'Review or edit decisions')
+                : (ru ? 'Что сделали при первом разборе' : 'Initial report')}
+            </summary>
+            {initialReport}
+          </details>
+          {!verifiedPrice && (batch?.items.length || allDrafts || drafting) ? <details className="border-t border-border">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground">
+              {ru ? 'Ответы на отзывы' : 'Review replies'}{Boolean(allDrafts || batch?.items.length) && ' · ' + (allDrafts || batch?.items.length)}
+            </summary>
+            {replyWork}
+          </details> : null}
+        </> : <>
+          {initialReport}
+        {step === 'price' && Boolean((!pricePlan?.pending && data.map_work?.offers.length) || batch?.items.length || showAll) && !data.map_work?.orders.length
           ? <details className="mt-3 border-t border-border text-sm">
             <summary className="min-h-11 cursor-pointer py-3">{ru
-              ? 'Также готовы' + (data.map_work?.offers.some(item => item.kind === 'update_yandex_services') ? ' · правки услуг' : '')
+              ? 'Также готовы' + (!pricePlan?.pending && data.map_work?.offers.some(item => item.kind === 'update_yandex_services') ? ' · правки услуг' : '')
                 + (data.map_work?.offers.some(item => item.kind !== 'update_yandex_services') ? ' · карты' : '')
                 + (allDrafts || batch?.items.length ? ' · ответы на отзывы' : '')
               : 'More results'}</summary>
             {otherResults}
           </details> : otherResults}
+        </>}
       </div>}
       {data.orders.filter(order => !order.result).map(order => <div key={order.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
         <div className="min-w-0">
@@ -599,7 +650,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     </div>}
     {message && !review && <p role="alert" className="text-sm text-destructive">{message}</p>}
   </div>;
-  if (!compact || (!first && (data.map_work || data.orders.some(order => order.offer.publication)))) return content;
+  if (!compact || lockedPrice || priceReady || (!first && (data.map_work || data.orders.some(order => order.offer.publication)))) return content;
   return <details className="mx-auto max-w-3xl">
     <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground">
       {batch?.items.length && !drafting ? (ru ? `Ответы готовы · ${batch.items.length}` : `Replies ready · ${batch.items.length}`)

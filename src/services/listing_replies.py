@@ -26,6 +26,22 @@ def _rows(cursor, business, payload, selection=None, lock=False):
         """ + first_listing_report._CARD + " AND c.id=%s" + (" FOR SHARE" if lock else ""),
         (business, cards[0]))
     card = cursor.fetchone()
+    if not card and selection:
+        # A verified price update creates a new card snapshot. Retain only pinned
+        # drafts of the same original branch, not arbitrary newer listings.
+        cursor.execute("""SELECT c.id,c.title,c.address,c.url,c.company_location_id::text AS location
+            """ + first_listing_report._CARD + """
+            AND EXISTS (SELECT 1 FROM cards original JOIN journey_actions a
+              ON a.business_id=original.business_id AND a.entity_type='today_map_work'
+              AND a.action_type='update_yandex_services' AND a.status='completed'
+              AND a.payload_json->'offer'->>'source_card'=original.id::text
+              JOIN cards proof ON proof.id::text=a.payload_json->'result_proof'->>'card'
+                AND proof.business_id=original.business_id AND proof.company_location_id=original.company_location_id
+              WHERE original.business_id=c.business_id AND original.id=%s
+              AND original.company_location_id=c.company_location_id AND original.url=c.url
+              AND (proof.id=c.id OR proof.created_at < c.created_at))
+            """ + (" FOR SHARE OF c" if lock else ""), (business, cards[0]))
+        card = cursor.fetchone()
     if not card or card["title"] != payload["result"]["title"] or card["address"] != payload["result"]["address"]:
         return []
     if payload["offer"].get("branch"):
