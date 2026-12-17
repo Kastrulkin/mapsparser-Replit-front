@@ -82,6 +82,63 @@ def test_bad_response_keeps_prior_draft_without_attributing_to_ai(data):
     assert not rows[0].get('ai_edit') and result['written'] == 0
 
 
+@pytest.mark.parametrize('raw,code', [
+    ('broken', 'invalid_json'), ('[]', 'invalid_response'), ('{"edits":[]}', 'missing_id'),
+    ('{"edits":[{"id":"S01","action":"secret text from the model"}]}', 'invalid_action'),
+    ('{"edits":[{"id":"S01","action":"keep"},{"id":"S01","action":"skip"}]}', 'duplicate_id'),
+])
+def test_broken_answers_count_as_missing_without_persisting_raw_output(raw, code):
+    rows, stats = run([dict(ROW, key='a' * 64)], lambda *_: raw)
+    assert stats['missing'] == 1 and stats['assessed'] == stats['rejected'] == 0
+    assert stats['missing_reasons'] == {code: 1}
+    assert stats['decisions'] == [dict(key='a' * 64, position=1, status='missing', reason=code)]
+    assert rows[0]['proposed_description'] == DETAIL
+    assert 'secret' not in json.dumps(stats)
+
+
+def test_provider_failure_does_not_hide_exclusions_or_log_credentials():
+    def offline(*_):
+        raise RuntimeError('secret')
+
+    services = [dict(ROW, accepted=True), dict(ROW, price_conflict=True), dict(ROW, previous_name='Other'),
+                dict(ROW, key='secret'), dict(original='', description='')]
+    _, stats = run(services, offline)
+    assert stats['missing_reasons'] == {'provider_error': 1}
+    assert [d['reason'] for d in stats['decisions']] == [
+        'approved', 'price_conflict', 'manual_edit', 'provider_error', 'missing_title']
+    assert stats['missing'] == 1 and stats['rejection_reasons'] == {}
+    assert 'secret' not in json.dumps(stats)
+
+
+def test_same_catalog_totals_can_have_different_causes_and_position_numbers_do_not_restart():
+    services = [dict(original=f'Ремонт {n}', description=f'Проверка изделия. Проверка изделия. Цена от {1000 + n} ₽.')
+                for n in range(63)]
+
+    def decisions(prompt, *_):
+        edits = []
+        for key, row in json.loads(prompt.splitlines()[-1])['services'].items():
+            name = row['title']
+            if name in first:
+                edits.append(dict(id=key, action='keep', before=None))
+            elif name in unchanged:
+                edits.append(dict(id=key, action='skip'))
+            elif name in wrong_price:
+                edits.append(dict(id=key, action='replace', before='от', after='до'))
+            else:
+                edits.append(dict(id=key, action='replace', before='Примерка', after='Примеряем'))
+        return json.dumps(dict(edits=edits))
+
+    first = {s['original'] for s in services[:8]}
+    unchanged = {s['original'] for s in services[8:12]}
+    wrong_price = {s['original'] for s in services[12:32]}
+    _, stats = run(services, decisions)
+    assert [stats[k] for k in ('assessed', 'selected', 'skipped', 'written', 'rejected')] == [63, 8, 4, 0, 51]
+    assert stats['rejection_reasons'] == {'terms_changed': 20, 'span_not_found': 31}
+    assert stats['decisions'][12]['reason'] == 'terms_changed'
+    assert stats['decisions'][32]['reason'] == 'span_not_found'
+    assert [d['position'] for d in stats['decisions']] == list(range(1, 64))
+
+
 def test_model_can_rewrite_but_must_respect_business_exclusions():
     def generate(prompt, *args):
         assert json.loads(prompt.splitlines()[-1])['services']['S01']['query'] is None
@@ -266,6 +323,7 @@ def test_editor_requests_every_actual_id_without_two_preselected_answers():
     assert seen == [12, 3]
     assert stats['assessed'] == stats['skipped'] == 4
     assert stats['missing'] == 11
+    assert stats['missing_reasons'] == {'missing_id': 11}
     assert stats['written'] == stats['selected'] == stats['rejected'] == 0
 
 
@@ -322,6 +380,7 @@ def test_editor_budget_stop_survives_leases_and_finishes_wordstat(monkeypatch, c
     assert stats['state'] == 'fallback' and stats['fallback_reason'] == 'budget_exceeded'
     assert stats['budget_limit'] == 'monthly_calls'
     assert stats['assessed'] == 0 and stats['missing'] == stats['regional_checked'] == len(rows) == 63
+    assert stats['missing_reasons'] == {'budget_exceeded': 63}
     assert 'budget_exceeded' in caplog.text and DETAIL not in caplog.text
 
 

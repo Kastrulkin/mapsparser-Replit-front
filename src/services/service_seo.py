@@ -143,6 +143,12 @@ def _individual_copy(name, parts):
 
     if first.startswith('Индивидуальное обучение ') and rest[0].startswith('Разбор '):
         topic = first[len('Индивидуальное обучение '):].removesuffix('.')
+        program = re.fullmatch(r'Разбор косметички, подбор средств и техник макияжа под ([а-яё, -]+)\.', rest[0])
+        if (program and len(rest) == 1 and _key(name) == _key('Обучение ' + topic)
+                and not _CONDITION.search(rest[0])):
+            return ['На индивидуальном занятии разберём вашу косметичку.',
+                    f'Подберём средства и техники макияжа под {program[1]}.'], (
+                'Показали, что разберёте на занятии и как подберут косметику и техники макияжа.')
         return [*rest, f'Формат обучения {topic} — индивидуальный.'], (
             'Сначала показали программу занятия, затем формат обучения.')
 
@@ -188,6 +194,71 @@ _PURPOSE = re.compile(
     r'(?:глубокого )?расслабления(?: и освобождения от стресса)?)\.$'
 )
 _TIME = re.compile(r'(?:Сеанс|Продолжительность|Длительность) (?:— )?(\d+(?:[–-]\d+)? минут)\.')
+_PRICE = re.compile(r'(?:Цена|Стоимость) ((?:от |до )?\d[\d ]* ₽)\.')
+
+
+def conflicting_duration(text):
+    """A bare hour tag from a listing and its stated duration must agree."""
+    prefix = re.match(r'^(\d{1,3}) ч(?:\.| )', text or '')
+    if not prefix:
+        return False
+    minutes = re.search(r'(?:Продолжительность|Длительность) (?:— )?(\d{1,5}) минут[.]', text)
+    return bool(minutes and int(prefix[1]) * 60 != int(minutes[1]))
+
+
+def _repeated_time(name, source):
+    """A listing can prepend its hour label to a service that already states the time."""
+    pair = re.fullmatch(r'([1-9]\d?) ч ((?:[А-ЯЁа-яё-]+ )?[Мм]ассаж(?: [а-яё-]+)?)\. '
+                        r'Продолжительность — (\d{2,4} минут)\.', source)
+    if not pair or conflicting_duration(source) or name not in (pair[2], f'{pair[2]} {pair[3]}'):
+        return None
+    return f'{pair[2]} длится {pair[3]}.'
+
+
+def _short_service(name, parts, price_first=False):
+    """Join independent tariff facts only when their subject is unambiguous."""
+    if len(parts) not in (2, 3):
+        return None
+    subject = parts[0].removesuffix('.')
+    duration = _TIME.fullmatch(parts[-1])
+    price = _PRICE.fullmatch(parts[1])
+    if len(parts) == 3 and not (price and duration):
+        return None
+    length = re.fullmatch(r'(Женская стрижка) на (средние|длинные|короткие) волосы', subject)
+    if (length and price and len(parts) == 2
+            and name == f'Женские стрижки на {length[2]} волосы'):
+        return f'{subject} стоит {price[1]}.', 'Связали стоимость с длиной волос, чтобы можно было сравнить варианты.'
+    if subject != name or not (duration or price):
+        return None
+    if len(parts) == 2 and duration:
+        clippers = re.fullmatch(r'((?:Мужская |Женская )?[Сс]трижка машинкой) \((\d+[–-]\d+ насадки)\)', subject)
+        if clippers:
+            return (f'{clippers[1]} занимает {duration[1]}. Используем {clippers[2]}.',
+                    'Указали длительность стрижки и отдельно показали, сколько насадок используют.')
+        if re.fullmatch(r'Стрижка ровный срез на (густые|длинные|средние) волосы', subject):
+            hair = subject.split(' на ')[1].split()[0]
+            return (f'Подстригаем {hair} волосы ровным срезом. Стрижка занимает {duration[1]}.',
+                    'Уточнили технику стрижки, тип волос и время визита.')
+    # A singular subject from the description, never from a related search term.
+    subject = {'Женские стрижки': 'Женская стрижка', 'Мужские стрижки': 'Мужская стрижка'}.get(subject, subject)
+    if not re.fullmatch(r'(?:(?:[А-ЯЁа-яё]+(?:ый|ий|ой|ая|ое|ее)) ){0,2}'
+                        r'(?:массаж|стрижка|окрашивание|тонирование|мелирование|контуринг|'
+                        r'диагностика|замена|настройка|чистка|ремонт|примерка|консультация)'
+                        r'(?: [а-яё-]+){0,5}', subject, re.I):
+        return None
+    if _CONDITION.search(subject) or re.search(r'\b(?:и|или|с|рядом|метро|занимает|длится)\b', subject, re.I):
+        return None
+    if not duration:
+        return f'{subject} стоит {price[1]}.', 'Указали стоимость рядом с названием услуги.'
+    time = duration[1]
+    if price:
+        if price_first:
+            return (f'{subject} стоит {price[1]} и занимает {time}.',
+                    'Поставили цену перед длительностью, поскольку в отзывах об услуге упоминают стоимость.')
+        return (f'{subject} занимает {time} и стоит {price[1]}.',
+                'Объединили время и цену в одной фразе, сохранив условия стоимости.')
+    verb = 'длится' if re.search(r'\b(?:массаж|консультация)\b', subject, re.I) else 'занимает'
+    return f'{subject} {verb} {time}.', 'Связали длительность с конкретной услугой вместо двух разрозненных фраз.'
 
 
 def _factual_copy(name, parts, query):
@@ -203,6 +274,17 @@ def _factual_copy(name, parts, query):
                 'Объединили название из поиска со временем услуги и сохранили условие цены.')
 
     products = service_copy_privacy.products(name)
+    # Keep both the method and the explicit limitation, omitting a list of promised effects.
+    effect = r'(?:улучшает кровообращение|разглаживает морщины|восстанавливает упругость кожи)'
+    method = re.fullmatch(r'((?:Деликатная |Мягкая )?[Рр]абота с мышцами лица) '
+                          + effect + r'(?:(?:, | и )' + effect + r')* (без инвазивных процедур)\.', second)
+    if method and duration and _PURPOSE.search(first):
+        technique = _sentence(_PURPOSE.sub('', first).removeprefix('Древний '))
+        if (re.fullmatch(r'[А-ЯЁа-яё-]+ массаж [А-ЯЁа-яё-]+', technique)
+                and _key(name) == _key(technique.replace(' массаж ', ' массаж лица '))):
+            return (f'{technique} длится {duration[1]}. {method[1]} {method[2]}.',
+                    'Описали технику и длительность массажа без обещаний изменения внешности.')
+
     if _EFFECT.fullmatch(second) and _PURPOSE.search(first):
         subject = _sentence(_INTRO.sub('', _PURPOSE.sub('.', first)))
         if (duration and products and service_copy_privacy.products(subject) == products
@@ -230,10 +312,13 @@ def _factual_copy(name, parts, query):
     return None
 
 
-def _rewrite(name, text, query):
+def _rewrite(name, text, query, *, price_first=False):
     """Compose from the service's own wording, keeping qualifications and numbers intact."""
     parts = _SENTENCE.split(text)
-    factual = _factual_copy(name, parts, query)
+    duration = _repeated_time(name, text)
+    if duration:
+        return name, duration, ['Время было указано дважды. Оставили длительность в минутах.']
+    factual = _factual_copy(name, parts, query) or _short_service(name, parts, price_first)
     if factual:
         return name, factual[0], [factual[1]]
     reasons = []
@@ -344,7 +429,7 @@ def _changed(name, before, proposed, after):
     return _key(name) != _key(proposed) or _key(before) != _key(after)
 
 
-def _review(item, prepare):
+def _review(item, prepare, issues=None, index=0):
     if 'keywords' in item:
         item = dict(item, keywords=[keyword for keyword in item.get('keywords') or []
                                     if isinstance(keyword, dict) and isinstance(keyword.get('text'), str)
@@ -359,14 +444,27 @@ def _review(item, prepare):
     result = dict(item, proposed=name, proposed_description=before, seo_revision=REVISION)
     result.pop('reason', None)
     result.pop('search_query', None)
-    if (not name or item.get('price_conflict') or service_copy_privacy.sensitive(name)
-            or service_copy_privacy.sensitive(before)):
+
+    def reject(code):
+        if issues is not None:
+            issues[index] = code
         return result
+
+    if not name:
+        return reject('missing_title')
+    if item.get('price_conflict'):
+        return reject('price_conflict')
+    if conflicting_duration(before):
+        return reject('duration_conflict')
+    if service_copy_privacy.sensitive(name) or service_copy_privacy.sensitive(before):
+        return reject('protected_source')
     query = query_for(name, item.get('keywords'), before)
     legacy = _legacy(name, before, after)
     source = before or _own_description(item)
     if legacy or (prepare and not item.get('seo_revision') and not _changed(name, before, proposed, after)):
-        proposed, after, reasons = _rewrite(name, source, query)
+        topics = (item.get('_reviews') or {}).get('topics') or {}
+        proposed, after, reasons = _rewrite(
+            name, source, query, price_first=topics.get('стоимость', 0) > topics.get('время', 0))
         if source and not before:
             reasons.insert(0, 'Добавили сведения об этой услуге из каталога бизнеса, чтобы клиент видел условия до записи.')
         if not reasons:
@@ -382,28 +480,34 @@ def _review(item, prepare):
                 reason = 'Предлагаем сохранённое название, чтобы услугу было проще отличить в списке.'
             else:
                 reason = 'Сравните описание с сохранённой редакцией перед переносом на карту.'
-    if not _changed(name, before, proposed, after) or len(after) > 1200 or len(proposed) > 240:
-        return result
+    if not _changed(name, before, proposed, after):
+        return reject('unchanged')
+    if len(after) > 1200 or len(proposed) > 240:
+        return reject('length_limit')
     basis, draft = (name + ' ' + source).lower(), (proposed + ' ' + after).lower()
-    if (service_copy_privacy.sensitive(proposed) or service_copy_privacy.sensitive(after)
-            or service_copy_privacy.products(name) != service_copy_privacy.products(proposed)
+    if service_copy_privacy.sensitive(proposed) or service_copy_privacy.sensitive(after):
+        return reject('protected_output')
+    if (service_copy_privacy.products(name) != service_copy_privacy.products(proposed)
             or service_copy_privacy.products(source) != service_copy_privacy.products(after)):
-        return result
-    if Counter(_TERMS.findall(basis)) != Counter(_TERMS.findall(draft)):
-        return result
+        return reject('product_changed')
+    if (Counter(_TERMS.findall(basis)) != Counter(_TERMS.findall(draft))
+            and not (name == proposed and after == _repeated_time(name, source))):
+        return reject('terms_changed')
     if set(_BENEFIT.findall(draft)) - set(_BENEFIT.findall(basis)):
-        return result
+        return reject('unverified_benefit')
     if proposed.startswith(name + ' — ') and _key(before) == _key(after):
-        return result
+        return reject('template_suffix')
     if (after and _key(after) != _key(before) and
             len(_SENTENCE.split(after)) != len({_key(part) for part in _SENTENCE.split(after)})):
-        return result
-    if _PROMISE.search(after) or _PROMISE.search(proposed) or (_key(after) == _key(name) and proposed == name):
-        return result
+        return reject('repeated_sentence')
+    if _PROMISE.search(after) or _PROMISE.search(proposed):
+        return reject('promotional_claim')
+    if _key(after) == _key(name) and proposed == name:
+        return reject('title_only')
     if any(_FILLER.search(line) for line in _SENTENCE.split(after)):
-        return result
+        return reject('boilerplate')
     if before and _key(after).startswith(_key(before) + ' ') and _key(after)[len(_key(before)) + 1:].startswith(_key(name) + ' '):
-        return result
+        return reject('template_suffix')
     result.update(proposed=proposed, proposed_description=after, reason=reason)
     if query:
         result['search_query'] = query
@@ -415,38 +519,55 @@ def _copy_key(text):
     return tuple(sorted(_key(part) for part in _SENTENCE.split(text or '') if part))
 
 
-def review_catalog(items, *, prepare=False):
+def review_catalog(items, *, prepare=False, issues=None):
     """Keep all originals for manual editing. Only substantive changes carry a reason."""
-    reviewed = [_review(item, prepare) for item in items if isinstance(item, dict)]
+    reviewed = [_review(item, prepare, issues, index) for index, item in enumerate(items) if isinstance(item, dict)]
     titles = Counter(_key(item.get('original')) for item in reviewed)
     originals = Counter(_copy_key(item.get('description')) for item in reviewed)
     texts = Counter(_copy_key(item.get('proposed_description')) for item in reviewed)
     proposals = Counter(_key(item.get('proposed')) for item in reviewed)
     endings = Counter(_key(_SENTENCE.split(item['proposed_description'])[-1])
                       for item in reviewed if item.get('reason') and item.get('proposed_description'))
-    for item in reviewed:
+    for index, item in enumerate(reviewed):
         if not item.get('reason') or item.get('accepted'):
             continue
         title = _key(item['proposed'])
         text = _copy_key(item['proposed_description'])
+        other_originals = originals[text] - (text == _copy_key(item.get('description')))
         last = _key(_SENTENCE.split(item['proposed_description'])[-1])
-        if ((title != _key(item['original']) and (titles[title] or proposals[title] > 1))
-                or (text and text != _copy_key(item.get('description')) and (originals[text] or texts[text] > 1))
-                or (len(last.split()) >= 5 and endings[last] > 1 and not _CONDITION.search(last))):
-            item.update(proposed=item['original'], proposed_description=item.get('description') or '')
-            item.pop('reason')
-            item.pop('search_query', None)
+        if title != _key(item['original']) and (titles[title] or proposals[title] > 1):
+            code = 'duplicate_title'
+        elif (text and _key(item['proposed_description']) != _key(item.get('description'))
+              and (other_originals or texts[text] > 1)):
+            code = 'duplicate_description'
+        elif len(last.split()) >= 5 and endings[last] > 1 and not _CONDITION.search(last):
+            code = 'repeated_ending'
+        else:
+            continue
+        if issues is not None:
+            issues[index] = code
+        item.update(proposed=item['original'], proposed_description=item.get('description') or '')
+        item.pop('reason')
+        item.pop('search_query', None)
     return reviewed
 
 
-def model_edit(item):
+def model_edit(item, *, issues=None):
     """Treat a model response only as proposed wording, never as evidence for an offer."""
     from core.service_keyword_scoring import normalize_keyword_token
 
     name, before = item['original'], item['description']
     proposed, after = item['proposed'], item['proposed_description']
-    if not _changed(name, before, proposed, after) or _legacy(name, before, after):
+
+    def reject(code):
+        if issues is not None:
+            issues[0] = code
         return None
+
+    if not _changed(name, before, proposed, after):
+        return reject('unchanged')
+    if _legacy(name, before, after):
+        return reject('template_suffix')
     original, draft = name + ' ' + before, proposed + ' ' + after
 
     # Only reversible changes of form. A new verb must be supported by the
@@ -457,8 +578,12 @@ def model_edit(item):
              'обрабатываем': 'обработка', 'наносим': 'нанесение', 'проверяем': 'проверка',
              'заменяем': 'замена', 'ремонтируем': 'ремонт'}
 
+    # The search normalizer deliberately leaves short words and some case endings intact.
+    # Match inflections only in the editorial check, keeping their original position.
+    inflections = {'оттенок': 'оттенка', 'кожу': 'кожи', 'рекомендаций': 'рекомендации'}
+
     def token(word):
-        return normalize_keyword_token('оттенка' if word == 'оттенок' else forms.get(word, word))
+        return normalize_keyword_token(inflections.get(word, forms.get(word, word)))
 
     def facts(text):
         return {token(word) for word in _words(text)
@@ -472,15 +597,19 @@ def model_edit(item):
 
     # The separate full-catalog editor may promote a detail to the title.
     # Protect the sequence for body edits and for any offer with conditions.
+    if Counter(_TERMS.findall(original.lower())) != Counter(_TERMS.findall(draft.lower())):
+        return reject('terms_changed')
+    if set(_BENEFIT.findall(draft.lower())) - set(_BENEFIT.findall(original.lower())):
+        return reject('unverified_benefit')
+    if _PROMISE.search(after) or _PROMISE.search(proposed):
+        return reject('promotional_claim')
+    if facts(draft) - facts(original) or not facts(name) <= facts(proposed):
+        return reject('unsupported_fact')
+    if not facts(before) <= facts(draft):
+        return reject('fact_removed')
     if ((_key(name) == _key(proposed) or _CONDITION.search(original) or _CONDITION.search(draft))
             and _copy_key(before) != _copy_key(after) and ordered(original) != ordered(draft)):
-        return None
-    if Counter(_TERMS.findall(original.lower())) != Counter(_TERMS.findall(draft.lower())):
-        return None
-    if facts(draft) - facts(original) or not facts(name) <= facts(proposed):
-        return None
-    if not facts(before) <= facts(draft):
-        return None
+        return reject('changed_relationships')
     if _key(proposed) != _key(name):
         if facts(proposed) - facts(name):
             return 'Вынесли деталь из описания в название, чтобы различать услуги уже в списке.'
@@ -502,4 +631,4 @@ def model_edit(item):
         return 'Разделили длинное описание на части, чтобы условия было проще прочитать с телефона.'
     if facts(name) - facts(before) and facts(name) <= facts(after) and facts(before) - facts(name):
         return 'Уточнили в описании, к какой услуге относятся указанные условия.'
-    return None
+    return reject('no_substantive_change')

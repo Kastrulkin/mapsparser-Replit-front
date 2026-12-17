@@ -246,6 +246,12 @@ def _slice(snapshot, job, work):
         budget_limit=work['summary'].get('budget_limit'))
     work['items'].extend(items)
     summary = work['summary']
+    if offset and 'decisions' not in summary:
+        # A lease from the old editor has totals only. Do not infer individual rejections.
+        summary['decisions'] = [dict(position=n, status='untracked', reason='legacy_batch')
+                                for n in range(1, offset + 1)]
+    summary.setdefault('decisions', []).extend(
+        dict(record, position=offset + n) for n, record in enumerate(stats['decisions'], 1))
     if stats.get('fallback_reason'):
         summary['fallback_reason'] = stats['fallback_reason']
         summary['budget_limit'] = stats['budget_limit']

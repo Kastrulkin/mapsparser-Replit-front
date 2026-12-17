@@ -1042,7 +1042,7 @@ def test_all_services_across_leases_retry_only_missing_and_never_publish(pilot, 
     def generate(prompt, *args):
         services = json.loads(prompt.splitlines()[-1])['services']
         batches.append(len(services))
-        return json.dumps(dict(edits=[dict(id=key, action='skip') for key in services]))
+        return json.dumps(dict(edits=[dict(id=key, action='keep' if key == 'S01' else 'skip') for key in services]))
 
     monkeypatch.setattr(setup_service_editor, '_generate', generate)
     monkeypatch.setattr(setup_service_editor, 'regional_queries', queries)
@@ -1061,8 +1061,16 @@ def test_all_services_across_leases_retry_only_missing_and_never_publish(pilot, 
         assert state['revision'] == row['revision']
         assert len(state['data']['services']) == total
         assert state['data']['service_ai']['processed'] == sum(batches)
+        cursor.execute('SELECT payload_json FROM operator_async_jobs WHERE id=%s', (job['id'],))
+        saved = cursor.fetchone()['payload_json']['seo_work']['summary']['decisions']
+        assert [d['position'] for d in saved] == list(range(1, sum(batches) + 1))
     assert result['state'] == 'ready'
     assert result['assessed'] == result['regional_checked'] == sum(batches) == total
+    persisted = setup.load(cursor, HAMIK)['data']['service_ai']
+    assert persisted['rejection_reasons'] == {'no_proposal': len(batches)}
+    assert persisted['decisions'] == result['decisions']
+    assert [d['position'] for d in result['decisions']] == list(range(1, total + 1))
+    assert persisted['skipped'] + persisted['rejected'] == total
     assert len(names) == total and sum(names.values()) == total + 1
     assert names['Проверка услуги 12'] == 2
     cursor.execute("SELECT payload_json FROM operator_async_jobs WHERE id=%s", (job['id'],))

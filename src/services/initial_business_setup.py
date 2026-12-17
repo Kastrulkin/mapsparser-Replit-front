@@ -1082,7 +1082,8 @@ def status(cursor, row, profile, can_edit):
 
     return {'business_id': row['business_id'], 'revision': row['revision'], 'origin': row['origin'], 'can_edit': can_edit,
             'provisional': row['provisional'], 'profile': {k: profile.get(k) for k in CURRENT_FIELDS},
-            'service_ai': {k: v for k, v in (data.get('service_ai') or {}).items() if k != 'job_id'},
+            'service_ai': {k: v for k, v in (data.get('service_ai') or {}).items()
+                           if k not in ('job_id', 'decisions', 'rejection_reasons', 'missing_reasons', 'untracked')},
             'sources': sources, 'services': _service_review_items(cursor, row), 'seo_dirty': bool(data.get('seo_dirty')),
             'seo_prepared': bool(data.get('seo_prepared')), 'saved': _cabinet_saved(row, profile),
             'started': bool(data.get('started')), 'activity_type': data.get('activity_type'),
