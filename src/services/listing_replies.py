@@ -252,12 +252,20 @@ def welcome_batch(cursor, business, user_id, check_id, *, lock=False):
 def publication(cursor, business, command, user_id=None):
     """Lock and snapshot only the exact visible replies selected for human publication."""
     from services.funnel_hints import Conflict
+    from services import review_followup
     selected = command.get("selected")
-    if (not isinstance(selected, list) or not 1 <= len(selected) <= (100 if command.get("registration_id") else 10)
+    remaining = command.get("remaining") is True
+    if (not isinstance(selected, list) or not 1 <= len(selected) <= (100 if remaining or command.get("registration_id") else 10)
             or not all(isinstance(key, str) for key in selected) or len(set(selected)) != len(selected)):
         raise ValueError("Выберите ответы для публикации.")
     check_id = command.get("registration_id")
-    if check_id is not None:
+    if remaining:
+        followup = review_followup.current(cursor, business, lock=True)
+        if check_id is not None or not followup or not followup.get("batch"):
+            raise Conflict("Список отзывов изменился. Проверьте оставшиеся ответы.")
+        data = dict(followup["batch"], location=followup["location"], branch=followup["branch"],
+                    address=followup["address"], url=followup["url"])
+    elif check_id is not None:
         data = welcome_batch(cursor, business, user_id, check_id, lock=True)
         if not data:
             raise Conflict("Откройте актуальный результат проверки филиала.")
@@ -299,7 +307,7 @@ def confirmation_choice(command):
     return choice
 
 
-def published(cursor, business, action, payload):
+def verified_ids(cursor, business, action, payload, *, lock=False):
     """A manual local flag is insufficient. Require an owner response from a subsequent sync."""
     items = payload["approved_replies"]
     cursor.execute("""SELECT r.id::text AS id,r.text,r.rating,r.response_text,r.raw_payload
@@ -308,7 +316,7 @@ def published(cursor, business, action, payload):
           AND r.source IN ('yandex','yandex_maps','yandex_business')
           AND EXISTS (SELECT 1 FROM journey_action_events e WHERE e.action_id=a.id
               AND e.actor_id=a.user_id AND e.event_type=a.entity_type AND e.command='accept'
-              AND e.to_status='ready' AND e.occurred_at<=r.last_seen_at) FOR SHARE OF r""",
+              AND e.to_status='ready' AND e.occurred_at<=r.last_seen_at)""" + (" FOR SHARE OF r" if lock else ""),
         (action, business, payload["location"], [item["id"] for item in items]))
     actual = {}
     for row in cursor.fetchall():
@@ -316,4 +324,10 @@ def published(cursor, business, action, payload):
         reply = raw.get("ownerReplyText") or extract_review_response_text(raw)
         if reply and isinstance(reply, str) and reply.strip() == (row["response_text"] or "").strip():
             actual[row["id"]] = (row["text"], row["rating"], reply.strip())
-    return bool(items) and all(actual.get(item["id"]) == (item["text"], item["rating"], item["reply"]) for item in items)
+    return {item["id"] for item in items
+            if actual.get(item["id"]) == (item["text"], item["rating"], item["reply"])}
+
+
+def published(cursor, business, action, payload):
+    items = payload["approved_replies"]
+    return bool(items) and len(verified_ids(cursor, business, action, payload, lock=True)) == len(items)

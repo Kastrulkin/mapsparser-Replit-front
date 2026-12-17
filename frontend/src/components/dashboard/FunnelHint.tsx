@@ -1,3 +1,4 @@
+import { ReviewFollowup, type ReviewResult } from './ReviewFollowup';
 import { listingNextStep } from './listingNextStep';
 import { RegistrationPreview } from '@/pages/dashboard/RegistrationResult';
 import { AccessNext, type AccessChoice } from './MapAccessChoice';
@@ -20,17 +21,17 @@ import { HttpError, newAuth } from '@/lib/auth_new';
 type Surface = 'today' | 'progress' | 'reviews' | 'content' | 'partnerships' | 'influencers' | 'finance' | 'average_ticket' | 'automation' | 'growth';
 type Kind = 'setup_sources' | 'review_first_results' | 'review_replies' | 'prepare_publication' | 'partner_offers' |
   'prepare_content_plan' | 'connect_publication_channels' | 'video_ideas' | 'creator_offers' | 'finance_summary' | 'service_packages' | 'review_monitoring' | 'plan_consultation';
-type Offer = { kind: Kind; priorityReview?: boolean; pending_access?: string; confirmation?: AccessChoice; listing_url?: string; publication?: boolean; access?: boolean; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
+type Offer = { kind: Kind; followup?: boolean; priorityReview?: boolean; pending_access?: string; confirmation?: AccessChoice; listing_url?: string; publication?: boolean; access?: boolean; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
 type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
 type Order = {
   id: string; status: Status; revision: number; offer: Offer; requires_report?: boolean;
-  replies?: ReplyBatch; approved_replies?: ReplyItem[];
+  verified_count?: number; replies?: ReplyBatch; approved_replies?: ReplyItem[];
   result?: ListingReport & { confirmed_at: string };
   preview?: { report: ListingReport; proof: string } | null;
 };
 export type ListingReviewStage = 'pending' | 'next' | 'done' | null;
 type ReviewListener = (stage: ListingReviewStage, hasReportWork: boolean, hintsEnabled: boolean) => void;
-type Payload = { map_work?: MapWorkOverview; enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
+type Payload = { review_followup?: ReviewResult; map_work?: MapWorkOverview; enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
 export type FunnelHintScope = {
   currentBusinessId?: string | null;
   controlScope?: { kind?: string; id?: string } | null;
@@ -292,15 +293,18 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     }
     previousVerified.current = verifiedIds;
   }, [business, verifiedIds]);
-  const watchStatus = trackingMaps || (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
+  const followup = data?.review_followup;
+  const watchStatus = data?.orders.some(order => order.verified_count !== undefined) || trackingMaps || (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
   const hasResult = Boolean(first?.result);
   const requested = data?.orders.some(order => order.offer.publication && order.status !== 'completed') ?? false;
-  const phase = !first ? null : pending ? 'pending'
+  const phase = requested && !pending ? 'next'
+    : followup ? (followup.remaining || followup.monitoring === 'available' ? 'next' : 'done')
+    : !first ? null : pending ? 'pending'
     : drafting || batch?.items.length || data?.offer?.kind === 'review_replies' || data?.orders.some(order => order.offer.kind === 'review_replies' && order.status !== 'completed') ? 'next' : 'done';
 
   useEffect(() => {
-    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work), data?.enabled !== false);
-  }, [onListingReview, phase, data]);
+    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work || followup || requested), data?.enabled !== false);
+  }, [onListingReview, phase, data, followup, requested]);
 
   const refresh = useCallback(async (changed = false) => {
     if (changed) polling.current?.abort();
@@ -328,7 +332,8 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     };
     window.addEventListener('localos:welcome-order', onWelcome);
     const onVisible = () => void refresh();
-    const timer = watchStatus || requested ? window.setInterval(onVisible, watchStatus ? 12000 : 60000) : undefined;
+    const timer = watchStatus ? window.setInterval(onVisible, 12000)
+      : requested || followup ? window.setInterval(onVisible, 60000) : undefined;
     channel?.addEventListener('message', onAccepted);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
@@ -339,7 +344,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
       channel?.removeEventListener('message', onAccepted);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [refresh, business, surface, watchStatus, busy, review, hasResult, requested]);
+  }, [refresh, business, surface, watchStatus, busy, review, hasResult, requested, followup]);
 
   async function change(command: Record<string, unknown>) {
     const controller = lifetime.current;
@@ -353,7 +358,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
       });
       if (controller.signal.aborted) return false;
       setData(next);
-      if (command.action === 'report_map_work' || command.action === 'request_publication' || (command.action === 'accept' && command.kind === 'review_first_results')) {
+      if (command.followup || command.action === 'set_status' || command.action === 'report_map_work' || command.action === 'request_publication' || (command.action === 'accept' && command.kind === 'review_first_results')) {
         listingChannel.current?.postMessage('accepted');
       }
       return true;
@@ -381,7 +386,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
   }
 
   async function dismiss(current: Offer, action: 'later' | 'hide') {
-    if (await change({ action, kind: current.kind, version: current.version })) {
+    if (await change({ action, kind: current.kind, version: current.version, followup: current.followup })) {
       setDismissal({ offer: current, action });
       requestAnimationFrame(() => undo.current?.focus());
     }
@@ -398,6 +403,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     return <>{fallback}</>;
   }
 
+  const reviewing = Boolean(followup || requested);
   const priceOffer = data.map_work?.offers.find(item => item.kind === 'update_yandex_services');
   const pricePlan = priceOffer?.kind === 'update_yandex_services' ? priceOffer.price_plan : undefined;
   const priceOrder = data.map_work?.orders.find(item => item.offer.kind === 'update_yandex_services'
@@ -428,7 +434,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     {data.map_work && <TodayMapWork part="report" quiet={step !== 'services'} data={data.map_work} ru={ru}
       submit={request => change({ action: 'report_map_work', report_id: first.id, request })} />}
   </>;
-  const replyWork = first?.result && <>
+  const replyWork = first?.result && !reviewing && <>
     {nextReplies && step === 'replies' && <p className="mt-4 flex items-center gap-2 text-sm">
       <span className="size-2 rounded-full bg-warning" aria-hidden="true" />
       {ru ? 'Следующий шаг · Ответы на отзывы' : 'Next step · Review replies'}
@@ -464,7 +470,18 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
   const content = <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
     {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
-      {first?.result && <div className="py-4">
+      {followup && <ReviewFollowup key={followup.latest + (followup.version ?? '')} result={followup} business={business}
+        ru={ru} busy={busy} quiet={data.enabled === false || step === 'attention' || step === 'tracking'} message={message} change={change}
+        later={version => void dismiss({ kind: 'review_monitoring', count: followup.confirmed, version, followup: true }, 'later')}>
+        {data.orders.filter(order => followup.order_ids.includes(order.id)).map(order => <details className="text-muted-foreground" key={order.id}>
+          <summary className="min-h-11 cursor-pointer py-3">{offerTitle(order.offer, ru)}</summary>
+          {order.approved_replies?.map(item => <article key={item.id} className="mb-3 break-words">
+            <p>{item.text}</p><p className="text-foreground">{item.reply}</p>
+          </article>)}
+        </details>)}
+      </ReviewFollowup>}
+      {first?.result && reviewing && trackingMaps && priceWork}
+      {first?.result && !reviewing && <div className="py-4">
         {lockedPrice || priceReady ? <>
           {priceWork}
           {verifiedPrice && replyWork}
@@ -494,19 +511,26 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
           </details> : otherResults}
         </>}
       </div>}
-      {data.orders.filter(order => !order.result).map(order => <div key={order.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
+      {data.orders.filter(order => !order.result && !followup?.order_ids.includes(order.id)
+        && !(requested && order.offer.publication && order.status === 'completed')).map(order => <div key={order.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
         <div className="min-w-0">
           <p>{offerTitle(order.offer, ru)}</p>
           {order.offer.address && !order.preview && !listingShown && <p className="break-words text-muted-foreground">{order.offer.branch} · {order.offer.address}</p>}
           <p role="status" className="text-muted-foreground">{order.offer.publication && order.status === 'completed'
             ? (ru ? 'Опубликовано · проверили на Яндекс Картах' : 'Published · verified on Yandex Maps')
             : statuses[order.status][labelIndex]}</p>
+          {order.verified_count !== undefined && <div className="my-2 space-y-1" role="status">
+            <p>{ru ? `Проверили на Яндекс Картах · ${order.verified_count} из ${order.offer.count}`
+              : `Verified on Yandex Maps · ${order.verified_count} of ${order.offer.count}`}</p>
+            <progress value={order.verified_count} max={order.offer.count} aria-label={ru ? 'Подтверждено ответов' : 'Verified replies'}
+              className="h-1 w-full max-w-sm accent-foreground" />
+          </div>}
           {order.offer.publication && order.status === 'completed' && order.offer.listing_url &&
             <a className="inline-flex min-h-11 items-center underline underline-offset-4" href={order.offer.listing_url}
               target="_blank" rel="noreferrer">{ru ? 'Открыть карточку на Яндекс Картах' : 'View listing on Yandex Maps'}</a>}
-          {order.offer.publication && order.status === 'ready' && order.offer.confirmation &&
+          {order.offer.publication && order.status === 'ready' && !order.verified_count && order.offer.confirmation &&
             <AccessNext choice={order.offer.confirmation} ru={ru} />}
-          {order.offer.publication && order.status === 'ready' && !order.offer.confirmation && <p className="mt-1 text-muted-foreground">
+          {order.offer.publication && order.status === 'ready' && !order.verified_count && !order.offer.confirmation && <p className="mt-1 text-muted-foreground">
             {order.offer.pending_access
               ? (ru ? 'Доступ к этой карточке уже согласуем.' : 'Access is already being arranged.')
               : order.offer.access
@@ -558,7 +582,14 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
             </p>}
           </div>}
       </div>)}
-      {first && inChat && <Button asChild variant="link" className="min-h-11 px-0 font-normal">
+      {first?.result && reviewing && <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
+          {ru ? 'Первый разбор и работа с карточкой' : 'First report and listing work'}
+        </summary>
+        {!trackingMaps && priceWork}
+        {initialReport}
+      </details>}
+      {first && inChat && !reviewing && <Button asChild variant="link" className="min-h-11 px-0 font-normal">
         <Link to={businessResultHref('/dashboard/today', business)}>{ru ? 'Перейти на «Сегодня»' : 'Go to Today'}</Link>
       </Button>}
     </div>}
@@ -642,7 +673,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
       <p role="status">{dismissal.action === 'hide' ? (ru ? 'Предложение скрыто.' : 'Suggestion hidden.') : (ru ? 'Напомним через неделю.' : 'We’ll show this again in a week.')}</p>
       <Button ref={undo} type="button" variant="ghost" className="min-h-11 font-normal" disabled={busy} onClick={async () => {
         const { kind, version } = dismissal.offer;
-        if (await change({ action: 'restore', kind, version })) {
+        if (await change({ action: 'restore', kind, version, followup: dismissal.offer.followup })) {
           setDismissal(null);
           requestAnimationFrame(() => reviewButton.current?.focus());
         }
@@ -650,7 +681,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     </div>}
     {message && !review && <p role="alert" className="text-sm text-destructive">{message}</p>}
   </div>;
-  if (!compact || lockedPrice || priceReady || (!first && (data.map_work || data.orders.some(order => order.offer.publication)))) return content;
+  if (!compact || reviewing || lockedPrice || priceReady || (!first && (data.map_work || data.orders.some(order => order.offer.publication)))) return content;
   return <details className="mx-auto max-w-3xl">
     <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground">
       {batch?.items.length && !drafting ? (ru ? `Ответы готовы · ${batch.items.length}` : `Replies ready · ${batch.items.length}`)

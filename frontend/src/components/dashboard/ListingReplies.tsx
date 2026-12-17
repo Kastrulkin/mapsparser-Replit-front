@@ -11,9 +11,9 @@ export type ReplyBatch = {
   items: ReplyItem[]; pending_access?: string; version?: string; access?: boolean;
 };
 
-export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, totalDrafts, secondary, inline = false }: {
+export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, totalDrafts, secondary, remaining, recurring, inline = false }: {
   batch: ReplyBatch; branch: string; ru: boolean; busy: boolean; requested: boolean;
-  inline?: boolean; totalDrafts?: number; secondary?: boolean;
+  inline?: boolean; totalDrafts?: number; secondary?: boolean; remaining?: number; recurring?: boolean;
   onPublish: (selected: string[], version: string, confirmation?: AccessChoice) => Promise<boolean>;
 }) {
   const [choice, setChoice] = useState<AccessChoice>('arrange');
@@ -26,9 +26,12 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
   const { items, state, access } = batch;
   const pending = state === 'pending' || state === 'preparing';
   const count = items.length;
+  const allRemaining = remaining === count;
   const subset = totalDrafts && totalDrafts > count;
-  const title = subset ? (ru ? 'Сначала ' + count + ' из ' + totalDrafts + ' готовых ответов' : 'First ' + count + ' of ' + totalDrafts + ' drafts') : ru ? `Подготовили ${counted(count, 'ответ', 'ответа', 'ответов')} на отзывы` : `Draft replies ready · ${count}`;
-  const action = access || batch.pending_access ? (ru ? 'Поручить публикацию' : 'Request publication')
+  const title = recurring && count === 1 ? (ru ? 'Подготовили ответ на новый отзыв' : 'Reply to a new review ready') : subset ? (ru ? 'Сначала ' + count + ' из ' + totalDrafts + ' готовых ответов' : 'First ' + count + ' of ' + totalDrafts + ' drafts') : ru ? `Подготовили ${counted(count, 'ответ', 'ответа', 'ответов')} на отзывы` : `Draft replies ready · ${count}`;
+  const action = remaining !== undefined
+    ? count === 1 ? (ru ? 'Проверить ответ' : 'Review reply') : (ru ? 'Проверить выбранные ответы' : 'Review selection')
+    : access || batch.pending_access ? (ru ? 'Поручить публикацию' : 'Request publication')
     : (ru ? 'Дать доступ для публикации' : 'Arrange access for publishing');
   async function copy(item: ReplyItem) {
     setManual('');
@@ -50,7 +53,7 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
   </p> : null;
   const body = <>
         {changed && <p role="alert" className="text-sm text-muted-foreground">{ru ? 'Данные изменились. Откройте ответы снова и проверьте выбор.' : 'Details changed. Reopen replies to review your selection.'}</p>}
-        {!confirm && canRequest && <label className="flex min-h-11 items-center gap-3 text-sm">
+        {!confirm && canRequest && count > 1 && <label className="flex min-h-11 items-center gap-3 text-sm">
           <input type="checkbox" className="size-4 accent-foreground" checked={selected.length === count}
             onChange={event => { setVersion(batch.version); setSelected(event.target.checked ? items.map(item => item.id) : []); }} />
           {ru ? 'Выбрать все для публикации' : 'Select all for publication'}
@@ -60,9 +63,16 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
             ? (ru ? 'Уже согласуем доступ к этой карточке. Повторное подтверждение не понадобится.' : 'Access is being arranged for this listing.')
             : access
             ? (ru ? 'По последней проверке доступ есть. Перед публикацией ещё раз проверим карточку.' : 'We have access on file. We’ll verify it before publishing.')
+            : remaining !== undefined
+            ? (ru ? 'Сверим доступ к этой же карточке. Свяжемся с вами, только если Яндекс снова запросит подтверждение.'
+              : 'We’ll check the same listing and contact you only if Yandex needs confirmation again.')
             : (ru ? 'Сначала проверим доступ. Если нужен запрос, подтвердите его по СМС или звонку Яндекса в указанный срок. Не отправляйте код в Чат.'
               : 'We’ll agree on a time and request access if needed. Confirm via Yandex SMS or phone call. Never send a code in Chat.')}</p>}
-          {confirm && !access && !batch.pending_access && <MapAccessChoice ru={ru} value={choice} onChange={setChoice} />}
+          {confirm && !access && !batch.pending_access && (remaining === undefined
+            ? <MapAccessChoice ru={ru} value={choice} onChange={setChoice} />
+            : <details><summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
+              {ru ? 'Как подтвердить доступ, если потребуется' : 'Access confirmation options'}
+            </summary><MapAccessChoice ru={ru} value={choice} onChange={setChoice} /></details>)}
           {items.map((item, index) => confirm && !selected.includes(item.id) ? null :
             <article key={item.id} className="space-y-2 break-words rounded-xl border border-border p-3 leading-6">
               <p className="text-xs text-muted-foreground">{ru ? 'Отзыв' : 'Review'} {index + 1}{item.rating ? ` · ${item.rating} ★` : ''}</p>
@@ -98,7 +108,7 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
               setConfirm(false);
               setSelected([]);
             }}>
-            {confirm ? (ru ? 'Поручить публикацию' : 'Request publication') : action}{selected.length > 0 && ` · ${selected.length}`}
+            {confirm ? (ru ? 'Поручить публикацию' : 'Request publication') : action}{selected.length > 0 && (count > 1 || remaining === undefined) && ` · ${selected.length}`}
           </Button>
         </div>}
   </>;
@@ -107,11 +117,18 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
     {body}
   </div>;
   return <section className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
-    <h3 className="text-base font-normal">{title}</h3>
+    <h3 className="text-base font-normal">{recurring && allRemaining ? title : remaining !== undefined && ru
+      ? `Без ответа · ${counted(remaining, 'отзыв', 'отзыва', 'отзывов')}`
+      : remaining !== undefined ? `Unanswered reviews · ${remaining}` : title}</h3>
     <p role="status" className="text-muted-foreground">{pending
       ? (ru ? 'Эти ответы уже можно копировать. Остальные дописываем.' : 'You can copy these while we finish the others.')
       : requested
       ? (ru ? 'Поручение на публикацию уже есть. Тексты можно скопировать.' : 'Publication requested. You can still copy the drafts.')
+      : recurring && allRemaining
+      ? (ru ? 'Проверьте текст. Вы сами решаете, что опубликовать.' : 'Review the drafts and choose what to publish.')
+      : remaining !== undefined
+      ? (ru ? (allRemaining ? 'Все тексты готовы.' : `Готово · ${counted(count, 'ответ', 'ответа', 'ответов')}.`) + ' Скопируйте их или выберите, какие опубликовать за вас.'
+        : `${count} drafts ready. Copy them or choose which ones to publish.`)
       : (ru ? 'Скопируйте ответы или выберите, какие из них опубликуем за вас.' : 'Copy the drafts or choose the replies you want us to publish.')}</p>
     {state === 'failed' && <p className="text-muted-foreground">{ru ? 'Часть ответов пока не готова.' : 'Some replies are unavailable.'}</p>}
     <Dialog open={open} onOpenChange={value => {
@@ -120,11 +137,16 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
       if (!value) { setChoice('arrange'); setConfirm(false); setSelected([]); setVersion(undefined); setCopied(''); setManual(''); }
     }}>
       <DialogTrigger asChild><Button type="button" variant={secondary ? 'outline' : 'default'} className="min-h-11 font-normal">
-        {ru ? 'Посмотреть ответы' : 'View replies'}
+        {count === 1 && remaining !== undefined ? (ru ? 'Посмотреть ответ' : 'View reply')
+          : remaining === undefined || recurring ? (ru ? 'Посмотреть ответы' : 'View replies')
+          : allRemaining && count > 1 ? (ru ? `Посмотреть остальные ${count}` : `View remaining ${count}`)
+          : ru ? 'Посмотреть ' + counted(count, 'ответ', 'ответа', 'ответов') : `View drafts · ${count}`}
       </Button></DialogTrigger>
       <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-3 overflow-hidden p-4 sm:p-6">
         <DialogHeader className="pr-6 text-left">
-          <DialogTitle className="text-base font-normal">{confirm ? action : title}</DialogTitle>
+          <DialogTitle className="text-base font-normal">{confirm && remaining !== undefined
+            ? count === 1 ? (ru ? 'Подтвердите ответ' : 'Confirm reply')
+            : (ru ? 'Подтвердите выбранные ответы' : 'Confirm selected replies') : confirm ? action : title}</DialogTitle>
           <DialogDescription className="break-words">{branch} · {ru ? 'Яндекс Карты' : 'Yandex Maps'}</DialogDescription>
         </DialogHeader>
         {body}

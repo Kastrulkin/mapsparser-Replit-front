@@ -8,7 +8,7 @@ import uuid
 
 from psycopg2.extras import Json
 
-from services import dashboard_hint_preferences, first_listing_report, journey_pilot, listing_replies, today_map_work
+from services import dashboard_hint_preferences, first_listing_report, journey_pilot, listing_replies, review_followup, today_map_work
 
 
 ENTITY = "funnel_work"
@@ -243,6 +243,8 @@ def overview(cursor, business_id, user, surface):
         order["offer"] = payload["offer"]
         if payload.get("approved_replies"):
             order["approved_replies"] = payload["approved_replies"]
+            if row["status"] in ACTIVE and payload["offer"].get("publication"):
+                order["verified_count"] = len(listing_replies.verified_ids(cursor, business_id, row["id"], payload))
         if row["action_type"] == "review_first_results" and (report_enabled or payload.get("requires_report") or confirmed):
             order["requires_report"] = True
             if confirmed:
@@ -259,6 +261,12 @@ def overview(cursor, business_id, user, surface):
     response = {"offer": None, "orders": orders, "can_manage": can_manage}
     if not state["enabled"]:
         response["enabled"] = False
+    if report_enabled and surface in ("today", "progress", "reviews"):
+        if "review_replies" not in live and any(order["offer"].get("publication") for order in orders):
+            followup = review_followup.current(cursor, business_id)
+            if followup:
+                review_followup.personalize(followup, state)
+                response["review_followup"] = followup
     if (surface in ("today", "progress") and first and first["status"] == "completed"
             and report_enabled and first["payload_json"].get("result_proof")):
         work = today_map_work.report_work(cursor, business_id, user, first["id"], state)
@@ -272,7 +280,10 @@ def overview(cursor, business_id, user, surface):
             response["map_work"] = work
         if work["offers"] or any(order["status"] in ACTIVE for order in work["orders"]):
             return response
-    if not state["enabled"]:
+    # The shared result owns the next step. Never restart onboarding or mix
+    # an unrelated sale into the confirmation of recurring work.
+    if not state["enabled"] or response.get("review_followup") or any(
+            order["offer"].get("publication") and order["status"] in ACTIVE for order in orders):
         return response
     finished = {row["action_type"] for row in existing if row["status"] == "completed"}
     if first:
@@ -339,6 +350,11 @@ def change(cursor, business_id, user, surface, command):
         except today_map_work.MapWorkConflict:
             raise Conflict("Данные изменились. Проверьте предложение ещё раз.")
         return
+    if kind == "review_monitoring" and command.get("followup") is True:
+        if surface not in ("today", "progress", "reviews") or not _report_enabled(business_id):
+            raise Conflict("Откройте актуальный результат публикации.")
+        _monitor_reviews(cursor, business_id, user_id, command)
+        return
     if kind == "review_replies" and action == "request_publication" and surface in ("today", "progress", "reviews"):
         if not _report_enabled(business_id):
             raise Conflict("Разбор недоступен.")
@@ -387,6 +403,47 @@ def change(cursor, business_id, user, surface, command):
     if kind == "review_first_results" and _report_enabled(business_id):
         payload["requires_report"] = True
     _accept(cursor, business_id, user_id, kind, action_id, payload, RULES[kind][2])
+
+
+def _monitor_reviews(cursor, business, actor, command):
+    action, version = command.get("action"), command.get("version")
+    if action not in ("enable_monitoring", "later", "hide", "restore") or not isinstance(version, str) or len(version) != 64:
+        raise ValueError("Проверьте условия регулярного ведения.")
+    for kind in ("review_replies", "review_monitoring"):
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{ENTITY}:{business}:{kind}",))
+    action_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{ENTITY}:{business}:review_monitoring:{version}"))
+    if action == "enable_monitoring":
+        cursor.execute("SELECT 1 FROM journey_actions WHERE business_id=%s AND id=%s", (business, action_id))
+        if cursor.fetchone():
+            return
+    preferences = dashboard_hint_preferences.preferences(cursor, actor, lock=True)
+    if not preferences["enabled"]:
+        raise Conflict("Подсказки отключены в профиле.")
+    cursor.execute("""SELECT 1 FROM journey_actions WHERE business_id=%s AND entity_type=%s
+        AND action_type='review_replies' AND status IN ('ready','in_progress','waiting','blocked')""",
+        (business, ENTITY))
+    if cursor.fetchone():
+        raise Conflict("Дождитесь проверки текущего поручения.")
+    result = review_followup.current(cursor, business, lock=True)
+    if not result or result.get("monitoring") != "available" or version != result["version"]:
+        raise Conflict("Отзывы или настройки изменились. Проверьте результат заново.")
+    if action == "restore":
+        dashboard_hint_preferences.restore_dismissed_offer(cursor, actor, version)
+        return
+    if action != "enable_monitoring":
+        dashboard_hint_preferences.dismiss_offers(cursor, actor, [version], hide=action == "hide")
+        return
+    review_followup.personalize(result, preferences)
+    if result.get("monitoring") != "available" or command.get("confirmed") is not True:
+        raise Conflict("Сначала подтвердите условия регулярного ведения.")
+    review_followup.enable(cursor, business, actor, result)
+    offer = dict(kind="review_monitoring", stage="additional_services", count=result["confirmed"],
+                 version=version, branch=result["branch"], address=result["address"], platform="yandex_maps",
+                 listing_url=result["url"], sync_already_enabled=result["sync"],
+                 drafts_already_enabled=result["drafts"], estimated_credits=result["estimated_credits"])
+    payload = dict(offer=offer, evidence_ids=[result["latest"]], review_order=result["latest"])
+    _accept(cursor, business, actor, "review_monitoring", action_id, payload, RULES["review_monitoring"][2])
+    _record_step(cursor, action_id, None, "enable_monitoring", "ready", "completed", 1, {})
 
 
 def _accept(cursor, business_id, user_id, kind, action_id, payload, title):

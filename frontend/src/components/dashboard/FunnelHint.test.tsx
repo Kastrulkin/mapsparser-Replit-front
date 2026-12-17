@@ -333,3 +333,89 @@ describe('Unified service price approval', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Follow-up after verified review replies', () => {
+  function submitted() {
+    const body = request.mock.calls[1][1]?.body;
+    if (typeof body !== 'string') throw new Error('Expected a JSON command');
+    return JSON.parse(body);
+  }
+  const receipt = { ...ready, status: 'completed', offer: { ...review, publication: true, count: 10 } };
+  const result = {
+    branch: 'Оливер', address: 'Савушкина, 127', latest: receipt.id, order_ids: [receipt.id],
+    confirmed: 10, remaining: 25, url: 'https://yandex.ru/maps/org/123456/',
+  };
+  const items = Array.from({ length: 25 }, (_, n) => ({
+    id: 'r' + (n + 11), text: 'Отзыв ' + (n + 11), reply: 'Текст ответа ' + (n + 11), rating: 5,
+  }));
+  const batch = { state: 'ready', version: 'remaining', items };
+  const base = { offer: null, orders: [receipt], can_manage: false };
+  const scope = { currentBusinessId: 'point' };
+  const all = { ...result, remaining: 0, confirmed: 35, monitoring: 'available', version: 'settings', estimated_credits: 10 };
+
+  it('lets the owner review the exact remaining texts and approve only the selected ones in Chat', async () => {
+    request.mockResolvedValueOnce({ ...base, review_followup: { ...result, batch } })
+      .mockResolvedValueOnce({ ...base, orders: [receipt, {
+        ...ready, id: 'next', verified_count: 0, offer: { ...receipt.offer, count: 1 },
+      }] });
+    render(<MemoryRouter><FunnelHint surface="progress" compact scope={scope} /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть остальные 25' }));
+    expect(screen.getAllByRole('button', { name: 'Скопировать' })).toHaveLength(25);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Опубликовать ответ 25' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить выбранные ответы · 1' }));
+    expect(screen.getByText('Текст ответа 35')).toBeVisible();
+    expect(screen.queryByText('Текст ответа 11')).toBeNull();
+    expect(request).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Поручить публикацию · 1' }));
+    expect(await screen.findByText(/0 из 1/)).toBeVisible();
+    expect(submitted()).toEqual({
+      action: 'request_publication', kind: 'review_replies', selected: ['r35'], remaining: true,
+      version: 'remaining', confirmation: 'arrange',
+    });
+    expect(screen.queryByText(/Возьмём новые отзывы/)).toBeNull();
+  });
+
+  it('does not offer another publication during partial verification', async () => {
+    request.mockResolvedValueOnce({ ...base, orders: [{ ...receipt, status: 'ready', verified_count: 7 }] });
+    render(<MemoryRouter><FunnelHint surface="today" scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText(/Проверили на Яндекс Картах · 7 из 10/)).toBeVisible();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('value', '7');
+    expect(screen.queryByText(/Посмотреть остальные|Включить регулярное|Опубликовано/)).toBeNull();
+  });
+
+  it('shows the schedule before opting in, then replaces the offer with the saved status', async () => {
+    request.mockResolvedValueOnce({ ...base, review_followup: all })
+      .mockResolvedValueOnce({ ...base, review_followup: { ...all, monitoring: 'enabled' } });
+    render(<MemoryRouter><FunnelHint surface="today" scope={scope} /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Включить регулярное ведение' }));
+    expect(screen.getByText(/10 кредитов/)).toBeVisible();
+    expect(screen.getByText(/останутся в черновиках/)).toBeVisible();
+    expect(request).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Подтвердить и включить' }));
+    expect(await screen.findByText('Регулярное ведение включено')).toBeVisible();
+    expect(screen.queryByText('Включить регулярное ведение')).toBeNull();
+    expect(submitted()).toEqual({
+      action: 'enable_monitoring', kind: 'review_monitoring', followup: true, confirmed: true, version: 'settings',
+    });
+  });
+
+  it('keeps the receipt without an offer when suggestions are off', async () => {
+    request.mockResolvedValueOnce({ ...base, review_followup: all, enabled: false });
+    render(<MemoryRouter><FunnelHint surface="progress" scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText('Опубликовано · 35 ответов')).toBeVisible();
+    expect(screen.queryByText('Включить регулярное ведение')).toBeNull();
+    expect(screen.queryByText('Позже')).toBeNull();
+  });
+
+  it('shows a new draft instead of selling an active service again', async () => {
+    request.mockResolvedValueOnce({ ...base, review_followup: { ...result, confirmed: 35, remaining: 1,
+      recurring: true, batch: { ...batch, items: items.slice(0, 1) } } });
+    render(<MemoryRouter><FunnelHint surface="today" scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText('Подготовили ответ на новый отзыв')).toBeVisible();
+    expect(screen.queryByText('Включить регулярное ведение')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответ' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Проверить ответ' })).toBeDisabled();
+  });
+});

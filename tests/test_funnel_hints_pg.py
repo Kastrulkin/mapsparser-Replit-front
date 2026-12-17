@@ -1036,3 +1036,122 @@ def test_approved_price_and_replies_follow_verified_branch_without_pilot(local_f
     cur.execute("UPDATE cards SET company_location_id='other' WHERE id='refreshed'")
     db.commit()
     assert client.get(today).json['orders'][0]['replies']['items'] == []
+
+
+@pytest.mark.parametrize("existing_sync", [False, True])
+def test_review_path_from_ten_to_regular_drafts(local_funnel, monkeypatch, existing_sync):
+    client, db, _ = local_funnel
+    chat, today, _ = _pilot_input(local_funnel, monkeypatch)
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
+    c = db.cursor()
+    c.execute("""
+        ALTER TABLE businesses ADD COLUMN subscription_status text DEFAULT 'active',
+          ADD COLUMN subscription_tier text DEFAULT 'starter', ADD COLUMN subscription_ends_at timestamptz,
+          ADD COLUMN is_active boolean DEFAULT true;
+        CREATE TEMP TABLE businessmaplinks (business_id text,url text,map_type text,created_at timestamptz DEFAULT now());
+        INSERT INTO businessmaplinks SELECT id,yandex_url,'yandex' FROM businesses WHERE id='point';
+        ALTER TABLE businesscardautomationsettings ADD PRIMARY KEY (business_id),
+          ALTER COLUMN review_sync_enabled SET DEFAULT false, ADD COLUMN review_reply_enabled boolean DEFAULT false,
+          ADD COLUMN review_sync_interval_hours int DEFAULT 24, ADD COLUMN review_sync_schedule_mode text DEFAULT 'interval',
+          ADD COLUMN review_reply_trigger text, ADD COLUMN review_sync_next_run_at timestamptz,
+          ADD COLUMN review_reply_next_run_at timestamptz, ADD COLUMN news_enabled boolean DEFAULT false,
+          ADD COLUMN updated_by text, ADD COLUMN created_by text, ADD COLUMN updated_at timestamptz DEFAULT now();
+        INSERT INTO externalbusinessreviews(id,business_id,source,text,rating,company_location_id,is_current,created_at)
+          SELECT 'more'||n,'point','yandex','Ещё отзыв '||n,5,'branch',TRUE,NOW()-n*interval '1 day'
+          FROM generate_series(1,22) n;
+        INSERT INTO reviewreplydrafts(id,business_id,review_id,user_id,review_text,rating,generated_text,status)
+          SELECT 'draft-'||id,business_id,id,'owner',text,rating,'Ответ к '||id,'draft' FROM externalbusinessreviews;
+    """)
+    if existing_sync:
+        c.execute("""INSERT INTO businesscardautomationsettings
+            (business_id,news_enabled,review_sync_enabled,review_sync_interval_hours) VALUES ('point',true,true,72)""")
+    db.commit()
+    offer = client.get(chat).json["offer"]
+    report = client.post(chat, json=dict(action="accept", kind=offer["kind"], version=offer["version"])).json
+    batch = report["orders"][0]["replies"]
+    assert len(batch["items"]) == 10
+
+    def approve(batch, remaining=False):
+        return dict(action="request_publication", kind="review_replies", version=batch["version"],
+                    remaining=remaining, selected=[item["id"] for item in batch["items"]])
+
+    def sync(items):
+        for item in items:
+            c.execute("""UPDATE externalbusinessreviews SET response_text=%s, last_seen_at=clock_timestamp(),
+                raw_payload=jsonb_build_object('ownerReplyText',%s::text) WHERE business_id='point' AND id=%s""",
+                (item["reply"], item["reply"], item["id"]))
+            assert c.rowcount == 1
+        funnel_hints.reconcile_listing_reports(c)
+        funnel_hints.reconcile_listing_reports(c)
+        db.commit()
+
+    assert client.post(chat, json=approve(batch, True)).status_code == 409
+    assert client.post(today, json=approve(batch)).status_code == 200
+    items = batch["items"]
+    sync(items[:7] + [dict(items[7], reply="Другой ответ")])
+    c.execute("UPDATE externalbusinessreviews SET last_seen_at=now()-interval '1 day' WHERE id=%s", (items[0]["id"],))
+    db.commit()
+    progress = client.get(chat).json
+    assert "review_followup" not in progress and not progress["offer"]
+    assert next(o for o in progress["orders"] if o["offer"].get("publication"))["verified_count"] == 6
+    sync(items)
+    step = client.get(today).json["review_followup"]
+    assert step == client.get(chat).json["review_followup"]
+    assert (step["confirmed"], step["remaining"], len(step["batch"]["items"])) == (10, 25, 25)
+    assert set(approve(step["batch"])["selected"]).isdisjoint(approve(batch)["selected"])
+    command = approve(step["batch"], True)
+    assert client.post(chat, json=dict(command, selected=["elsewhere"])).status_code == 409
+    c.execute("UPDATE reviewreplydrafts SET edited_text='Исправили ответ' WHERE review_id=%s", (command["selected"][0],))
+    db.commit()
+    assert client.post(today, json=command).status_code == 409
+    batch = client.get(chat).json["review_followup"]["batch"]
+    assert client.post(chat, json=approve(batch, True)).status_code == 200
+    assert "review_followup" not in client.get(today).json
+    sync(batch["items"])
+    step = client.get(chat).json["review_followup"]
+    assert (step["confirmed"], step["remaining"], step["monitoring"], step["sync"]) == (35, 0, "available", existing_sync)
+    enable = dict(kind="review_monitoring", followup=True, action="enable_monitoring", version=step["version"])
+    assert client.post(today, json=enable).status_code == 409
+    enable["confirmed"] = True
+    assert client.post(chat, json=dict(enable, action="later")).status_code == 200
+    assert "monitoring" not in client.get(today).json["review_followup"]
+    assert client.post(today, json=enable).status_code == 409
+    assert client.post(today, json=dict(enable, action="restore")).status_code == 200
+    c.execute("UPDATE businesses SET subscription_status='inactive'")
+    db.commit()
+    assert client.get(chat).json["review_followup"]["monitoring"] == "plan"
+    assert client.post(today, json=enable).status_code == 409
+    c.execute("UPDATE businesses SET subscription_status='active'")
+    c.execute("UPDATE businessmaplinks SET url='https://yandex.ru/maps/org/998899/'")
+    db.commit()
+    assert client.post(today, json=enable).status_code == 409
+    c.execute("UPDATE businessmaplinks SET url='https://yandex.ru/maps/org/123456/'")
+    c.execute("UPDATE externalbusinessreviews SET is_current=false WHERE id=%s", (items[0]["id"],))
+    db.commit()
+    assert client.get(chat).json["review_followup"]["incomplete"]
+    assert client.post(today, json=enable).status_code == 409
+    c.execute("UPDATE externalbusinessreviews SET is_current=true WHERE id=%s", (items[0]["id"],))
+    db.commit()
+    for endpoint in (chat, today):
+        receipt = client.post(endpoint, json=enable).json
+        assert receipt["review_followup"]["monitoring"] == "enabled" and receipt["offer"] is None
+    c.execute("SELECT * FROM businesscardautomationsettings")
+    settings, = c.fetchall()
+    assert settings["review_sync_enabled"] and settings["review_reply_enabled"]
+    assert settings["review_reply_trigger"] == "after_review_sync" and settings["news_enabled"] == existing_sync
+    assert settings["review_sync_interval_hours"] == (72 if existing_sync else 24)
+    assert existing_sync or settings["review_sync_next_run_at"]
+    c.execute("SELECT COUNT(*) n FROM journey_action_events WHERE command='enable_monitoring'")
+    assert c.fetchone()["n"] == 1
+    c.execute("""INSERT INTO externalbusinessreviews(id,business_id,source,text,rating,company_location_id,is_current,created_at)
+        VALUES ('new','point','yandex','Новый отзыв',5,'branch',true,now())""")
+    db.commit()
+    fresh = client.get(today).json["review_followup"]
+    assert fresh["remaining"] == 1 and not fresh["batch"] and "monitoring" not in fresh and fresh["recurring"]
+    c.execute("""INSERT INTO reviewreplydrafts(id,business_id,review_id,user_id,review_text,rating,generated_text,status)
+        VALUES ('newdraft','point','new','owner','Новый отзыв',5,'Новый ответ','draft')""")
+    db.commit()
+    fresh = client.get(chat).json["review_followup"]
+    assert [item["id"] for item in fresh["batch"]["items"]] == ["new"]
+    assert fresh["recurring"] and fresh == client.get(today).json["review_followup"]
