@@ -275,15 +275,22 @@ def _prompt(batch, city):
     )
 
 
+class EditorialBudgetExceeded(RuntimeError):
+    """A budget refusal is final for this catalog pass. Keep measuring demand."""
+
+
 def _generate(prompt, business, user, reference):
     from services.llm import LLMTaskRequest, run_llm_task
     from services.ai_spend_budget import request_scope
     products = service_copy_privacy.public_products(prompt, business)
-    with request_scope(service_editor_reference=reference):
+    receipt = {}
+    with request_scope(service_editor_reference=reference, service_editor_limit=receipt):
         result = run_llm_task(LLMTaskRequest(
             task_key='service_copy_generation', prompt=prompt, business_id=business, user_id=user,
             usage_reference=reference, pipeline_id=reference,
             pii_policy='content' if products else 'private', pii_public_context=products))
+    if result.status == 'budget_exceeded' and receipt.get('limit'):
+        raise EditorialBudgetExceeded(receipt['limit'])
     if result.status != 'completed':
         raise RuntimeError(result.fallback_reason or result.status)
     return result.content
@@ -394,7 +401,7 @@ def finish_catalog(items, stats):
 
 
 def edit_catalog(items, profile, sources, reviews, business, user, reference, *, generate=None, regional=None,
-                 sites=None):
+                 sites=None, budget_limit=None):
     """Demand covers every service, including rows that cannot be rewritten."""
     reviewed = service_seo.review_catalog(items, prepare=True)
     city = profile.get('city') or ''
@@ -447,12 +454,20 @@ def edit_catalog(items, profile, sources, reviews, business, user, reference, *,
 
     assessed = skipped = 0
     for start in range(0, len(selected), BATCH_SIZE):
+        if budget_limit:
+            break
         batch = {f'S{i:02d}': item for i, item in enumerate(selected[start:start+BATCH_SIZE], 1)}
         try:
             raw = (generate or _generate)(_prompt(batch, city), business, user, f'{reference}:{start}')
             decisions = _decisions(raw)
+        except EditorialBudgetExceeded:
+            budget_limit = str(sys.exc_info()[1])
+            logger.warning('Service editor stopped: budget_exceeded (%s). Keeping drafts and regional checks.',
+                           budget_limit)
+            break
         except Exception:
-            logger.warning('Service editorial batch unavailable, preserving original draft')
+            logger.warning('Service editorial batch unavailable (%s), preserving original draft',
+                           type(sys.exc_info()[1]).__name__)
             continue
         for key, item in batch.items():
             if key not in decisions:
@@ -472,4 +487,7 @@ def edit_catalog(items, profile, sources, reviews, business, user, reference, *,
                  sites=len(sites), regional=matched, regional_checked=checked, total=len(reviewed),
                  regional_related=related, regional_variants=variants,
                  city=city if checked else '')
+    if budget_limit:
+        stats['fallback_reason'] = 'budget_exceeded'
+        stats['budget_limit'] = budget_limit
     return finish_catalog(reviewed, stats)

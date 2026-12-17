@@ -292,3 +292,51 @@ def test_registration_rechecks_final_demand_without_using_broader_keywords():
     assert not item['keywords'] and item['seo_check']['queries'] == 0
     assert record['scope'] == 'related' and seo['ready'] == seo['related'] == 1
     assert data['seo_prepared'] and not seo['gaps'] and data['completion']['status'] == 'needs_attention'
+
+
+def test_editor_budget_stop_survives_leases_and_finishes_wordstat(monkeypatch, caplog):
+    from services import ai_spend_budget, llm, setup_service_job
+    from types import SimpleNamespace
+
+    attempts = []
+    def deny(request):
+        attempts.append(request.task_key)
+        used = dict(monthly_calls=100, daily_calls=0, operation_calls=0,
+                    monthly_tokens=237135, daily_tokens=0, operation_tokens=0)
+        with pytest.raises(ai_spend_budget.BudgetDenied):
+            ai_spend_budget._check(used, ai_spend_budget.CLOUD_RU_LIMITS, 12000)
+        return SimpleNamespace(status='budget_exceeded', fallback_reason='cloudru_budget_exceeded')
+
+    monkeypatch.setattr(llm, 'run_llm_task', deny)
+    monkeypatch.setattr(setup_service_editor, 'regional_queries',
+                        lambda city, items, **opts: {item['original']: [] for item in items})
+    job = dict(id='trial', user_id='owner', business_id='point')
+    source = [dict(ROW, original=f'Стрижка {n}') for n in range(63)]
+    snapshot = dict(items=source, profile=dict(city=CITY), reviews=[], sources=[])
+    work = dict(items=[], summary={}, sites=[])
+    for index in range(6):
+        assert bool(setup_service_job._slice(snapshot, job, work)) == (index < 5)
+        work = json.loads(json.dumps(work))
+    rows, stats = setup_service_editor.finish_catalog(work['items'], work['summary'])
+    assert attempts == ['service_copy_generation']
+    assert stats['state'] == 'fallback' and stats['fallback_reason'] == 'budget_exceeded'
+    assert stats['budget_limit'] == 'monthly_calls'
+    assert stats['assessed'] == 0 and stats['missing'] == stats['regional_checked'] == len(rows) == 63
+    assert 'budget_exceeded' in caplog.text and DETAIL not in caplog.text
+
+
+@pytest.mark.parametrize('limit', ['daily_calls', 'monthly_calls', 'operation_calls', 'request_tokens'])
+def test_only_shared_call_limits_stop_unrelated_batches(limit):
+    from services import ai_spend_budget
+
+    policy = ai_spend_budget.limits('cloudru')
+    used = dict(monthly_calls=0, daily_calls=0, operation_calls=0,
+                monthly_tokens=0, daily_tokens=0, operation_tokens=0)
+    if limit != 'request_tokens':
+        used[limit] = policy[limit]
+    receipt = {}
+    with ai_spend_budget.request_scope(service_editor_limit=receipt):
+        with pytest.raises(ai_spend_budget.BudgetDenied):
+            ai_spend_budget._check(used, policy, 60001 if limit == 'request_tokens' else 100)
+    assert receipt == ({'limit': limit} if limit in ('daily_calls', 'monthly_calls') else {})
+    assert ai_spend_budget.limits('cloudru') == policy

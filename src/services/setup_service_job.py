@@ -242,9 +242,13 @@ def _slice(snapshot, job, work):
     items, stats = setup_service_editor.edit_catalog(
         batch, profile, snapshot['sources'] if own else [], snapshot['reviews'] if own else [],
         job['business_id'], job['user_id'], 'setup-seo-' + str(job['id']) + '-' + str(offset),
-        regional=lambda *_: done, sites=work['sites'] if own else [])
+        regional=lambda *_: done, sites=work['sites'] if own else [],
+        budget_limit=work['summary'].get('budget_limit'))
     work['items'].extend(items)
     summary = work['summary']
+    if stats.get('fallback_reason'):
+        summary['fallback_reason'] = stats['fallback_reason']
+        summary['budget_limit'] = stats['budget_limit']
     for key in ('total', 'regional_checked', 'regional', 'regional_related', 'regional_variants',
                 'assessed', 'skipped', 'missing'):
         summary[key] = summary.get(key, 0) + stats[key]

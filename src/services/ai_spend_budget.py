@@ -121,6 +121,10 @@ def _check(used, policy, reserved):
             raise BudgetDenied('Достигнут лимит AI: ' + key + '. Генерация остановлена; повтор без изменения лимита не поможет.')
     for key in ('daily_calls', 'monthly_calls', 'operation_calls'):
         if used[key] + 1 > policy[key]:
+            # A blocked retry or oversized request does not rule out the next batch.
+            receipt = _SCOPE.get().get('service_editor_limit')
+            if receipt is not None and key in ('daily_calls', 'monthly_calls'):
+                receipt['limit'] = key
             raise BudgetDenied('Достигнут лимит AI: ' + key + '. Генерация остановлена.')
     if reserved > policy['request_tokens']:
         raise BudgetDenied('Контекст AI превышает лимит одного запроса. Сократите данные перед повтором.')
