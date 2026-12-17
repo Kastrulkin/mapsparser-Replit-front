@@ -33,7 +33,97 @@ def _drafts(cursor, business, card, lock):
     return dict(state="ready", items=items, access=access, pending_access=pending, version=version)
 
 
-def current(cursor, business, *, lock=False):
+def has_history(cursor):
+    cursor.execute("""SELECT to_regclass('businesscardautomationevents') IS NOT NULL
+        AND to_regclass('businesscardautomationsettings') IS NOT NULL
+        AND to_regclass('businessmaplinks') IS NOT NULL AS available""")
+    return cursor.fetchone()["available"]
+
+
+def scheduled(cursor, business):
+    if not has_history(cursor):
+        return False
+    cursor.execute("""SELECT 1 FROM businesscardautomationsettings s
+        WHERE business_id=%s AND review_sync_enabled AND to_jsonb(s)->>'review_reply_enabled'='true'""",
+        (business,))
+    return bool(cursor.fetchone())
+
+
+def _recent_checks(cursor, business, card):
+    """A successful scheduler event means queued. Only the parser confirms a check."""
+    cursor.execute("""SELECT action_type, status, triggered_by, created_at,
+            payload_json->>'source_url' AS url, payload_json->>'business_id' AS owner,
+            payload_json->>'task_id' AS task
+        FROM businesscardautomationevents WHERE business_id=%s
+        AND action_type IN ('review_sync','review_reply')
+        ORDER BY created_at DESC,id DESC LIMIT 40""", (business,))
+    events = cursor.fetchall()
+    checks = []
+    target = _listing_id("yandex", card["url"])
+    for index, event in enumerate(events):
+        if event["action_type"] != "review_sync":
+            continue
+        trigger = event["triggered_by"]
+        queued = bool(event["task"]) or trigger == "scheduler"
+        # Completion callbacks have no URL. Bind to the preceding queue event
+        # and never attribute another listing or a Google import to Yandex.
+        origin = next((row for row in events[index:] if row["action_type"] == "review_sync"
+                       and (row["task"] or row["triggered_by"] == "scheduler")), None)
+        if origin and origin["url"] and (_saved_provider(origin["url"]) != "yandex"
+                or _listing_id("yandex", origin["url"]) != target):
+            continue
+        if trigger == "google_business" or event["owner"] and event["owner"] != business:
+            continue
+        if event["status"] == "error":
+            state = "failed"
+        elif queued:
+            state = "queued"
+        elif (event["status"] == "success" and trigger in ("reviews_delta", "reviews_fallback", "parser")
+              and event["owner"] == business):
+            state = "completed"
+        else:
+            continue
+        if state == "queued" and checks:
+            continue
+        checks.append(dict(state=state, at=event["created_at"],
+                           start=origin["created_at"] if origin else None))
+        if sum(item["state"] == "completed" for item in checks) == 4:
+            break
+    if not checks:
+        return []
+    cursor.execute("""SELECT MAX(completed_at) AS since FROM journey_actions
+        WHERE business_id=%s AND entity_type='funnel_work' AND action_type='review_monitoring'
+          AND status='completed' AND payload_json->'offer'->>'listing_url'=%s""", (business, card["url"]))
+    since = cursor.fetchone()["since"]
+    checks = [check for check in checks if not since or check["at"] >= since]
+    recent = []
+    for index, check in enumerate(checks):
+        # Retain the most recent successful check across repeated failures.
+        if index >= 3 and any(row["state"] == "completed" for row in recent):
+            break
+        if index >= 3 and check["state"] != "completed":
+            continue
+        item = dict(state=check["state"], at=check["at"].isoformat())
+        if check["state"] == "completed":
+            previous = next((row["at"] for row in checks[index+1:] if row["state"] == "completed"), None)
+            start = previous or since or check["start"]
+            if start:
+                cursor.execute("""SELECT COUNT(*) AS total FROM externalbusinessreviews
+                    WHERE business_id=%s AND company_location_id=%s
+                      AND source IN ('yandex','yandex_maps','yandex_business')
+                      AND created_at>%s AND created_at<=%s""",
+                    (business, card["location"], start, check["at"]))
+                item["new"] = cursor.fetchone()["total"]
+            if index == 0:
+                reply = next((e for e in events if e["action_type"] == "review_reply"
+                              and e["created_at"] >= check["at"]), None)
+                if reply and reply["status"] == "error":
+                    item["draft_error"] = True
+        recent.append(item)
+    return recent
+
+
+def current(cursor, business, *, lock=False, include_scheduled=False):
     """Recompute against the current branch, independently of the welcome job and its age."""
     cursor.execute("""SELECT c.id::text AS card, c.company_location_id::text AS location,
         c.title AS branch, c.address, c.url """ + first_listing_report._CARD
@@ -54,10 +144,8 @@ def current(cursor, business, *, lock=False):
             AND e.command IN ('verify_published','set_status'))
         ORDER BY a.completed_at DESC, a.id""", (business, card["location"], card["url"]))
     orders = cursor.fetchall()
-    if not orders:
-        return None
     confirmed = {review for row in orders for review in row["reviews"] if review}
-    if not confirmed:
+    if not confirmed and not include_scheduled:
         return None
     cursor.execute("""SELECT COUNT(*) FILTER (WHERE NULLIF(BTRIM(response_text),'') IS NULL) AS remaining,
         COUNT(DISTINCT id) FILTER (WHERE id=ANY(%s) AND NULLIF(BTRIM(response_text),'') IS NOT NULL) AS present
@@ -67,20 +155,25 @@ def current(cursor, business, *, lock=False):
         (list(confirmed), business, card["location"]))
     totals = cursor.fetchone()
     result = dict(card, confirmed=len(confirmed), remaining=totals["remaining"],
-                  latest=orders[0]["id"], order_ids=[row["id"] for row in orders])
+                  latest=orders[0]["id"] if orders else "", order_ids=[row["id"] for row in orders])
+    monitoring = _monitoring(cursor, business, result, lock)
+    recurring = monitoring.get("monitoring") == "enabled"
+    if recurring and has_history(cursor):
+        result["checks"] = _recent_checks(cursor, business, card)
     if totals["present"] != len(confirmed):
-        # Never re-offer an approved response when a partial snapshot loses it.
+        # Never claim a clean check or re-offer replies on a partial snapshot.
         result["incomplete"] = True
+        if result.get("checks"):
+            result["checks"][0].pop("new", None)
         return result
+    if not confirmed and not result.get("checks"):
+        return None
     if totals["remaining"]:
         result["batch"] = _drafts(cursor, business, card, lock)
-        cursor.execute("SELECT to_regclass('businesscardautomationsettings') IS NOT NULL AS present")
-        if cursor.fetchone()["present"]:
-            cursor.execute("""SELECT 1 FROM businesscardautomationsettings s WHERE business_id=%s
-                AND review_sync_enabled AND to_jsonb(s)->>'review_reply_enabled'='true'""", (business,))
-            result["recurring"] = bool(cursor.fetchone())
+        result["recurring"] = recurring
+        result["next_run"] = monitoring.get("next_run")
     else:
-        result.update(_monitoring(cursor, business, result, lock))
+        result.update(monitoring)
     return result
 
 

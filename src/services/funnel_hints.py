@@ -8,6 +8,7 @@ import uuid
 
 from psycopg2.extras import Json
 
+from services import first_listing_news
 from services import dashboard_hint_preferences, first_listing_report, journey_pilot, listing_replies, review_followup, today_map_work
 
 
@@ -262,8 +263,9 @@ def overview(cursor, business_id, user, surface):
     if not state["enabled"]:
         response["enabled"] = False
     if report_enabled and surface in ("today", "progress", "reviews"):
-        if "review_replies" not in live and any(order["offer"].get("publication") for order in orders):
-            followup = review_followup.current(cursor, business_id)
+        if "review_replies" not in live and (any(order["offer"].get("publication") for order in orders)
+                or review_followup.scheduled(cursor, business_id)):
+            followup = review_followup.current(cursor, business_id, include_scheduled=True)
             if followup:
                 review_followup.personalize(followup, state)
                 response["review_followup"] = followup
@@ -272,17 +274,27 @@ def overview(cursor, business_id, user, surface):
         work = today_map_work.report_work(cursor, business_id, user, first["id"], state)
         if work["offers"] or work["orders"]:
             response["map_work"] = work
-        if work["offers"] or any(order["status"] in ACTIVE for order in work["orders"]):
-            return response
     elif surface in ("today", "progress") and report_enabled and not first:
         work = today_map_work.report_work(cursor, business_id, user, None, state)
         if work["offers"] or work["orders"]:
             response["map_work"] = work
-        if work["offers"] or any(order["status"] in ACTIVE for order in work["orders"]):
-            return response
-    # The shared result owns the next step. Never restart onboarding or mix
-    # an unrelated sale into the confirmation of recurring work.
-    if not state["enabled"] or response.get("review_followup") or any(
+    map_work = response.get("map_work", {})
+    if any(order["status"] in ACTIVE for order in map_work.get("orders", [])):
+        return response
+    # A verified recurring check may lead to one saved draft. Never sell an
+    # unrelated upgrade or restart onboarding while reviews need attention.
+    if response.get("review_followup"):
+        if surface in ("today", "progress") and state["enabled"] and not live:
+            news = first_listing_news.offer(cursor, business_id, response["review_followup"])
+            if news:
+                dismissal = state["dismissals"].get(news["version"], "")
+                if dismissal != "hidden" and dismissal <= datetime.now(timezone.utc).isoformat():
+                    response["offer"] = news
+                    # Keep map history available without a competing recommendation.
+                    if map_work.get("offers"):
+                        map_work["offers"] = []
+        return response
+    if map_work.get("offers") or not state["enabled"] or any(
             order["offer"].get("publication") and order["status"] in ACTIVE for order in orders):
         return response
     finished = {row["action_type"] for row in existing if row["status"] == "completed"}
@@ -349,6 +361,20 @@ def change(cursor, business_id, user, surface, command):
             today_map_work.change(cursor, {"kind": "business", "id": business_id}, user, request, report_id=report_id, from_journal=True)
         except today_map_work.MapWorkConflict:
             raise Conflict("Данные изменились. Проверьте предложение ещё раз.")
+        return
+    if kind == "prepare_publication" and command.get("followup") is True:
+        if (surface not in ("today", "progress") or not _report_enabled(business_id)
+                or action not in ("later", "hide", "restore")):
+            raise ValueError("Откройте актуальный черновик.")
+        state = dashboard_hint_preferences.preferences(cursor, user_id, lock=True)
+        result = review_followup.current(cursor, business_id, include_scheduled=True)
+        news = first_listing_news.offer(cursor, business_id, result)
+        if not state["enabled"] or not news or news["version"] != command.get("version"):
+            raise Conflict("Черновик или результаты проверки изменились.")
+        if action == "restore":
+            dashboard_hint_preferences.restore_dismissed_offer(cursor, user_id, news["version"])
+        else:
+            dashboard_hint_preferences.dismiss_offers(cursor, user_id, [news["version"]], hide=action == "hide")
         return
     if kind == "review_monitoring" and command.get("followup") is True:
         if surface not in ("today", "progress", "reviews") or not _report_enabled(business_id):
@@ -508,6 +534,7 @@ def reconcile_listing_reports(cursor):
         if (_report_enabled(business_id) and listing_replies.published(cursor, business_id, row["id"], row["payload_json"])):
             _record_step(cursor, row["id"], None, "verify_published", row["status"], "completed", row["version"], {})
     today_map_work.reconcile_map_work(cursor, scope)
+    first_listing_news.prepare_due(cursor, scope)
     return completed
 
 

@@ -21,7 +21,7 @@ import { HttpError, newAuth } from '@/lib/auth_new';
 type Surface = 'today' | 'progress' | 'reviews' | 'content' | 'partnerships' | 'influencers' | 'finance' | 'average_ticket' | 'automation' | 'growth';
 type Kind = 'setup_sources' | 'review_first_results' | 'review_replies' | 'prepare_publication' | 'partner_offers' |
   'prepare_content_plan' | 'connect_publication_channels' | 'video_ideas' | 'creator_offers' | 'finance_summary' | 'service_packages' | 'review_monitoring' | 'plan_consultation';
-type Offer = { kind: Kind; followup?: boolean; priorityReview?: boolean; pending_access?: string; confirmation?: AccessChoice; listing_url?: string; publication?: boolean; access?: boolean; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
+type Offer = { kind: Kind; draft_id?: string; matched?: boolean | null; followup?: boolean; priorityReview?: boolean; pending_access?: string; confirmation?: AccessChoice; listing_url?: string; publication?: boolean; access?: boolean; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
 type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
 type Order = {
   id: string; status: Status; revision: number; offer: Offer; requires_report?: boolean;
@@ -129,6 +129,7 @@ const evidenceLabel = (offer: Offer, ru: boolean) => {
 };
 
 function offerTitle(offer: Offer, ru: boolean) {
+  if (offer.draft_id) return ru ? 'Подготовили новость для Яндекс Карт' : 'Your Yandex Maps post is ready';
   if (offer.priorityReview) return ru ? 'С каких отзывов начать?' : 'Which reviews should you answer first?';
   if (offer.publication) return ru ? `Публикация ответов на Яндекс Картах · ${offer.count}` : `Publishing replies on Yandex Maps · ${offer.count}`;
   if (offer.kind === 'review_replies' && offer.branch) {
@@ -139,6 +140,10 @@ function offerTitle(offer: Offer, ru: boolean) {
 }
 
 function offerDescription(offer: Offer, ru: boolean) {
+  if (offer.draft_id && offer.matched == null) return ru ? 'Черновик сохранён в разделе «Контент».' : 'Your draft is saved in Content.';
+  if (offer.draft_id) return offer.matched
+    ? (ru ? 'Тему выбрали по прайсу и отзывам филиала.' : 'We chose a service mentioned in reviews and saved a draft.')
+    : (ru ? 'Взяли за основу прайс вашего филиала.' : 'We used the service list for this location and saved a draft.');
   if (offer.priorityReview) return ru
     ? 'Отберём 10 отзывов с готовыми ответами. Сначала покажем низкие оценки, затем самые свежие отзывы.'
     : 'We’ll shortlist 10 reviews with drafts, starting with low ratings and then the most recent reviews.';
@@ -236,6 +241,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
 }) {
   const [data, setData] = useState<Payload | null>();
   const [review, setReview] = useState<Offer | null>(null);
+  const [copyStatus, setCopyStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [dismissal, setDismissal] = useState<{ offer: Offer; action: 'later' | 'hide' } | null>(null);
@@ -276,8 +282,9 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     && welcome?.result?.details_status === 'ready' && analysis && !registrationWorking(welcome)
     && analysis.drafts > 10 && analysis.drafts === analysis.unanswered && data?.offer?.branch
     && data.offer.remaining === analysis.unanswered && !data.orders.some(order => order.offer.publication);
-  const offer = priorityReview && data?.offer ? { ...data.offer, priorityReview: true }
-    : redundant || (suppressOffer && !reportFollowup) ? null : data?.offer;
+  const offer = data?.offer?.draft_id && (attention || data.enabled === false) ? null
+    : priorityReview && data?.offer ? { ...data.offer, priorityReview: true }
+    : redundant || (suppressOffer && !reportFollowup && !data?.offer?.draft_id) ? null : data?.offer;
   const pending = Boolean(first && first.status !== 'completed');
   const batch = first?.replies;
   const drafting = batch?.state === 'pending' || batch?.state === 'preparing';
@@ -294,11 +301,11 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     previousVerified.current = verifiedIds;
   }, [business, verifiedIds]);
   const followup = data?.review_followup;
-  const watchStatus = data?.orders.some(order => order.verified_count !== undefined) || trackingMaps || (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
+  const watchStatus = followup?.checks?.[0]?.state === 'queued' || data?.orders.some(order => order.verified_count !== undefined) || trackingMaps || (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
   const hasResult = Boolean(first?.result);
   const requested = data?.orders.some(order => order.offer.publication && order.status !== 'completed') ?? false;
   const phase = requested && !pending ? 'next'
-    : followup ? (followup.remaining || followup.monitoring === 'available' ? 'next' : 'done')
+    : followup ? (offer?.draft_id || followup.remaining || followup.monitoring === 'available' ? 'next' : 'done')
     : !first ? null : pending ? 'pending'
     : drafting || batch?.items.length || data?.offer?.kind === 'review_replies' || data?.orders.some(order => order.offer.kind === 'review_replies' && order.status !== 'completed') ? 'next' : 'done';
 
@@ -313,7 +320,10 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     polling.current = controller;
     try {
       const next: Payload = await newAuth.makeRequest(url, { signal: controller.signal });
-      if (!controller.signal.aborted) setData(next);
+      if (!controller.signal.aborted) {
+        setData(next);
+        if (next.offer) setDismissal(null);
+      }
     } catch (error) {
       if (!controller.signal.aborted && error instanceof HttpError && [401, 403, 404].includes(error.status ?? 0)) {
         setData(null);
@@ -324,7 +334,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
   }, [url]);
 
   useEffect(() => {
-    if ((!watchStatus && !requested && surface !== 'today' && surface !== 'progress' && !hasResult) || busy || review) return;
+    if ((!watchStatus && !requested && surface !== 'today' && surface !== 'progress' && !hasResult && !followup) || busy || review) return;
     const channel = listingChannel.current;
     const onAccepted = () => void refresh(true);
     const onWelcome = (event: Event) => {
@@ -394,7 +404,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
 
   if (data === undefined) return null;
   if (!data) return <>{fallback}{message && <p role="alert" className="text-sm text-destructive">{message}</p>}</>;
-  if (!offer && !data.map_work && !data.orders.length && !message && !dismissal) {
+  if (!offer && !followup && !data.map_work && !data.orders.length && !message && !dismissal) {
     if (surface === 'today' && data.enabled === false && fallback) {
       return <p className="rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
         {ru ? 'Сегодня ничего не ждёт вашего решения.' : 'Nothing needs your decision today.'}
@@ -468,7 +478,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     servicePreview={data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
       || data.map_work?.orders.some(item => item.offer.kind === 'update_yandex_services' && item.status !== 'cancelled')} />;
   const content = <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
-    {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
+    {(data.orders.length > 0 || followup) && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
       {followup && <ReviewFollowup key={followup.latest + (followup.version ?? '')} result={followup} business={business}
         ru={ru} busy={busy} quiet={data.enabled === false || step === 'attention' || step === 'tracking'} message={message} change={change}
@@ -609,18 +619,19 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {offer.platform && platform[offer.platform] && <p className="text-sm">{offer.branch && `${offer.branch} · `}{platform[offer.platform][labelIndex]}</p>}
-      {offer.address && !listingShown && <p className="break-words text-sm text-muted-foreground">{offer.address}</p>}
-      {offer.preview && <p className="break-words border-l-2 border-border pl-3 text-sm leading-6">
-        {offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
+      {!offer.draft_id && offer.platform && platform[offer.platform] && <p className="text-sm">{offer.branch && `${offer.branch} · `}{platform[offer.platform][labelIndex]}</p>}
+      {!offer.draft_id && offer.address && !listingShown && <p className="break-words text-sm text-muted-foreground">{offer.address}</p>}
+      {offer.preview && <p className="whitespace-pre-line break-words border-l-2 border-border pl-3 text-sm leading-6">
+        {offer.draft_id ? offer.preview.split('\n')[0].slice(0, 125)
+          : offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
       </p>}
       <p className={inChat && !offer.priorityReview && offer.kind === 'review_first_results'
         ? 'hidden text-sm leading-6 text-muted-foreground sm:block'
         : 'text-sm leading-6 text-muted-foreground'}>{offerDescription(offer, ru)}</p>
       <div className="flex flex-wrap gap-2">
-        <Dialog open={Boolean(review)} onOpenChange={open => { if (open) setReview(offer); else if (!busy) setReview(null); }}>
-          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={suppressOffer ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
-            {offer.priorityReview ? (ru ? 'Выбрать первые 10' : 'Prioritize 10 reviews')
+        <Dialog open={Boolean(review)} onOpenChange={open => { if (open) { setCopyStatus(''); setReview(offer); } else if (!busy) setReview(null); }}>
+          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={suppressOffer && !offer.draft_id ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
+            {offer.draft_id ? (ru ? 'Посмотреть публикацию' : 'Preview post') : offer.priorityReview ? (ru ? 'Выбрать первые 10' : 'Prioritize 10 reviews')
               : offer.kind === 'review_replies' && offer.branch
               ? (ru ? 'Поручить ответы' : 'Request draft replies')
               : (ru ? 'Посмотреть и поручить' : 'Review and request')}
@@ -637,7 +648,8 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
             {review.address && <p className="break-words text-sm">{review.address}</p>}
             {review.preview && <p className="whitespace-pre-wrap break-words rounded-xl border border-border p-3 text-sm">{review.preview}</p>}
             {!review.branch && evidenceLabel(review, ru) && <p className="text-sm text-muted-foreground">{evidenceLabel(review, ru)}</p>}
-            {review.kind === 'plan_consultation'
+            {review.draft_id ? <p role="status" className="text-sm text-muted-foreground">{copyStatus || (ru ? 'Это черновик. На картах ничего не опубликовано.' : 'Draft only. Nothing has been published.')}</p>
+              : review.kind === 'plan_consultation'
               ? <p className="text-sm text-muted-foreground">{ru ? 'Можно сравнить цены и условия прямо сейчас или попросить нас подобрать тариф.' : 'Compare prices and terms now, or ask us to suggest a plan.'}</p>
               : review.kind === 'review_first_results' && review.branch
               ? <p className="text-sm text-muted-foreground">{ru
@@ -651,14 +663,23 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
               {review.kind === 'plan_consultation' && <Button asChild className="min-h-11 font-normal">
                 <Link to="/dashboard/profile?section=subscription#subscription" onClick={() => setReview(null)}>{ru ? 'Сравнить тарифы' : 'Compare plans'}</Link>
               </Button>}
-              <Button type="button" variant={review.kind === 'plan_consultation' ? 'outline' : 'default'} className="min-h-11 font-normal" disabled={busy} onClick={async () => {
+              {review.draft_id ? <Button type="button" className="min-h-11 font-normal" onClick={async () => {
+                if (!review.preview) return;
+                try {
+                  await navigator.clipboard.writeText(review.preview);
+                  setCopyStatus(ru ? 'Текст скопирован. Новость осталась в черновиках.' : 'Copied. The post remains a draft.');
+                } catch {
+                  setCopyStatus(ru ? 'Выделите текст выше и скопируйте его вручную.' : 'Select the text above and copy it manually.');
+                }
+              }}>{ru ? 'Скопировать текст' : 'Copy text'}</Button>
+                : <Button type="button" variant={review.kind === 'plan_consultation' ? 'outline' : 'default'} className="min-h-11 font-normal" disabled={busy} onClick={async () => {
                 if (await change({ action: 'accept', kind: review.kind, version: review.version })) {
                   setReview(null);
                   requestAnimationFrame(() => queue.current?.focus());
                 }
-              }}>{review.kind === 'plan_consultation' ? (ru ? 'Попросить подобрать тариф' : 'Ask for a recommendation') : (ru ? 'Поручить LocalOS' : 'Ask LocalOS')}</Button>
+              }}>{review.kind === 'plan_consultation' ? (ru ? 'Попросить подобрать тариф' : 'Ask for a recommendation') : (ru ? 'Поручить LocalOS' : 'Ask LocalOS')}</Button>}
               <Button type="button" variant="ghost" className="min-h-11 font-normal" disabled={busy} onClick={() => setReview(null)}>
-                {ru ? 'Отмена' : 'Cancel'}
+                {review.draft_id ? (ru ? 'Закрыть просмотр' : 'Close preview') : (ru ? 'Отмена' : 'Cancel')}
               </Button>
             </div>
           </DialogContent>}

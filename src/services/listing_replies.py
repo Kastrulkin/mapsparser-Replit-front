@@ -260,7 +260,7 @@ def publication(cursor, business, command, user_id=None):
         raise ValueError("Выберите ответы для публикации.")
     check_id = command.get("registration_id")
     if remaining:
-        followup = review_followup.current(cursor, business, lock=True)
+        followup = review_followup.current(cursor, business, lock=True, include_scheduled=True)
         if check_id is not None or not followup or not followup.get("batch"):
             raise Conflict("Список отзывов изменился. Проверьте оставшиеся ответы.")
         data = dict(followup["batch"], location=followup["location"], branch=followup["branch"],

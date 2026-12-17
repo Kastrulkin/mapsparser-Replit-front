@@ -407,6 +407,41 @@ describe('Follow-up after verified review replies', () => {
     expect(screen.queryByText('Позже')).toBeNull();
   });
 
+  const completed = { state: 'completed', at: '2026-12-17T08:00:00Z', new: 0 };
+  const checked = { ...all, monitoring: 'enabled', checks: [completed] };
+  const news = { kind: 'prepare_publication', followup: true, draft_id: 'same-draft', platform: 'yandex_maps',
+    preview: 'Детская стрижка\n\nЧто рассказать мастеру перед первым визитом', version: 'n'.repeat(64), count: 1 };
+
+  it.each(['progress', 'today'] satisfies Array<'progress' | 'today'>)('opens the same saved draft on %s without accepting or publishing', async surface => {
+    request.mockResolvedValueOnce({ ...base, review_followup: checked, offer: news });
+    render(<MemoryRouter><FunnelHint surface={surface} compact scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText('Новых отзывов нет')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть публикацию' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Что рассказать мастеру перед первым визитом');
+    expect(screen.getByRole('button', { name: 'Скопировать текст' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: /Поручить|Опубликовать/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть просмотр' }));
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a failed check distinct from an empty successful check with hints off', async () => {
+    request.mockResolvedValueOnce({ ...base, enabled: false, orders: [], review_followup: { ...checked,
+      confirmed: 0, checks: [{ state: 'failed', at: '2026-12-18T08:00:00Z' }, completed] } });
+    render(<MemoryRouter><FunnelHint surface="today" scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText('Не удалось проверить отзывы')).toBeVisible();
+    expect(screen.getByText(/Последняя успешная проверка/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Открыть отзывы' })).toHaveAttribute('href', expect.stringContaining('business_id=point'));
+    expect(screen.queryByRole('heading', { name: /Новых отзывов нет|Опубликовано/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Посмотреть публикацию' })).toBeNull();
+  });
+
+  it('preserves the check but defers the next suggestion during an urgent task', async () => {
+    request.mockResolvedValueOnce({ ...base, review_followup: checked, offer: news });
+    render(<MemoryRouter><FunnelHint surface="today" attention scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText('Новых отзывов нет')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Посмотреть публикацию' })).toBeNull();
+  });
+
   it('shows a new draft instead of selling an active service again', async () => {
     request.mockResolvedValueOnce({ ...base, review_followup: { ...result, confirmed: 35, remaining: 1,
       recurring: true, batch: { ...batch, items: items.slice(0, 1) } } });

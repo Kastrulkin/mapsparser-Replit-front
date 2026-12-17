@@ -1155,3 +1155,123 @@ def test_review_path_from_ten_to_regular_drafts(local_funnel, monkeypatch, exist
     fresh = client.get(chat).json["review_followup"]
     assert [item["id"] for item in fresh["batch"]["items"]] == ["new"]
     assert fresh["recurring"] and fresh == client.get(today).json["review_followup"]
+
+
+def test_recurring_checks_to_first_news_without_onboarding_or_pilot(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, _ = _pilot_input(local_funnel, monkeypatch)
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
+    c = db.cursor()
+    c.execute("""
+        ALTER TABLE businesses ADD COLUMN owner_id text DEFAULT 'owner', ADD COLUMN is_active boolean DEFAULT true;
+        ALTER TABLE cards ADD COLUMN products jsonb;
+        UPDATE cards SET products='[{"name":"Детская стрижка"},{"name":"Педикюр"}]';
+        UPDATE externalbusinessreviews SET created_at=now()-interval '2 days',response_text='Спасибо'
+           WHERE company_location_id='branch' AND business_id='point';
+        UPDATE externalbusinessreviews SET text='Стрижка понравилась, звоните +7 (999) 123-45-67'
+           WHERE id='answered';
+        ALTER TABLE businesscardautomationsettings ADD COLUMN review_reply_enabled boolean DEFAULT true,
+          ADD COLUMN updated_at timestamptz DEFAULT now(), ADD COLUMN review_sync_next_run_at timestamptz;
+        INSERT INTO businesscardautomationsettings(business_id,review_sync_enabled) VALUES ('point',true);
+        CREATE TEMP TABLE businessmaplinks(business_id text,url text,map_type text,created_at timestamptz DEFAULT now());
+        INSERT INTO businessmaplinks SELECT id,yandex_url,'yandex' FROM businesses WHERE id='point';
+        CREATE TEMP TABLE businesscardautomationevents(id text,business_id text,action_type text,
+            status text,triggered_by text,payload_json jsonb,created_at timestamptz DEFAULT clock_timestamp());
+        CREATE TEMP TABLE usernews(id text PRIMARY KEY,business_id text,user_id text,service_id text,
+            source_text text,generated_text text,original_generated_text text,edited_before_approve boolean,
+            prompt_key text,prompt_version text,approved int,created_at timestamptz,updated_at timestamptz);
+        DELETE FROM social_posts WHERE business_id='point';
+        INSERT INTO usernews(id,business_id,prompt_key,generated_text,approved)
+          VALUES ('foreign','foreign','first_listing_news','Чужая новость',0);
+        INSERT INTO businesscardautomationevents VALUES
+          ('start','point','review_sync','success','scheduler',
+          '{"task_id":"job","source_url":"https://yandex.ru/maps/org/123456/"}',NOW()-interval '1 hour');
+    """)
+    db.commit()
+
+    def event(key, trigger="reviews_delta", status="success"):
+        c.execute("""INSERT INTO businesscardautomationevents VALUES
+            (%s,'point','review_sync',%s,%s,'{"business_id":"point"}')""", (key, status, trigger))
+        db.commit()
+
+    def run_worker():
+        funnel_hints.reconcile_listing_reports(c)
+        db.commit()
+
+    def overview(route=today):
+        response = client.get(route)
+        assert response.status_code == 200
+        return response.json
+
+    run_worker()
+    queued = overview()
+    assert queued["review_followup"]["checks"][0]["state"] == "queued" and not queued["offer"]
+    event("google", "google_business")
+    run_worker()
+    assert overview()["review_followup"]["checks"][0]["state"] == "queued"
+    event("done")
+    assert not overview()["offer"]  # reads do not write drafts
+    run_worker()
+    run_worker()
+    ready = overview()
+    assert ready["review_followup"]["checks"][0]["new"] == 0
+    post = ready["offer"]
+    assert post and post == overview(chat)["offer"] and post["matched"]
+    assert "Детская стрижка" in post["preview"] and "Савушкина" in post["preview"]
+    assert "999" not in post["preview"] and "Чужая" not in post["preview"]
+    c.execute("SELECT id,user_id,approved FROM usernews WHERE business_id='point'")
+    assert [dict(row) for row in c.fetchall()] == [dict(id=post["draft_id"], user_id="owner", approved=0)]
+    command = dict(kind="prepare_publication", action="later", followup=True, version=post["version"])
+    assert client.post(chat, json=command).status_code == 200 and not overview()["offer"]
+    assert client.post(today, json=dict(command, action="restore")).json["offer"] == post
+    assert client.post(today, json=dict(command, action="accept")).status_code == 400
+    event("failed", "parser", "error")
+    result = overview()
+    assert not result["offer"]
+    assert [row["state"] for row in result["review_followup"]["checks"]] == ["failed", "completed"]
+    event("retry")
+    assert overview()["offer"] == post
+    c.execute("""UPDATE usernews SET generated_text='Правки владельца' WHERE id=%s""", (post["draft_id"],))
+    db.commit()
+    assert client.post(chat, json=command).status_code == 409
+    assert overview()["offer"]["preview"] == "Правки владельца"
+    c.execute("""UPDATE users SET map_hint_preferences='{"enabled":false}' WHERE id='owner'""")
+    db.commit()
+    assert not overview()["offer"] and overview(chat)["review_followup"]["checks"]
+    c.execute("""UPDATE users SET map_hint_preferences='{}';
+        INSERT INTO externalbusinessreviews(id,business_id,source,text,company_location_id,is_current,created_at)
+          VALUES ('fresh','point','yandex','Новый отзыв','branch',true,clock_timestamp()),
+                 ('wrong','point','yandex','Другая точка','elsewhere',true,clock_timestamp())""")
+    event("again")
+    fresh = overview()
+    assert fresh["review_followup"]["checks"][0]["new"] == 1 and not fresh["offer"]
+    c.execute("UPDATE externalbusinessreviews SET response_text='Ответ' WHERE id='fresh'")
+    c.execute("UPDATE usernews SET approved=1 WHERE id=%s", (post["draft_id"],))
+    run_worker()
+    assert not overview()["offer"]
+    c.execute("SELECT count(*) n FROM usernews WHERE business_id='point'")
+    assert c.fetchone()["n"] == 1
+    c.execute("SELECT count(*) n FROM social_posts WHERE business_id='point'")
+    assert c.fetchone()["n"] == 0
+    c.execute("""ALTER TABLE social_posts ADD COLUMN metadata_json jsonb;
+        INSERT INTO social_posts(id,business_id,status,platform,platform_text,metadata_json) VALUES
+            ('another','point','draft','yandex_maps','Другая точка','{"company_location_id":"elsewhere"}'),
+            ('prepared','point','needs_review','yandex_maps','Готовый материал','{"company_location_id":"branch"}')""")
+    db.commit()
+    existing = overview()["offer"]
+    assert existing["preview"] == "Готовый материал" and existing == overview(chat)["offer"]
+    c.execute("UPDATE social_posts SET status='queued' WHERE id='prepared'")
+    db.commit()
+    assert not overview()["offer"]
+
+
+def test_news_uses_only_eligible_catalog_text():
+    from services.first_listing_news import compose
+    assert not compose("Студия", "Центр", [], ["Очень нравится массаж"])
+    assert not compose("Студия", "Центр", [{"name": "Позвоните +7 999 123-45-67"}], [])
+    post = compose("Мастерская", "Лесная, 5", {"Ремонт": [
+        {"name": "Ремонт велосипедов", "description": "Настройка тормозов и переключателей."},
+        {"name": "Установка багажника", "description": "Установим багажник на ваш велосипед."},
+    ]}, ["Спасибо за установку багажника. Мой телефон 1234567890"])
+    assert post["matched"] and "Установка багажника" in post["text"] and "123456" not in post["text"]
