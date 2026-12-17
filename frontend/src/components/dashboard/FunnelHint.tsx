@@ -18,7 +18,7 @@ import { HttpError, newAuth } from '@/lib/auth_new';
 type Surface = 'today' | 'progress' | 'reviews' | 'content' | 'partnerships' | 'influencers' | 'finance' | 'average_ticket' | 'automation' | 'growth';
 type Kind = 'setup_sources' | 'review_first_results' | 'review_replies' | 'prepare_publication' | 'partner_offers' |
   'prepare_content_plan' | 'connect_publication_channels' | 'video_ideas' | 'creator_offers' | 'finance_summary' | 'service_packages' | 'review_monitoring' | 'plan_consultation';
-type Offer = { kind: Kind; pending_access?: string; confirmation?: AccessChoice; listing_url?: string; publication?: boolean; access?: boolean; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
+type Offer = { kind: Kind; priorityReview?: boolean; pending_access?: string; confirmation?: AccessChoice; listing_url?: string; publication?: boolean; access?: boolean; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
 type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
 type Order = {
   id: string; status: Status; revision: number; offer: Offer; requires_report?: boolean;
@@ -126,6 +126,7 @@ const evidenceLabel = (offer: Offer, ru: boolean) => {
 };
 
 function offerTitle(offer: Offer, ru: boolean) {
+  if (offer.priorityReview) return ru ? 'С каких отзывов начать?' : 'Which reviews should you answer first?';
   if (offer.publication) return ru ? `Публикация ответов на Яндекс Картах · ${offer.count}` : `Publishing replies on Yandex Maps · ${offer.count}`;
   if (offer.kind === 'review_replies' && offer.branch) {
     return ru ? `Подготовим ${counted(offer.count, 'ответ', 'ответа', 'ответов')} на отзывы`
@@ -135,6 +136,9 @@ function offerTitle(offer: Offer, ru: boolean) {
 }
 
 function offerDescription(offer: Offer, ru: boolean) {
+  if (offer.priorityReview) return ru
+    ? 'Отберём 10 отзывов с готовыми ответами. Сначала покажем низкие оценки, затем самые свежие отзывы.'
+    : 'We’ll shortlist 10 reviews with drafts, starting with low ratings and then the most recent reviews.';
   if (offer.kind === 'review_first_results' && offer.remaining !== undefined) {
     if (!offer.remaining) return ru
       ? 'Отзывов без ответа не нашли. Проверим оформление и покажем, что можно улучшить в услугах.'
@@ -153,7 +157,7 @@ function offerDescription(offer: Offer, ru: boolean) {
 }
 
 function ChatCheck({ business, ru, children }: {
-  business: string; ru: boolean; children: (showing: boolean) => ReactNode;
+  business: string; ru: boolean; children: (showing: boolean, check?: RegistrationMapCheck | null) => ReactNode;
 }) {
   const [check, setCheck] = useState<RegistrationMapCheck | null>();
   const [revision, setRevision] = useState(0);
@@ -184,7 +188,7 @@ function ChatCheck({ business, ru, children }: {
   return <>
     {check && <TodayRegistrationMapCheck key={check.id} inChat check={check} businessId={business} ru={ru}
       onUpdate={setCheck} refresh={() => { setCheck(undefined); setRevision(n => n + 1); }} />}
-    {children(Boolean(check) || check === undefined)}
+    {children(Boolean(check) || check === undefined, check)}
   </>;
 }
 
@@ -204,14 +208,16 @@ export function FunnelHint({ surface, automaticReview = false, registrationChat 
   const business = scope?.currentBusinessId;
   if (!active || !business || scope.demoMode || scope.user?.demo_mode
       || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return <>{fallback}</>;
-  const renderHint = (showing: boolean) => !featureFlags.funnelHints ? (showing ? null : fallback) :
-    <ScopedFunnelHint automaticReview={automaticReview || showing} key={`${business}:${surface}:${refreshKey || ''}`} business={business} surface={surface}
+  const renderHint = (showing: boolean, check?: RegistrationMapCheck | null) => !featureFlags.funnelHints ? (showing ? null : fallback) :
+    <ScopedFunnelHint automaticReview={automaticReview || showing} welcome={check}
+      key={`${business}:${surface}:${refreshKey || ''}:${check?.id || ''}:${registrationWorking(check) ? 'working' : 'ready'}`} business={business} surface={surface}
     compact={compact} listingShown={listingShown} onListingReview={onListingReview} inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={showing ? undefined : fallback} />;
   return registrationChat ? <ChatCheck key={business} business={business} ru={language === 'ru'}>{renderHint}</ChatCheck> : renderHint(false);
 }
 
-function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown }: {
+function ScopedFunnelHint({ automaticReview, welcome, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown }: {
   automaticReview: boolean;
+  welcome?: RegistrationMapCheck | null;
   listingShown: boolean;
   compact: boolean;
   onListingReview?: ReviewListener;
@@ -252,7 +258,15 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
   // Keep the next step attached to its verified report even when Today has a higher priority.
   const reportFollowup = surface === 'today' && first?.result && data?.offer?.kind === 'review_replies';
   const redundant = automaticReview && data?.offer?.kind === 'review_first_results';
-  const offer = redundant || (suppressOffer && !reportFollowup) ? null : data?.offer;
+  const analysis = welcome?.result?.analysis;
+  // When the welcome check has already supplied drafts, offer only the existing
+  // priority report. Never prompt the owner to rerun setup or write the same replies.
+  const priorityReview = redundant && inChat && surface === 'progress' && !suppressOffer && !first
+    && welcome?.result?.details_status === 'ready' && analysis && !registrationWorking(welcome)
+    && analysis.drafts > 10 && analysis.drafts === analysis.unanswered && data?.offer?.branch
+    && data.offer.remaining === analysis.unanswered && !data.orders.some(order => order.offer.publication);
+  const offer = priorityReview && data?.offer ? { ...data.offer, priorityReview: true }
+    : redundant || (suppressOffer && !reportFollowup) ? null : data?.offer;
   const pending = Boolean(first && first.status !== 'completed');
   const batch = first?.replies;
   const drafting = batch?.state === 'pending' || batch?.state === 'preparing';
@@ -481,13 +495,14 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
       {offer.preview && <p className="break-words border-l-2 border-border pl-3 text-sm leading-6">
         {offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
       </p>}
-      <p className={inChat && offer.kind === 'review_first_results'
+      <p className={inChat && !offer.priorityReview && offer.kind === 'review_first_results'
         ? 'hidden text-sm leading-6 text-muted-foreground sm:block'
         : 'text-sm leading-6 text-muted-foreground'}>{offerDescription(offer, ru)}</p>
       <div className="flex flex-wrap gap-2">
         <Dialog open={Boolean(review)} onOpenChange={open => { if (open) setReview(offer); else if (!busy) setReview(null); }}>
           <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={suppressOffer ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
-            {offer.kind === 'review_replies' && offer.branch
+            {offer.priorityReview ? (ru ? 'Выбрать первые 10' : 'Prioritize 10 reviews')
+              : offer.kind === 'review_replies' && offer.branch
               ? (ru ? 'Поручить ответы' : 'Request draft replies')
               : (ru ? 'Посмотреть и поручить' : 'Review and request')}
           </Button></DialogTrigger>

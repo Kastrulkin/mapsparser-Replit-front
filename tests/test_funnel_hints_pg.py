@@ -899,3 +899,43 @@ def test_welcome_publication_and_map_work_without_pilot(local_funnel, monkeypatc
     db.commit()
     assert client.get(chat).json["orders"][0]["status"] == "completed"
     assert client.get(today).json["orders"][0]["status"] == "completed"
+
+
+def test_welcome_internal_report_respects_pending_seo_and_snoozed_catalog(local_funnel, monkeypatch):
+    from services import today_map_work
+    client, db, identity = local_funnel
+    chat, today, _ = _pilot_input(local_funnel, monkeypatch)
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
+    monkeypatch.setattr(today_map_work, "require_permission", business_permissions.require_permission)
+    _welcome_schema(db)
+    with db.cursor() as c:
+        c.execute("""INSERT INTO businessmaplinks (business_id,map_type,url)
+            VALUES ('point','yandex','https://yandex.ru/maps/org/123456/')""")
+    _ready_welcome(db, "check", "owner")
+    with db.cursor() as c:
+        c.execute("""UPDATE initial_business_setups SET data=data ||
+            '{"seo_prepared":false,"service_ai":{"state":"queued"}}'::jsonb""")
+    db.commit()
+    assert not client.get(chat).json.get("map_work", {}).get("offers")
+    with db.cursor() as c:
+        c.execute("""UPDATE initial_business_setups SET data=data ||
+            '{"seo_prepared":true,"service_ai":{"state":"fallback"}}'::jsonb""")
+    db.commit()
+    edit, = client.get(chat).json["map_work"]["offers"]
+    defer = dict(action="report_map_work", request=dict(kind=edit["kind"], version=edit["version"],
+                                                       business_id="point", action="later"))
+    offer = client.post(chat, json=defer).json["offer"]
+    assert offer["kind"] == "review_first_results" and offer["remaining"] > 10
+    request = dict(action="accept", kind=offer["kind"], version=offer["version"])
+    response = client.post(chat, json=request)
+    assert response.status_code == 200, response.json
+    order, = response.json["orders"]
+    assert order["status"] == "completed" and order["result"]["automatic"]
+    assert order["result"]["unanswered"] == offer["remaining"]
+    assert not response.json.get("map_work", {}).get("offers")
+    assert client.post(chat, json=request).json["orders"] == [order]
+    assert client.get(today).json["orders"] == [order]
+    with db.cursor() as c:
+        c.execute("SELECT payload_json->>'result_proof' proof FROM journey_actions WHERE id=%s", (order["id"],))
+        assert len(c.fetchone()["proof"]) == 64

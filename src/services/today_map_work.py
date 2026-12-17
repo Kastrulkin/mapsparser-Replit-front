@@ -235,7 +235,8 @@ def _welcome_services(cursor, business_id, url):
     if not cursor.fetchone()["present"]:
         return None
     cursor.execute("""SELECT s.data->'services' items, s.data->>'seo_dirty' dirty,
-               s.data->>'registration_check_id' check_id, c.title, c.address, c.url
+               s.data->>'registration_check_id' check_id, c.title, c.address, c.url,
+               s.data->>'seo_prepared' prepared, s.data->'service_ai'->>'state' seo_state
         FROM initial_business_setups s JOIN cards c ON c.business_id=s.business_id
             AND c.is_latest IS TRUE AND c.overview::jsonb->>'registration_check_id'=s.data->>'registration_check_id'
         WHERE s.business_id=%s AND NOT s.provisional AND s.data->>'registration_details_enabled'='true'
@@ -248,6 +249,8 @@ def _welcome_services(cursor, business_id, url):
     if len(rows) != 1 or not rows[0]["url"] or entity_key("yandex", rows[0]["url"]) != entity_key("yandex", url):
         return []
     row = rows[0]
+    if row["seo_state"] in ("queued", "pending") or (row["prepared"] != "true" and row["seo_state"] != "ready"):
+        return []
     _, changes = service_changes(row, business_id, url)
     if not changes or not row["title"] or not row["address"]:
         return []
@@ -329,7 +332,11 @@ def _report_candidates(cursor, business_id, report_id, *, starting=False):
     if not url:
         return []
     results = []
-    if latest["edits"]:
+    # The same registration catalog retains its snooze across the first report.
+    welcome = _welcome_services(cursor, business_id, url) if not starting else None
+    if welcome is not None:
+        results.extend(dict(item, version=_offer_version(item)) for item in welcome)
+    elif latest["edits"]:
         offer = dict(business_id=business_id, business_name=branch["title"], address=branch["address"],
                      kind="update_yandex_services", listing_url=url, report_id=report_id,
                      changes=[dict(item, id=_version([i, _edit_fields(item)])) for i, item in enumerate(latest["edits"])])

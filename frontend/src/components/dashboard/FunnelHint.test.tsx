@@ -225,3 +225,25 @@ it('approves only selected welcome drafts in Chat and sends no request until exp
   expect(JSON.parse(approved[0])).toEqual({ action: 'request_publication', kind: 'review_replies',
     registration_id: 'welcome', selected: ['two'], version: 'v1', confirmation: 'ready' });
 });
+
+
+it('offers a priority review only after the welcome data is ready and the drafts match the branch', async () => {
+  const summary = { working: false, unanswered: 35, drafts: 35, changes: 36 };
+  const check = { id: 'check', status: 'completed', business_id: 'point',
+    branch: { name: 'Оливер', city: 'Санкт-Петербург', address: 'Савушкина, 127' },
+    result: { details_status: 'ready', services: 63, review_texts: 75, analysis: summary } };
+  const offer = { kind: 'review_first_results', branch: 'Оливер', remaining: 35, count: 1, version: 'live' };
+  const commands: string[] = [];
+  request.mockImplementation(async (url, options) => {
+    if (!url.includes('funnel-hints')) return { registration_map_check: check };
+    if (options?.method === 'POST') commands.push(String(options.body));
+    return { orders: [], offer: commands.length ? null : offer };
+  });
+  render(<MemoryRouter><FunnelHint registrationChat surface="progress" scope={{ currentBusinessId: 'point' }} /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button', { name: 'Выбрать первые 10' }));
+  expect(commands).toEqual([]);
+  expect(screen.getByText(/На карте ничего не изменим/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Поручить LocalOS' }));
+  await waitFor(() => expect(commands).toHaveLength(1));
+  expect(JSON.parse(commands[0])).toEqual({ action: 'accept', kind: offer.kind, version: offer.version });
+});
