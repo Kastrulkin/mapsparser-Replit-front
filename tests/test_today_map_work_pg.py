@@ -43,7 +43,7 @@ def cursor(monkeypatch):
                 payload_json jsonb,dedupe_key text, version int DEFAULT 1, completed_at timestamptz, updated_at timestamptz DEFAULT now());
             CREATE UNIQUE INDEX active_work ON journey_actions(dedupe_key) WHERE status IN ('ready','waiting','blocked','in_progress');
             CREATE TABLE journey_action_events (id uuid PRIMARY KEY,action_id uuid,event_type text,command text,
-                from_status text,to_status text,actor_id text,idempotency_key text, UNIQUE(action_id,idempotency_key));
+                from_status text,to_status text,actor_id text,idempotency_key text,actor_type text,surface text, UNIQUE(action_id,idempotency_key));
             INSERT INTO users VALUES ('owner'),('staff'),('other');
             INSERT INTO businesses (id,name,city,address,business_type,phone) VALUES
                 ('point','Тест','Орёл','Тестовая, 1','Кондитерская','+70000000000'),
@@ -165,6 +165,10 @@ def test_group_checks_every_platform_before_accepting_and_keeps_orders_separate(
     finish = {**approve, "revision": 4, "status": "completed", "verified": True}
     with pytest.raises(ValueError):
         work.change(cursor, SCOPE, ADMIN, {**finish, "result_url": "https://www.google.com/maps/"})
+    with pytest.raises(work.MapWorkConflict):
+        work.change(cursor, SCOPE, ADMIN, {**finish, "result_url": "https://www.google.com/maps/place/Test"})
+    cursor.execute("""INSERT INTO agent_artifacts VALUES ('observed','setup','map_card_initial_audit',
+        '{"provider":"google","status":"completed","url":"https://www.google.com/maps/place/Test"}',clock_timestamp())""")
     work.change(cursor, SCOPE, ADMIN, {**finish, "result_url": "https://www.google.com/maps/place/Test"})
     monkeypatch.setattr(work, "_latest_sources", lambda *_: ({}, {}))
     confirm_absence(cursor, "google")
@@ -209,6 +213,13 @@ def test_only_operator_can_finish_and_only_with_platform_evidence(cursor):
         work.change(cursor, SCOPE, ADMIN, {**stop, "result_url": YANDEX})
     with pytest.raises(ValueError):
         work.change(cursor, SCOPE, ADMIN, {**stop, "result_url": YANDEX.replace("123", "999"), "verified": True})
+    cursor.execute("""CREATE TABLE cards (id text, business_id text, url text, title text,address text,
+        products jsonb,created_at timestamptz,is_latest boolean);
+        INSERT INTO cards VALUES ('sync','point',%s,'Филиал','Улица, 1',
+        '[{"external_id":"menu1","name":"Торты","description":"Было"}]',clock_timestamp(),true)""",(YANDEX,))
+    with pytest.raises(work.MapWorkConflict):
+        work.change(cursor, SCOPE, ADMIN, {**stop, "result_url": YANDEX, "verified": True})
+    cursor.execute("""UPDATE cards SET products='[{"external_id":"menu1","name":"Торты","description":"Стало"}]'""")
     work.change(cursor, SCOPE, ADMIN, {**stop, "result_url": YANDEX, "verified": True})
     assert work.overview(cursor, SCOPE, OWNER)["orders"][0]["result_url"] == YANDEX
 
@@ -277,3 +288,108 @@ def test_web_endpoints_return_scoped_offers_and_save_consent(cursor, monkeypatch
     assert response.json["map_work"]["orders"][0]["status"] == "ready"
     settings = client.post("/api/operator/today/map-hints", json={"enabled": False})
     assert settings.json == {"preferences": {"enabled": False, "maps_enabled": True}}
+
+
+def test_listing_is_verified_only_on_later_matching_audit(cursor):
+    place, _ = _offers(cursor)
+    work.change(cursor, SCOPE, OWNER, command(place, "accept"))
+    order = work.overview(cursor, SCOPE, OWNER)["orders"][0]
+    target = "https://2gis.ru/orel/firm/123456"
+    def observe(url, timestamp):
+        cursor.execute("""INSERT INTO agent_artifacts VALUES (%s,'setup','map_card_initial_audit',
+            %s::jsonb, CASE WHEN %s THEN clock_timestamp() ELSE now() - interval '1 day' END)""",
+            (str(uuid.uuid4()), json.dumps(dict(provider="2gis", status="completed", url=url)), timestamp))
+    work.change(cursor, SCOPE, ADMIN, command(place, "set_status", id=order["id"], revision=1, status="in_progress"))
+    work.change(cursor, SCOPE, ADMIN, command(place, "set_status", id=order["id"], revision=2,
+                                               status="waiting", result_url=target))
+    observe(target, False)
+    work.reconcile_map_work(cursor, "*")
+    observe(target.replace("123456", "999999"), True)
+    work.reconcile_map_work(cursor, "*")
+    assert work.overview(cursor, SCOPE, OWNER)["orders"][0]["status"] == "waiting"
+    observe(target, True)
+    work.reconcile_map_work(cursor, "other")
+    assert work.overview(cursor, SCOPE, OWNER)["orders"][0]["status"] == "waiting"
+    work.reconcile_map_work(cursor, "*")
+    work.reconcile_map_work(cursor, "*")
+    assert work.overview(cursor, SCOPE, OWNER)["orders"][0]["status"] == "completed"
+    cursor.execute("SELECT count(*) n FROM journey_action_events WHERE command='verify_map'")
+    assert cursor.fetchone()["n"] == 1
+
+
+def test_existing_listing_access_is_scoped_and_verified(cursor, monkeypatch):
+    url = "https://yandex.ru/maps/org/test/6234567/"
+    monkeypatch.setattr(work, "_latest_sources", lambda *_: ({"yandex": {"url": url}}, {}))
+    cursor.execute("""CREATE TABLE businessmaplinks(business_id text, url text, map_type text);
+        CREATE TABLE externalbusinessaccounts(id text, business_id text, source text, external_id text,
+             is_active boolean, last_sync_at timestamptz, auth_data_encrypted text, last_error text,
+             updated_at timestamptz, created_at timestamptz);
+        INSERT INTO businessmaplinks VALUES ('point', %s,'yandex');
+        UPDATE userservices SET optimized_description=NULL""", (url,))
+    def view():
+        return work.report_work(cursor, "point", OWNER, None, work.preferences(cursor, "owner"))
+    cursor.execute("INSERT INTO businessmaplinks VALUES ('point',%s,'yandex')", (url.replace("6234567", "8234567"),))
+    assert view()["offers"] == []
+    cursor.execute("DELETE FROM businessmaplinks WHERE url<>%s", (url,))
+    offer, = view()["offers"]
+    assert offer["kind"] == "access_yandex"
+    work.change(cursor, SCOPE, OWNER, command(offer, "accept", confirmation="self"), from_journal=True)
+    order, = view()["orders"]
+    assert order["confirmation"] == "self" and not view()["offers"]
+    work.change(cursor, SCOPE, ADMIN, command(offer, "set_status", id=order["id"], revision=1, status="in_progress"))
+    cursor.execute("""INSERT INTO externalbusinessaccounts VALUES
+        ('a','point','yandex_business','8234567',true,clock_timestamp(),'key',NULL,now(),now())""")
+    work.reconcile_map_work(cursor, "*")
+    assert view()["orders"][0]["status"] == "in_progress"
+    cursor.execute("UPDATE externalbusinessaccounts SET external_id='6234567',last_sync_at=clock_timestamp()")
+    work.reconcile_map_work(cursor, "*")
+    assert view()["orders"][0]["status"] == "completed" and not view()["offers"]
+
+
+@pytest.mark.parametrize("action", ["later", "hide"])
+def test_service_snooze_survives_access_change_but_not_new_text(cursor, monkeypatch, action):
+    cursor.execute("CREATE TABLE businessmaplinks(business_id text, url text, map_type text)")
+    monkeypatch.setattr(work, "pending_yandex_access", lambda *_: "replies-order")
+    def visible():
+        return work.report_work(cursor, "point", OWNER, None, work.preferences(cursor, "owner"))["offers"]
+    service, = visible()
+    assert service["pending_access"] == "replies-order"
+    work.change(cursor, SCOPE, OWNER, command(service, action), from_journal=True)
+    monkeypatch.setattr(work, "pending_yandex_access", lambda *_: None)
+    assert not visible() and not work.overview(cursor, SCOPE, OWNER)["offers"]
+    monkeypatch.setattr(work, "yandex_cabinet_access_date", lambda *_: "2026-12-17")
+    assert not visible()
+    cursor.execute("UPDATE userservices SET optimized_description='Печём торты на заказ' WHERE id='good'")
+    assert visible()[0]["changes"][0]["after"] == "Печём торты на заказ"
+
+
+@pytest.mark.parametrize("provider,source,external_id,url", [
+    ("google", "google_business", "locations/222222", "https://www.google.com/maps?cid=1234567"),
+    ("2gis", "2gis", "6234567", "https://2gis.ru/orel/firm/6234567"),
+])
+def test_access_needs_matching_provider_identity(cursor, monkeypatch, provider, source, external_id, url):
+    monkeypatch.setattr(work, "_latest_sources", lambda *_: ({provider: {"url": url}}, {}))
+    cursor.execute("""CREATE TABLE businessmaplinks(business_id text, url text, map_type text);
+        CREATE TABLE externalbusinessaccounts(id text, business_id text, source text, external_id text,
+             is_active boolean, last_sync_at timestamptz, auth_data_encrypted text, last_error text,
+             updated_at timestamptz, created_at timestamptz);
+        INSERT INTO businessmaplinks VALUES ('point', %s,%s)""", (url, provider))
+    offer, = work.report_work(cursor, "point", OWNER, None, work.preferences(cursor, "owner"))["offers"]
+    assert offer["kind"] == "access_" + provider
+    work.change(cursor, SCOPE, OWNER, command(offer, "accept"), from_journal=True)
+    order, = work.overview(cursor, SCOPE, OWNER)["orders"]
+    work.change(cursor, SCOPE, ADMIN, command(offer, "set_status", id=order["id"], revision=1, status="in_progress"))
+    cursor.execute("""INSERT INTO externalbusinessaccounts VALUES
+        ('a','point',%s,%s,true,clock_timestamp(),'key',NULL,now(),now())""", (source, external_id))
+    if provider == "google":
+        def add_audit(link):
+            payload = dict(provider=provider, status="completed", method="google_api", identity=external_id, url=link)
+            cursor.execute("""INSERT INTO agent_artifacts VALUES (%s,'setup','map_card_initial_audit',
+                %s::jsonb,clock_timestamp())""", (str(uuid.uuid4()), json.dumps(payload)))
+        add_audit(url.replace("1234567", "8888888"))
+        work.reconcile_map_work(cursor, "*")
+        assert work.overview(cursor, SCOPE, OWNER)["orders"][0]["status"] == "in_progress"
+        add_audit(url)
+    work.reconcile_map_work(cursor, "*")
+    assert work.overview(cursor, SCOPE, OWNER)["orders"][0]["status"] == "completed"
+    assert not work._access_candidates(cursor, "point")

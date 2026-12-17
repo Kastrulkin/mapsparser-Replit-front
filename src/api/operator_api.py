@@ -2813,6 +2813,21 @@ def operator_registration_map_check():
             cursor, business_id, owner_id, analysis=True,
             preview_id=request.args.get("preview") if request.method == "GET" else None,
         )
+        preview_id = request.args.get("preview") if request.method == "GET" else None
+        if preview_id and check and str(check["id"]) == preview_id and owner_id == auth.user_id:
+            from services import dashboard_hint_preferences, funnel_hints, listing_replies
+            summary = (check.get("result") or {}).get("analysis")
+            if (summary and summary.get("replies") and funnel_hints.allowed_scope(business_id)
+                    and dashboard_hint_preferences.schema_available(cursor)):
+                batch = listing_replies.welcome_batch(cursor, business_id, owner_id, preview_id)
+                if batch:
+                    summary["replies"] = batch["items"]
+                    cursor.execute("""SELECT 1 FROM journey_actions WHERE business_id=%s
+                        AND entity_type='funnel_work' AND action_type='review_replies'
+                        AND status IN ('ready','in_progress','waiting','blocked') LIMIT 1""", (business_id,))
+                    summary["publication"] = dict(version=batch["version"], access=batch["access"],
+                                                  pending_access=batch["pending_access"],
+                                                  requested=bool(cursor.fetchone()))
         db.conn.commit()
         return jsonify({"registration_map_check": check})
     except Exception:

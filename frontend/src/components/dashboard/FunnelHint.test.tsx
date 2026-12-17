@@ -196,3 +196,32 @@ it('shows the verified welcome result in Chat, suppresses the duplicate request 
   expect(screen.queryByText(/Оливер/)).toBeNull();
   expect(await screen.findByText('Посмотреть и поручить')).toBeVisible();
 });
+
+
+it('approves only selected welcome drafts in Chat and sends no request until explicit consent', async () => {
+  const summary = { working: false, unanswered: 2, drafts: 2, changes: 1, checked: 63, regional_checked: 63, related: 20 };
+  const check = { id: 'welcome', business_id: 'point', status: 'completed',
+    branch: { name: 'Оливер', city: 'Санкт-Петербург', address: 'Савушкина, 127' },
+    result: { services: 63, reviews: 74, review_texts: 74, details_status: 'ready', analysis: summary } };
+  const approved: string[] = [];
+  request.mockImplementation(async (path, options) => {
+    if (options?.method === 'POST') approved.push(String(options.body));
+    if (path.includes('funnel-hints')) return { orders: [], offer: null };
+    if (path.includes('preview=welcome')) return { registration_map_check: { ...check, result: { analysis: {
+      ...summary, edits: [{ key:'edit' }], publication: { version: 'v1', access: false, requested: false },
+      replies: [{ id: 'one', text: 'Быстро', reply: 'Спасибо' }, { id: 'two', text: 'Долго', reply: 'Извините' }],
+    } } } };
+    return { registration_map_check: check };
+  });
+  render(<MemoryRouter><FunnelHint registrationChat surface="progress" scope={{ currentBusinessId: 'point' }} /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть результат' }));
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Опубликовать ответ 2' }));
+  fireEvent.click(screen.getByRole('button', { name: /Дать доступ для публикации/ }));
+  expect(screen.queryByText('Быстро')).toBeNull();
+  fireEvent.click(screen.getByRole('radio', { name: 'Могу подтвердить сейчас' }));
+  expect(approved).toEqual([]);
+  fireEvent.click(screen.getByRole('button', { name: 'Поручить публикацию · 1' }));
+  await waitFor(() => expect(approved).toHaveLength(1));
+  expect(JSON.parse(approved[0])).toEqual({ action: 'request_publication', kind: 'review_replies',
+    registration_id: 'welcome', selected: ['two'], version: 'v1', confirmation: 'ready' });
+});

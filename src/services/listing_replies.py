@@ -10,7 +10,7 @@ from psycopg2.extras import Json
 
 from core.review_response_utils import extract_review_response_text
 from services import first_listing_report
-from services.admin_map_connections import yandex_cabinet_access_date
+from services.admin_map_connections import pending_yandex_access, verified_yandex_connection, yandex_cabinet_access_date
 
 
 def _digest(value):
@@ -175,39 +175,96 @@ def view(cursor, business, payload, lock=False):
     rows = _rows(cursor, business, payload, batch["selection"], lock)
     items = [dict(id=row["id"], draft_id=row["draft_id"], text=row["text"], rating=row["rating"],
                   reply=row["reply"]) for row in rows if row.get("draft_id")]
-    access = bool(rows and yandex_cabinet_access_date(rows[0]["url"]))
-    return dict(state=state, items=items, access=access,
-                version=_digest([business, payload["result_proof"], items, access,
+    access = bool(rows and (yandex_cabinet_access_date(rows[0]["url"])
+                           or verified_yandex_connection(cursor, business, rows[0]["url"])))
+    pending = pending_yandex_access(cursor, business, rows[0]["url"], for_replies=True) if rows and not access else None
+    return dict(state=state, items=items, access=access, pending_access=pending,
+                version=_digest([business, payload["result_proof"], items, access, pending,
                                  rows[0]["location"] if rows else None]))
 
 
-def publication(cursor, business, command):
+def welcome_batch(cursor, business, user_id, check_id, *, lock=False):
+    """Re-read the exact welcome drafts. No synthetic report, generation or approval on open."""
+    from services import registration_map_onboarding
+    job = registration_map_onboarding._job(cursor, business, user_id, lock=lock)
+    if (not job or not check_id or str(job["id"]) != check_id
+            or job["status"] not in ("done", "completed")):
+        return None
+    card = registration_map_onboarding.registration_card(cursor, job, lock=lock)
+    if not card or (card["metadata"].get("registration_details") or {}).get("status") not in ("ready", "partial"):
+        return None
+    location = str(job["company_location_id"])
+    if lock:
+        cursor.execute("""SELECT business_id FROM initial_business_setups
+            WHERE business_id=%s AND NOT provisional FOR SHARE""", (business,))
+        cursor.execute("""SELECT r.id FROM externalbusinessreviews r JOIN reviewreplydrafts d
+            ON d.business_id=r.business_id AND d.review_id=r.id
+            WHERE r.business_id=%s AND r.company_location_id=%s
+              AND r.source IN ('yandex','yandex_maps','yandex_business') AND r.is_current IS NOT FALSE
+              AND NULLIF(BTRIM(r.response_text),'') IS NULL ORDER BY r.id FOR SHARE OF r,d""",
+            (business, location))
+    analysis = registration_map_onboarding._registration_analysis(cursor, job, True)
+    if not analysis or analysis["working"] or not analysis["replies"]:
+        return None
+    items = [dict(item, id=str(item["id"])) for item in analysis["replies"]]
+    access = bool(yandex_cabinet_access_date(job["url"]) or verified_yandex_connection(cursor, business, job["url"]))
+    pending = None if access else pending_yandex_access(cursor, business, job["url"], for_replies=True)
+    branch = job.get("branch_name") or ""
+    address = job.get("branch_address") or ""
+    version = _digest([business, check_id, str(card["id"]), location, str(job["external_profile_id"]),
+                       job["url"], branch, address, items, access, pending])
+    return dict(items=items, state="ready", version=version, access=access, pending_access=pending, location=location,
+                branch=branch, address=address, url=job["url"])
+
+
+def publication(cursor, business, command, user_id=None):
     """Lock and snapshot only the exact visible replies selected for human publication."""
     from services.funnel_hints import Conflict
     selected = command.get("selected")
-    if (not isinstance(selected, list) or not 1 <= len(selected) <= 10
+    if (not isinstance(selected, list) or not 1 <= len(selected) <= (100 if command.get("registration_id") else 10)
             or not all(isinstance(key, str) for key in selected) or len(set(selected)) != len(selected)):
         raise ValueError("Выберите ответы для публикации.")
-    cursor.execute("""SELECT payload_json FROM journey_actions WHERE business_id=%s
-        AND entity_type='funnel_work' AND action_type='review_first_results'
-        AND status='completed' AND completed_at IS NOT NULL AND payload_json->>'result_proof' IS NOT NULL
-        ORDER BY completed_at DESC LIMIT 1 FOR UPDATE""", (business,))
-    row = cursor.fetchone()
-    if not row:
-        raise Conflict("Разбор недоступен.")
-    payload = row["payload_json"]
-    data = view(cursor, business, payload, lock=True)
+    check_id = command.get("registration_id")
+    if check_id is not None:
+        data = welcome_batch(cursor, business, user_id, check_id, lock=True)
+        if not data:
+            raise Conflict("Откройте актуальный результат проверки филиала.")
+    else:
+        cursor.execute("""SELECT payload_json FROM journey_actions WHERE business_id=%s
+            AND entity_type='funnel_work' AND action_type='review_first_results'
+            AND status='completed' AND completed_at IS NOT NULL AND payload_json->>'result_proof' IS NOT NULL
+            ORDER BY completed_at DESC LIMIT 1 FOR UPDATE""", (business,))
+        row = cursor.fetchone()
+        if not row:
+            raise Conflict("Разбор недоступен.")
+        payload = row["payload_json"]
+        data = view(cursor, business, payload, lock=True)
+        cursor.execute("SELECT company_location_id::text AS location,url FROM cards WHERE business_id=%s AND id=%s",
+                       (business, payload["evidence_ids"][0]))
+        card = cursor.fetchone()
+        data.update(location=card["location"], url=card["url"], branch=payload["result"]["title"],
+                    address=payload["result"]["address"])
     items = [item for item in data["items"] if item["id"] in selected]
     if (not data.get("version") or data["version"] != command.get("version")
             or len(items) != len(selected) or data["state"] not in ("ready","failed")):
         raise Conflict("Отзывы, тексты или доступ изменились. Проверьте ответы ещё раз.")
     offer = dict(kind="review_replies", stage="first_assignment", publication=True, count=len(items),
-                 version=_digest([data["version"],selected]), platform="yandex_maps",
-                 branch=payload["result"]["title"], address=payload["result"]["address"], access=data["access"])
-    cursor.execute("SELECT company_location_id::text AS location FROM cards WHERE business_id=%s AND id=%s",
-                   (business, payload["evidence_ids"][0]))
+                 version=_digest([data["version"],sorted(selected)]), platform="yandex_maps",
+                 branch=data["branch"], address=data["address"], access=data["access"],
+                 listing_url=data["url"])
+    if data.get("pending_access"):
+        offer["pending_access"] = data["pending_access"]
+    elif not data["access"]:
+        offer["confirmation"] = confirmation_choice(command)
     return dict(offer=offer, evidence_ids=[item["id"] for item in items], approved_replies=items,
-                location=cursor.fetchone()["location"])
+                location=data["location"], registration_id=check_id)
+
+
+def confirmation_choice(command):
+    choice = command.get("confirmation", "arrange")
+    if choice not in ("ready", "arrange", "self"):
+        raise ValueError("Выберите способ подтверждения доступа.")
+    return choice
 
 
 def published(cursor, business, action, payload):

@@ -684,8 +684,8 @@ def test_branch_without_open_reviews_can_delegate_current_service_changes(local_
     with cursor:
         cursor.execute("UPDATE externalbusinessreviews SET response_text=NULL WHERE id='recent'")
     db.commit()
-    assert "map_work" not in client.get(chat).json
-    assert client.post(today, json=submit).status_code == 409
+    # A new unanswered review does not invalidate unchanged service edits.
+    assert client.get(chat).json["map_work"]["offers"][0]["version"] == request["version"]
     cursor = db.cursor()
     with cursor:
         cursor.execute("UPDATE externalbusinessreviews SET response_text='Ответ' WHERE id='recent'")
@@ -787,3 +787,115 @@ def test_legacy_automatic_summary_matches_current_edits_without_rewriting_histor
     assert no_changes['orders'][0]['result']['changes'] == 0
     assert not no_changes.get('map_work')
     cursor.close()
+
+
+def _welcome_schema(db):
+    with db.cursor() as c:
+        c.execute("""
+            ALTER TABLE users ADD COLUMN is_verified boolean DEFAULT TRUE, ADD COLUMN email text,
+                ADD COLUMN name text, ADD COLUMN phone text, ADD COLUMN password_hash text,
+                ADD COLUMN verification_token text, ADD COLUMN created_at timestamptz, ADD COLUMN updated_at timestamptz;
+            ALTER TABLE businesses ADD COLUMN owner_id text DEFAULT 'owner', ADD COLUMN name text DEFAULT 'Оливер',
+                ADD COLUMN city text DEFAULT 'Санкт-Петербург', ADD COLUMN address text DEFAULT 'улица Савушкина, 127',
+                ADD COLUMN phone text DEFAULT '+70000000000', ADD COLUMN business_type text DEFAULT 'Салон',
+                ADD COLUMN website text, ADD COLUMN working_hours text, ADD COLUMN is_active bool DEFAULT true,
+                ADD COLUMN updated_at timestamptz DEFAULT now();
+            ALTER TABLE userservices ADD COLUMN source text, ADD COLUMN external_id text;
+            ALTER TABLE initial_business_setups ADD COLUMN updated_at timestamptz DEFAULT now();
+            ALTER TABLE cards ADD COLUMN products jsonb DEFAULT '[]', ADD COLUMN reviews_count int DEFAULT 14,
+                ADD COLUMN updated_at timestamptz DEFAULT now(), ADD COLUMN external_profile_id text DEFAULT '10000000-0000-0000-0000-000000000001';
+            ALTER TABLE parsequeue ADD COLUMN id text, ADD COLUMN user_id text, ADD COLUMN company_location_id text,
+                ADD COLUMN external_profile_id text, ADD COLUMN task_type text, ADD COLUMN source text, ADD COLUMN url text,
+                ADD COLUMN created_at timestamptz DEFAULT now(), ADD COLUMN updated_at timestamptz DEFAULT now();
+            CREATE TEMP TABLE companies(id text, canonical_name text,status text);
+            CREATE TEMP TABLE company_locations(id text, company_id text, city text, address text, display_name text,
+                country text,timezone text, latitude numeric,longitude numeric,status text);
+            CREATE TEMP TABLE company_external_profiles(id text, company_location_id text, provider text, external_id text, canonical_url text,status text);
+            CREATE TEMP TABLE business_company_links(business_id text,company_id text,company_location_id text,relation_role text,is_primary bool);
+            CREATE TEMP TABLE businessmaplinks(id text,business_id text,user_id text,map_type text,url text,created_at timestamptz DEFAULT now());
+            CREATE TEMP TABLE operator_async_jobs(id text,business_id text,status text,kind text);
+            CREATE TEMP TABLE agent_runs(id text,business_id text);
+            CREATE TEMP TABLE agent_artifacts(id text,run_id text,artifact_type text,payload_json jsonb,created_at timestamptz DEFAULT now());
+            INSERT INTO companies VALUES('org','Оливер','active');
+            INSERT INTO company_locations VALUES ('branch','org','Санкт-Петербург','улица Савушкина, 127','Оливер','RU','Europe/Moscow',NULL,NULL,'active');
+            INSERT INTO company_external_profiles VALUES ('10000000-0000-0000-0000-000000000001','branch','yandex','123456','https://yandex.ru/maps/org/123456/','active');
+        """)
+    db.commit()
+
+
+def _ready_welcome(db, check_id, owner_id):
+    with db.cursor() as c:
+        c.execute("""UPDATE cards SET created_at=clock_timestamp(), overview=jsonb_set(overview,
+              '{registration_check_id}',to_jsonb(%s::text)) WHERE business_id='point';
+            UPDATE initial_business_setups SET data=jsonb_set(data,'{registration_check_id}',to_jsonb(%s::text)) ||
+              '{"registration_details_enabled":true,"service_ai":{"state":"ready","regional_checked":1},"seo_dirty":false,"completion":{"stages":{"seo":{"processed":1}}},
+                "services":[{"key":"cut","original":"Стрижка","proposed":"Стрижка с укладкой","description":"",
+                "proposed_description":"В услугу входит укладка.","reason":"Уточнили состав услуги",
+                "source_business_id":"point","source_url":"https://yandex.ru/maps/org/123456/"}]}'::jsonb;
+            INSERT INTO reviewreplydrafts (id,business_id,review_id,user_id,review_text,rating,generated_text,status,updated_at)
+                SELECT 'd'||id,business_id,id,%s,text,rating,'Спасибо за отзыв '||id,'draft',now()
+                FROM externalbusinessreviews WHERE company_location_id='branch' AND source='yandex_maps'
+                AND is_current AND btrim(text)<>'' AND response_text IS NULL;
+            UPDATE parsequeue SET status='completed', updated_at=now() WHERE id=%s""",
+                  (check_id,check_id,owner_id,check_id))
+    db.commit()
+
+
+def test_welcome_publication_and_map_work_without_pilot(local_funnel, monkeypatch):
+    from services import today_map_work
+    client, db, identity = local_funnel
+    chat, today, _ = _pilot_input(local_funnel, monkeypatch)
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
+    monkeypatch.setattr(today_map_work, "require_permission", business_permissions.require_permission)
+    _welcome_schema(db)
+    with db.cursor() as c:
+        c.execute("""INSERT INTO businessmaplinks (business_id,map_type,url)
+                     VALUES ('point','yandex','https://yandex.ru/maps/org/123456/');
+                     INSERT INTO parsequeue(id,user_id,business_id,status,source,task_type,url,company_location_id,external_profile_id)
+                     VALUES('check','owner','point','pending','yandex_maps_native','parse_card','https://yandex.ru/maps/org/123456/',
+                          'branch','10000000-0000-0000-0000-000000000001')""")
+    _ready_welcome(db, "check", "owner")
+    preview = "/api/operator/today/registration-map-check?business_id=point&preview=check"
+
+    def current():
+        return client.get(preview).json["registration_map_check"]["result"]["analysis"]
+
+    analysis = current()
+    selected = [r["id"] for r in analysis["replies"]]
+    assert len(selected) > 10 and "elsewhere" not in selected
+    command = dict(action="request_publication",kind="review_replies",registration_id="check",
+                   selected=selected, version=analysis["publication"]["version"], confirmation="ready")
+    assert client.post(chat, json=dict(command, registration_id="old")).status_code == 409
+    assert client.post(chat, json=dict(command, selected=["elsewhere"])).status_code == 409
+    with db.cursor() as c:
+        c.execute("UPDATE reviewreplydrafts SET edited_text='Правка владельца' WHERE review_id=%s", (selected[0],))
+    db.commit()
+    assert client.post(chat, json=command).status_code == 409
+    command["version"] = current()["publication"]["version"]
+    response = client.post(chat, json=command)
+    assert response.status_code == 200, response.json
+    work = response.json["orders"][0]
+    assert work["status"] == "ready" and work["offer"]["confirmation"] == "ready"
+    assert current()["publication"]["requested"]
+    assert client.post(today, json=command).json["orders"] == [work]
+    service = client.get(today).json["map_work"]["offers"][0]
+    assert service["kind"] == "update_yandex_services"
+    assert len(service["changes"]) == 1
+    assert service["pending_access"] == work["id"]
+    request = dict(business_id="point",kind=service["kind"],version=service["version"],action="accept")
+    result = client.post(chat,json=dict(action="report_map_work",request=request))
+    assert result.status_code == 200 and result.json["map_work"]["orders"][0]["status"] == "ready"
+    with db.cursor() as c:
+        c.execute("UPDATE externalbusinessreviews SET response_text='Чужой текст',raw_payload=jsonb_build_object('ownerReplyText','Чужой текст'),last_seen_at=clock_timestamp()")
+        funnel_hints.reconcile_listing_reports(c)
+    db.commit()
+    assert client.get(today).json["orders"][0]["status"] == "ready"
+    with db.cursor() as c:
+        c.execute("""UPDATE externalbusinessreviews r SET response_text=coalesce(d.edited_text,d.generated_text),
+            raw_payload=jsonb_build_object('ownerReplyText',coalesce(d.edited_text,d.generated_text)),last_seen_at=clock_timestamp()
+            FROM reviewreplydrafts d WHERE d.review_id=r.id""")
+        funnel_hints.reconcile_listing_reports(c)
+    db.commit()
+    assert client.get(chat).json["orders"][0]["status"] == "completed"
+    assert client.get(today).json["orders"][0]["status"] == "completed"

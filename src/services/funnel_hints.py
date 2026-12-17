@@ -226,7 +226,7 @@ def overview(cursor, business_id, user, surface):
     kinds = _kinds(surface)
     lookup = [*kinds, "review_first_results"] if surface == "reviews" and _report_enabled(business_id) else kinds
     existing = _orders(cursor, business_id, lookup)
-    if surface == "progress" and any(row["action_type"] == "review_first_results" for row in existing):
+    if surface == "progress" and _report_enabled(business_id):
         existing.extend(row for row in _orders(cursor, business_id, ["review_replies"])
                         if row["payload_json"]["offer"].get("publication"))
     live = {row["action_type"] for row in existing if row["status"] in ACTIVE}
@@ -259,10 +259,13 @@ def overview(cursor, business_id, user, surface):
     response = {"offer": None, "orders": orders, "can_manage": can_manage}
     if (surface in ("today", "progress") and first and first["status"] == "completed"
             and report_enabled and first["payload_json"].get("result_proof")):
-        batch = next((item.get("replies") for item in orders if item["id"] == first["id"]), None)
-        defer = "review_replies" in live or bool(batch and (batch["state"] in ("pending", "preparing") or batch["items"]))
-        settings = {**state, "maps_enabled": state["maps_enabled"] and not defer}
-        work = today_map_work.report_work(cursor, business_id, user, first["id"], settings)
+        work = today_map_work.report_work(cursor, business_id, user, first["id"], state)
+        if work["offers"] or work["orders"]:
+            response["map_work"] = work
+        if work["offers"] or any(order["status"] in ACTIVE for order in work["orders"]):
+            return response
+    elif surface in ("today", "progress") and report_enabled and not first:
+        work = today_map_work.report_work(cursor, business_id, user, None, state)
         if work["offers"] or work["orders"]:
             response["map_work"] = work
         if work["offers"] or any(order["status"] in ACTIVE for order in work["orders"]):
@@ -315,18 +318,22 @@ def change(cursor, business_id, user, surface, command):
         if not isinstance(request, dict) or request.get("business_id") != business_id:
             raise ValueError("Проверьте выбранный филиал.")
         report_id = command.get("report_id")
-        if not isinstance(report_id, str) or not report_id:
+        if report_id is not None and (not isinstance(report_id, str) or not report_id):
             raise ValueError("Откройте актуальный разбор.")
         cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{ENTITY}:{business_id}:review_replies",))
         if request.get("action") != "set_status":
             current = _orders(cursor, business_id, ["review_first_results", "review_replies"])
-            if any(row["status"] in ACTIVE for row in current):
+            if any(row["status"] in ACTIVE and row["action_type"] == "review_first_results" for row in current):
                 raise Conflict("По карточке уже есть поручение.")
-            if not any(row["id"] == report_id and row["action_type"] == "review_first_results"
+            if report_id is None and any(row["action_type"] == "review_first_results"
+                                         and row["status"] == "completed" and row["payload_json"].get("result_proof")
+                                         for row in current):
+                raise Conflict("Откройте актуальный разбор.")
+            if report_id is not None and not any(row["id"] == report_id and row["action_type"] == "review_first_results"
                        and row["status"] == "completed" and row["payload_json"].get("result_proof") for row in current):
                 raise Conflict("Откройте актуальный разбор.")
         try:
-            today_map_work.change(cursor, {"kind": "business", "id": business_id}, user, request, report_id=report_id)
+            today_map_work.change(cursor, {"kind": "business", "id": business_id}, user, request, report_id=report_id, from_journal=True)
         except today_map_work.MapWorkConflict:
             raise Conflict("Данные изменились. Проверьте предложение ещё раз.")
         return
@@ -334,7 +341,7 @@ def change(cursor, business_id, user, surface, command):
         if not _report_enabled(business_id):
             raise Conflict("Разбор недоступен.")
         cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{ENTITY}:{business_id}:{kind}",))
-        payload = listing_replies.publication(cursor, business_id, command)
+        payload = listing_replies.publication(cursor, business_id, command, user_id)
         action_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{ENTITY}:{business_id}:{kind}:" + payload["offer"]["version"]))
         existing = _orders(cursor, business_id, [kind])
         if any(row["id"] == action_id for row in existing):
@@ -438,6 +445,7 @@ def reconcile_listing_reports(cursor):
         business_id = row["business_id"]
         if (_report_enabled(business_id) and listing_replies.published(cursor, business_id, row["id"], row["payload_json"])):
             _record_step(cursor, row["id"], None, "verify_published", row["status"], "completed", row["version"], {})
+    today_map_work.reconcile_map_work(cursor, scope)
     return completed
 
 

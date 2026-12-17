@@ -105,6 +105,39 @@ def yandex_cabinet_access_date(url):
     return checked_at if identity in cabinet_ids else None
 
 
+def verified_yandex_connection(cursor, business_id, url):
+    """Only an active, successfully synced connection to this exact organization counts."""
+    identity = _listing_id("yandex", url)
+    if not identity or _saved_provider(url) != "yandex":
+        return None
+    cursor.execute("SELECT to_regclass('externalbusinessaccounts') IS NOT NULL AS available")
+    if not cursor.fetchone()["available"]:
+        return None
+    cursor.execute("""SELECT last_sync_at FROM externalbusinessaccounts
+        WHERE business_id=%s AND source='yandex_business' AND is_active IS TRUE
+          AND btrim(external_id)=%s AND NULLIF(btrim(auth_data_encrypted),'') IS NOT NULL
+          AND NULLIF(btrim(last_error),'') IS NULL AND last_sync_at IS NOT NULL
+        ORDER BY last_sync_at DESC LIMIT 1""", (business_id, identity))
+    row = cursor.fetchone()
+    return row["last_sync_at"].date().isoformat() if row else None
+
+
+def pending_yandex_access(cursor, business_id, url, *, for_replies=False):
+    identity = _listing_id("yandex", url)
+    if not identity:
+        return None
+    cursor.execute("""SELECT id::text, payload_json->'offer'->>'listing_url' AS url FROM journey_actions
+        WHERE business_id=%s AND status IN ('ready','in_progress','waiting','blocked')
+        AND ((entity_type='today_map_work' AND action_type='access_yandex')
+          OR (%s AND entity_type='today_map_work' AND action_type='update_yandex_services'
+              AND payload_json->>'confirmation' IS NOT NULL)
+          OR (NOT %s AND entity_type='funnel_work' AND action_type='review_replies'
+              AND payload_json->'offer'->>'confirmation' IS NOT NULL))
+        ORDER BY updated_at DESC""", (business_id, for_replies, for_replies))
+    return next((row["id"] for row in cursor.fetchall()
+                 if row["url"] and _listing_id("yandex", row["url"]) == identity), None)
+
+
 def _map_evidence(cursor, business_ids):
     cursor.execute("""SELECT to_regclass('cards') IS NOT NULL AS cards,
         to_regclass('business_company_links') IS NOT NULL AND to_regclass('company_external_profiles') IS NOT NULL

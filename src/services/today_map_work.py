@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from core.parsing_runtime_config import REGISTRATION_YANDEX_SOURCE
 from services import first_listing_report, service_seo
-from services.admin_map_connections import yandex_cabinet_access_date
+from services.admin_map_connections import pending_yandex_access, verified_yandex_connection, yandex_cabinet_access_date
 from services.business_permissions import actor_roles, require_permission, roles_allow
 from services.card_growth_service import _latest_sources
 from services.dashboard_hint_preferences import dismiss_offers, preferences, schema_available, set_preferences
@@ -17,8 +17,12 @@ from services.map_card_initial_audit import entity_key, linked_map_providers, pu
 
 
 CREATE_KINDS = {"create_2gis": "2gis", "create_yandex": "yandex", "create_google": "google"}
-KINDS = {**CREATE_KINDS, "update_yandex_services": "yandex"}
+ACCESS_KINDS = {"access_yandex": "yandex", "access_2gis": "2gis", "access_google": "google"}
+KINDS = {**CREATE_KINDS, **ACCESS_KINDS, "update_yandex_services": "yandex"}
 TITLES = {
+    "access_yandex": "Доступ к Яндекс Картам",
+    "access_2gis": "Доступ к 2ГИС",
+    "access_google": "Доступ к Google Картам",
     "create_2gis": "Добавление филиала в 2ГИС",
     "create_yandex": "Добавление филиала на Яндекс Карты",
     "create_google": "Добавление филиала на Google Карты",
@@ -76,10 +80,36 @@ def _edit_fields(change):
     return {key: value for key, value in change.items() if key not in ('reason', 'search_query', 'ai_edit')}
 
 
+def _access(cursor, offer):
+    url, business = offer["listing_url"], offer["business_id"]
+    date = yandex_cabinet_access_date(url) or verified_yandex_connection(cursor, business, url)
+    if date:
+        offer["access_verified_at"] = date
+    else:
+        pending = pending_yandex_access(cursor, business, url)
+        if pending:
+            offer["pending_access"] = pending
+
+
 def _offer_version(offer):
     if 'changes' in offer:
         offer = dict(offer, changes=[_edit_fields(edit) for edit in offer['changes']])
     return _version(offer)
+
+
+def _service_content(offer):
+    return _offer_version({key: value for key, value in offer.items()
+                           if key not in ("access_verified_at", "pending_access", "version")})
+
+
+def _hint_key(offer):
+    # An access change invalidates consent previews, but does not cancel a user's snooze.
+    return _service_content(offer) if offer["kind"] == "update_yandex_services" else offer["version"]
+
+
+def _dismissal(state, offer):
+    dismissed = state["dismissals"]
+    return dismissed.get(_hint_key(offer)) or dismissed.get(offer["version"], "")
 
 
 def _listing_url(provider, value):
@@ -140,6 +170,9 @@ def candidates(cursor, business_id, *, only_listings=False):
                       for kind, provider in CREATE_KINDS.items() if provider in confirmed)
     yandex_url = _map_record("yandex", links, parsed) or _listing_url("yandex", business["yandex_url"])
     if yandex_url and not only_listings:
+        welcome = _welcome_services(cursor, business_id, yandex_url)
+        if welcome is not None:
+            return [dict(entry, version=_offer_version(entry)) for entry in welcome + result]
         cursor.execute("""SELECT id, name, COALESCE(description,'') AS before, btrim(optimized_description) AS after, external_id
             FROM userservices WHERE business_id=%s AND is_active IS DISTINCT FROM FALSE
               AND source IN ('yandex_maps','yandex_business') AND NULLIF(btrim(external_id),'') IS NOT NULL
@@ -153,11 +186,79 @@ def candidates(cursor, business_id, *, only_listings=False):
                    if edit.get('reason') and edit['proposed_description'] == item['after']]
         if changes:
             offer = {**branch, "kind": "update_yandex_services", "listing_url": yandex_url, "changes": changes}
-            checked_at = yandex_cabinet_access_date(yandex_url)
-            if checked_at:
-                offer["access_verified_at"] = checked_at
+            _access(cursor, offer)
             result.append(offer)
     return [{**entry, "version": _offer_version(entry)} for entry in result]
+
+
+def _access_candidates(cursor, business_id):
+    """Use the admin report's decision and a verified URL, never present a missing link as missing access."""
+    from services.admin_map_connections import build_report, _listing_id
+    cursor.execute("""SELECT to_regclass('externalbusinessaccounts') IS NOT NULL AND
+        to_regclass('businessmaplinks') IS NOT NULL AS supported""")
+    if not cursor.fetchone()["supported"]:
+        return []
+    cursor.execute("""SELECT b.id, b.name, b.city, b.address, b.yandex_url, to_jsonb(b)->>'entity_group' AS entity_group,
+            NULL AS network_name FROM businesses b WHERE id=%s AND is_active IS NOT FALSE""", (business_id,))
+    business = cursor.fetchone()
+    if not business or not business["address"] or not business["name"] or business["entity_group"] == "demo":
+        return []
+    report = build_report(cursor, [business])[0]["maps"]
+    links, parsed = _latest_sources(cursor, business_id)
+    result = []
+    for kind, provider in ACCESS_KINDS.items():
+        if report[provider].get("next_action") != "request_access":
+            continue
+        url = _map_record(provider, links, parsed) or (
+            _listing_url(provider, business["yandex_url"]) if provider == "yandex" else "")
+        if not url or not _listing_id(provider, url):
+            continue
+        offer = dict(kind=kind, business_id=business_id, business_name=business["name"],
+                     address=_branch_formats(business), listing_url=url)
+        result.append(dict(offer, version=_offer_version(offer)))
+    return result
+
+
+def direct_candidates(cursor, business_id):
+    """Welcome and established branches use the same verified links and creation evidence."""
+    cursor.execute("""SELECT to_regclass('businessmaplinks') IS NOT NULL
+        AND to_regclass('agent_runs') IS NOT NULL AND to_regclass('agent_artifacts') IS NOT NULL AS supported""")
+    if not cursor.fetchone()["supported"]:
+        return []
+    return candidates(cursor, business_id)
+
+
+def _welcome_services(cursor, business_id, url):
+    from services.registration_map_onboarding import service_changes
+    cursor.execute("""SELECT to_regclass('initial_business_setups') IS NOT NULL
+                   AND to_regclass('company_locations') IS NOT NULL AS present""")
+    if not cursor.fetchone()["present"]:
+        return None
+    cursor.execute("""SELECT s.data->'services' items, s.data->>'seo_dirty' dirty,
+               s.data->>'registration_check_id' check_id, c.title, c.address, c.url
+        FROM initial_business_setups s JOIN cards c ON c.business_id=s.business_id
+            AND c.is_latest IS TRUE AND c.overview::jsonb->>'registration_check_id'=s.data->>'registration_check_id'
+        WHERE s.business_id=%s AND NOT s.provisional AND s.data->>'registration_details_enabled'='true'
+          AND s.data->>'saved' IS DISTINCT FROM 'true'
+          AND c.overview::jsonb->'registration_details'->>'status' IN ('ready','partial')
+        LIMIT 2""", (business_id,))
+    rows = cursor.fetchall()
+    if not rows:
+        return None
+    if len(rows) != 1 or not rows[0]["url"] or entity_key("yandex", rows[0]["url"]) != entity_key("yandex", url):
+        return []
+    row = rows[0]
+    _, changes = service_changes(row, business_id, url)
+    if not changes or not row["title"] or not row["address"]:
+        return []
+    offer = dict(business_id=business_id, business_name=row["title"], address=row["address"],
+                 kind="update_yandex_services", listing_url=url, registration_id=row["check_id"],
+                 changes=[dict(id=item["key"], name=item["original"], before=item.get("description") or "",
+                               proposed=item.get("proposed") or item["original"],
+                               after=item.get("proposed_description") or "", reason=item["reason"],
+                               search_query=item.get("search_query"), ai_edit=item.get("ai_edit")) for item in changes])
+    _access(cursor, offer)
+    return [offer]
 
 
 def _matches_scope(scope, business_id):
@@ -175,7 +276,7 @@ def _user_id(user):
 def _public_order(row):
     data = row["payload_json"]
     return {"id": str(row["id"]), "status": row["status"], "revision": row["version"],
-            "result_url": data.get("result_url"), "next_step": data.get("next_step"), "offer": data["offer"]}
+            "result_url": data.get("result_url"), "confirmation": data.get("confirmation"), "next_step": data.get("next_step"), "offer": data["offer"]}
 
 
 def overview(cursor, scope, user):
@@ -194,12 +295,13 @@ def overview(cursor, scope, user):
         now = datetime.now(timezone.utc).isoformat()
         visible_kinds = set()
         ordered_versions = {order["offer"]["version"] for order in orders}
+        ordered_versions.update(_hint_key(order["offer"]) for order in orders if order["status"] == "completed")
         pending_kinds = {(order["offer"]["business_id"], order["offer"]["kind"]) for order in orders if order["status"] in TRANSITIONS}
         for business_id in allowed:
             for offer in candidates(cursor, business_id):
-                dismissal = state["dismissals"].get(offer["version"], "")
+                dismissal = _dismissal(state, offer)
                 if (offer["kind"] not in visible_kinds and offer["version"] not in ordered_versions and (business_id, offer["kind"]) not in pending_kinds
-                        and dismissal != "hidden" and dismissal <= now):
+                        and _hint_key(offer) not in ordered_versions and dismissal != "hidden" and dismissal <= now):
                     offers.append(offer)
                     visible_kinds.add(offer["kind"])
             if visible_kinds == KINDS.keys():
@@ -223,8 +325,6 @@ def _report_candidates(cursor, business_id, report_id, *, starting=False):
     branch = latest["report"]
     if any(branch[key] != payload["result"][key] for key in ("title", "address")):
         return []
-    if not starting and branch["unanswered"]:
-        return []
     url = _listing_url("yandex", latest["listing_url"])
     if not url:
         return []
@@ -233,9 +333,7 @@ def _report_candidates(cursor, business_id, report_id, *, starting=False):
         offer = dict(business_id=business_id, business_name=branch["title"], address=branch["address"],
                      kind="update_yandex_services", listing_url=url, report_id=report_id,
                      changes=[dict(item, id=_version([i, _edit_fields(item)])) for i, item in enumerate(latest["edits"])])
-        access = yandex_cabinet_access_date(url)
-        if access:
-            offer["access_verified_at"] = access
+        _access(cursor, offer)
         results.append(dict(offer, version=_offer_version(offer)))
     cursor.execute("""SELECT to_regclass('agent_runs') IS NOT NULL AND
         to_regclass('agent_artifacts') IS NOT NULL AS audits""")
@@ -265,16 +363,34 @@ def report_work(cursor, business_id, user, report_id, state):
         ORDER BY updated_at DESC LIMIT 50""", (business_id, ENTITY))
     orders = [_public_order(row) for row in cursor.fetchall()]
     result = dict(offers=[], orders=orders, can_manage=bool(user.get("is_superadmin")))
-    if not state["enabled"] or not state["maps_enabled"] or any(o["status"] in TRANSITIONS for o in orders):
+    if not state["enabled"] or not state["maps_enabled"]:
         return result
+    active = {o["offer"]["kind"] for o in orders if o["status"] in TRANSITIONS}
     now = datetime.now(timezone.utc).isoformat()
     ordered = {order["offer"]["version"] for order in orders}
-    for offer in _report_candidates(cursor, business_id, report_id):
+    completed_keys = {_hint_key(order["offer"]) for order in orders if order["status"] == "completed"}
+    available = (_report_candidates(cursor, business_id, report_id) if report_id
+                 else direct_candidates(cursor, business_id))
+    for offer in sorted(available, key=lambda item: item["kind"] != "update_yandex_services"):
+        if offer["kind"] in active:
+            continue
+        if _hint_key(offer) in completed_keys:
+            continue
         version = offer["version"]
-        dismissal = state["dismissals"].get(version, "")
+        dismissal = _dismissal(state, offer)
         if version not in ordered and dismissal != "hidden" and dismissal <= now:
             result["offers"].append(offer)
             if offer["kind"] == "update_yandex_services":
+                break
+    if not result["offers"] and not active:
+        for offer in _access_candidates(cursor, business_id):
+            if offer["kind"] == "access_yandex" and (pending_yandex_access(cursor, business_id, offer["listing_url"])
+                    or any(item["kind"] == "update_yandex_services" for item in available)):
+                continue
+            version = offer["version"]
+            dismissed = state["dismissals"].get(version, "")
+            if version not in ordered and dismissed != "hidden" and dismissed <= now:
+                result["offers"].append(offer)
                 break
     return result
 
@@ -286,7 +402,7 @@ def _event(cursor, action_id, user_id, command, before, after, revision):
         (str(uuid.uuid4()), action_id, "map_work", command, before, after, user_id, f"map-work:{revision}"))
 
 
-def change(cursor, scope, user, command, *, report_id=None):
+def change(cursor, scope, user, command, *, report_id=None, from_journal=False):
     business_id = command.get("business_id")
     if not isinstance(business_id, str):
         raise ValueError("Укажите филиал и действие.")
@@ -330,7 +446,7 @@ def change(cursor, scope, user, command, *, report_id=None):
         if not requested:
             return
 
-    if report_id:
+    if report_id or from_journal:
         state = preferences(cursor, user_id, lock=action == "accept")
         available = report_work(cursor, business_id, user, report_id, state)["offers"]
     else:
@@ -339,7 +455,7 @@ def change(cursor, scope, user, command, *, report_id=None):
     if any(offers.get(kind, {}).get("version") != version for kind, version in requested.items()):
         raise MapWorkConflict("Данные изменились. Обновите «Сегодня» и проверьте предложение снова.")
     if action != "accept":
-        dismiss_offers(cursor, user_id, requested.values(), hide=action == "hide")
+        dismiss_offers(cursor, user_id, (_hint_key(offers[kind]) for kind in requested), hide=action == "hide")
         return
     cursor.execute("""SELECT 1 FROM journey_actions WHERE business_id=%s AND entity_type=%s
         AND action_type=ANY(%s) AND status IN ('ready','blocked','waiting','in_progress') LIMIT 1""",
@@ -347,12 +463,147 @@ def change(cursor, scope, user, command, *, report_id=None):
     if cursor.fetchone():
         raise MapWorkConflict("Поручение для этой площадки уже в работе.")
     for kind, action_id in action_ids.items():
+        from services.listing_replies import confirmation_choice
+        consent = {}
+        if kind in ("update_yandex_services", "access_yandex") and not offers[kind].get("access_verified_at") and not offers[kind].get("pending_access"):
+            consent["confirmation"] = confirmation_choice(command)
         cursor.execute("""INSERT INTO journey_actions
             (id,business_id,user_id,flow_type,entity_type,entity_id,action_type,status,title,cta_label,cta_target_json,payload_json,dedupe_key)
             VALUES (%s,%s,%s,'work_journal',%s,%s,%s,'ready',%s,'Открыть поручение',%s::jsonb,%s::jsonb,%s)""",
             (action_id, business_id, user_id, ENTITY, business_id, kind, TITLES[kind],
-             json.dumps({"screen": "today"}), json.dumps({"offer": offers[kind]}, ensure_ascii=False), f"map-work:{business_id}:{kind}"))
+             json.dumps({"screen": "today"}), json.dumps({"offer": offers[kind], **consent}, ensure_ascii=False), f"map-work:{business_id}:{kind}"))
         _event(cursor, action_id, user_id, "accept", None, "ready", 1)
+
+
+def _catalog_matches(products, changes):
+    from services.registration_map_onboarding import service_items
+    entries = []
+    for group in service_items(products):
+        if not isinstance(group, dict):
+            continue
+        children = group.get("items")
+        entries.extend(item for item in (children if isinstance(children, list) else [group])
+                       if isinstance(item, dict))
+
+    def normalized(value):
+        return " ".join((value or "").split()) if isinstance(value, str) else ""
+
+    for change in changes:
+        title = normalized(change.get("proposed") or change.get("name"))
+        matches = [entry for entry in entries
+                   if title and normalized(entry.get("name") or entry.get("title")) == title]
+        if change.get("external_id"):
+            matches = [item for item in matches
+                       if str(item.get("external_id") or item.get("id") or "") == change["external_id"]]
+        if len(matches) != 1 or normalized(matches[0].get("description")) != normalized(change.get("after")):
+            return False
+        if not normalized(change.get("after")) and change.get("before") and "description" not in matches[0]:
+            return False
+        entries.remove(matches[0])
+    return bool(changes)
+
+
+def _map_proof(cursor, business_id, offer, url, since):
+    """A team check alone cannot prove an external write. Read a later snapshot."""
+    kind = offer["kind"]
+    provider = KINDS[kind]
+    if not since or not url or offer.get("business_id") != business_id:
+        return None
+    if kind in ACCESS_KINDS:
+        from services.admin_map_connections import _listing_id, ACCOUNT_PROVIDERS, GOOGLE_LOCATION
+        if entity_key(provider, url) != entity_key(provider, offer["listing_url"]):
+            return None
+        identity = _listing_id(provider, url)
+        if not identity:
+            return None
+        if provider == "yandex":
+            checked = yandex_cabinet_access_date(url)
+            if checked and checked >= str(since)[:10]:
+                return {"cabinet": identity, "observed_at": checked}
+        cursor.execute("""SELECT external_id, last_sync_at FROM externalbusinessaccounts
+            WHERE business_id=%s AND source=ANY(%s) AND is_active IS TRUE
+              AND NULLIF(btrim(auth_data_encrypted),'') IS NOT NULL AND NULLIF(btrim(last_error),'') IS NULL
+              AND last_sync_at > %s""",
+            (business_id, [key for key, value in ACCOUNT_PROVIDERS.items() if value == provider], since))
+        accounts = cursor.fetchall()
+        if len(accounts) != 1:
+            return None
+        account = accounts[0]
+        external_id = (account["external_id"] or "").strip()
+        if provider == "google":
+            # A Business Profile location id and a public Maps place id are distinct.
+            if not GOOGLE_LOCATION.fullmatch(external_id):
+                return None
+            cursor.execute("""SELECT a.payload_json->>'url' AS url
+                FROM agent_artifacts a JOIN agent_runs r ON r.id=a.run_id
+                WHERE r.business_id=%s AND a.artifact_type='map_card_initial_audit' AND a.created_at > %s
+                  AND a.payload_json->>'provider'='google' AND a.payload_json->>'method'='google_api'
+                  AND a.payload_json->>'status'='completed' AND a.payload_json->>'identity'=%s
+                ORDER BY a.created_at DESC LIMIT 1""", (business_id, since, external_id))
+            audit = cursor.fetchone()
+            if not audit or not _listing_url(provider, audit["url"]) or _listing_id(provider, audit["url"]) != identity:
+                return None
+        elif external_id != identity:
+            return None
+        return {"connection": external_id, "observed_at": account["last_sync_at"].isoformat()}
+    if kind == "update_yandex_services":
+        if entity_key(provider, url) != entity_key(provider, offer["listing_url"]):
+            return None
+        cursor.execute("""SELECT id::text, url, products, created_at FROM cards
+            WHERE business_id=%s AND is_latest IS TRUE AND created_at > %s
+              AND NULLIF(btrim(title),'') IS NOT NULL AND NULLIF(btrim(address),'') IS NOT NULL
+            ORDER BY created_at DESC LIMIT 2""", (business_id, since))
+        cards = cursor.fetchall()
+        if len(cards) != 1:
+            return None
+        row = cards[0]
+        if (not _listing_url(provider, row["url"]) or entity_key(provider, row["url"]) != entity_key(provider, url)
+                or not _catalog_matches(row["products"], offer.get("changes", []))):
+            return None
+        return {"card": row["id"], "observed_at": row["created_at"].isoformat()}
+    cursor.execute("""SELECT a.id::text, a.created_at, a.payload_json->>'url' AS url
+        FROM agent_artifacts a JOIN agent_runs r ON r.id=a.run_id
+        WHERE r.business_id=%s AND a.artifact_type='map_card_initial_audit' AND a.created_at > %s
+          AND a.payload_json->>'provider'=%s AND a.payload_json->>'status'='completed'
+        ORDER BY a.created_at DESC LIMIT 1""", (business_id, since, provider))
+    row = cursor.fetchone()
+    if (row and _listing_url(provider, row["url"])
+            and entity_key(provider, row["url"]) == entity_key(provider, url)):
+        return {"audit": row["id"], "observed_at": row["created_at"].isoformat()}
+    return None
+
+
+def reconcile_map_work(cursor, scope):
+    """Only submitted work with a known destination can finish in the background."""
+    cursor.execute("""SELECT id::text, business_id, payload_json, version, status FROM journey_actions
+        WHERE entity_type='today_map_work' AND status IN ('waiting','in_progress')
+          AND action_type=ANY(%s) AND payload_json->>'verify_after' IS NOT NULL
+          AND (payload_json->'offer'->>'listing_url' IS NOT NULL OR payload_json->>'submitted_url' IS NOT NULL)
+          AND (%s OR business_id=%s) ORDER BY random() LIMIT 12 FOR UPDATE SKIP LOCKED""",
+        (list(KINDS), scope in ("*", ""), scope))
+    for row in cursor.fetchall():
+        data = row["payload_json"]
+        url = data.get("submitted_url") or data["offer"].get("listing_url")
+        proof = _map_proof(cursor, row["business_id"], data["offer"], url, data["verify_after"])
+        if not proof:
+            continue
+        data.update(result_url=url, result_proof=proof)
+        cursor.execute("""UPDATE journey_actions SET status='completed', version=version+1,
+            completed_at=NOW(), updated_at=NOW(), payload_json=%s::jsonb WHERE id=%s""",
+            (json.dumps(data, ensure_ascii=False), row["id"]))
+        cursor.execute("""INSERT INTO journey_action_events
+            (id,action_id,event_type,command,from_status,to_status,actor_type,surface,idempotency_key)
+            VALUES (%s,%s,'map_work','verify_map',%s,'completed','system','system',%s)""",
+            (str(uuid.uuid4()), row["id"], row["status"], f"map-work:{row['version']+1}"))
+
+
+def _consent_matches(current, approved):
+    if current["version"] == approved["version"]:
+        return True
+    # Gaining access after consent does not change which service texts were approved.
+    if current["kind"] != "update_yandex_services" or not current.get("access_verified_at"):
+        return False
+    return _service_content(current) == _service_content(approved)
 
 
 def _update_order(cursor, business_id, kind, user_id, command):
@@ -360,7 +611,7 @@ def _update_order(cursor, business_id, kind, user_id, command):
         identifier = str(uuid.UUID(str(command.get("id"))))
     except ValueError:
         raise ValueError("Откройте актуальное поручение.") from None
-    cursor.execute("""SELECT id,status,version,payload_json FROM journey_actions
+    cursor.execute("""SELECT id,status,version,payload_json,updated_at FROM journey_actions
         WHERE id=%s AND business_id=%s AND entity_type=%s AND action_type=%s FOR UPDATE""", (identifier, business_id, ENTITY, kind))
     row = cursor.fetchone()
     if not row or row["version"] != command.get("revision"):
@@ -375,11 +626,21 @@ def _update_order(cursor, business_id, kind, user_id, command):
         needs_review = row["status"] in {"ready", "blocked"} and (kind not in CREATE_KINDS or not data.get("started"))
         if needs_review:
             report_id = data["offer"].get("report_id")
-            current = (_report_candidates(cursor, business_id, report_id, starting=True)
-                       if report_id else candidates(cursor, business_id))
-            if not any(offer["kind"] == kind and offer["version"] == data["offer"]["version"] for offer in current):
+            if kind in ACCESS_KINDS:
+                current = _access_candidates(cursor, business_id)
+            elif report_id:
+                current = _report_candidates(cursor, business_id, report_id, starting=True)
+            else:
+                current = candidates(cursor, business_id)
+            if not any(offer["kind"] == kind and _consent_matches(offer, data["offer"]) for offer in current):
                 raise MapWorkConflict("Подтверждённые данные изменились. Отмените устаревшее поручение и запросите новое согласие.")
         data["started"] = True
+        data.setdefault("verify_after", datetime.now(timezone.utc).isoformat())
+    if status == "waiting" and kind in CREATE_KINDS and command.get("result_url"):
+        url = _listing_url(KINDS[kind], command["result_url"])
+        if not url:
+            raise ValueError("Укажите ссылку на карточку этой площадки.")
+        data["submitted_url"] = url
     if status == "blocked":
         step = command.get("next_step")
         if not isinstance(step, str) or not 1 <= len(step.strip()) <= 300:
@@ -391,7 +652,12 @@ def _update_order(cursor, business_id, kind, user_id, command):
             raise ValueError("Укажите ссылку и подтвердите проверку результата на карте.")
         if kind == "update_yandex_services" and entity_key("yandex", url) != entity_key("yandex", data["offer"]["listing_url"]):
             raise ValueError("Укажите ссылку на карточку из поручения.")
-        data = {**data, "result_url": url}
+        if data.get("submitted_url") and entity_key(KINDS[kind], url) != entity_key(KINDS[kind], data["submitted_url"]):
+            raise ValueError("Укажите ссылку на карточку из поручения.")
+        proof = _map_proof(cursor, business_id, data["offer"], url, data.get("verify_after") or row["updated_at"])
+        if not proof:
+            raise MapWorkConflict("Нет свежего подтверждения с карты. Обновите данные площадки и повторите проверку.")
+        data.update(result_url=url, result_proof=proof)
     revision = row["version"] + 1
     cursor.execute("""UPDATE journey_actions SET status=%s,version=%s,payload_json=%s::jsonb,updated_at=NOW(),
         completed_at=CASE WHEN %s='completed' THEN NOW() ELSE NULL END WHERE id=%s""",

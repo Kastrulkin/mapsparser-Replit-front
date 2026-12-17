@@ -198,6 +198,20 @@ def _snapshot(cursor, job):
     return result
 
 
+def service_changes(setup, business_id, url):
+    identity = _map_identity(url)
+    if not identity:
+        return [], []
+    target = identity[0]
+    items = [item for item in setup['items'] or [] if item.get('source_business_id') == business_id
+             and (_map_identity(item.get('source_url')) or (None,))[0] == target]
+    changes = [item for item in items if item.get('reason') and not item.get('price_conflict')
+               and not item.get('accepted') and item.get('key') and setup['dirty'] != 'true'
+               and (item.get('original') != item.get('proposed')
+                    or (item.get('description') or '') != (item.get('proposed_description') or ''))]
+    return items, changes
+
+
 def _registration_analysis(cursor, job, preview):
     """A read-only summary for both surfaces. Never start work or infer an approval from a view."""
     cursor.execute("""
@@ -233,13 +247,7 @@ def _registration_analysis(cursor, job, preview):
         """, (job['business_id'], job['company_location_id']))
     unanswered = cursor.fetchall()
     drafts = [dict(row) for row in unanswered if row['reply']]
-    target = _map_identity(job['url'])[0]
-    items = [item for item in setup['items'] or [] if item.get('source_business_id') == job['business_id']
-             and (_map_identity(item.get('source_url')) or (None,))[0] == target]
-    changes = [item for item in items if item.get('reason') and not item.get('price_conflict')
-               and not item.get('accepted') and item.get('key') and setup['dirty'] != 'true'
-               and (item.get('original') != item.get('proposed')
-                    or (item.get('description') or '') != (item.get('proposed_description') or ''))]
+    items, changes = service_changes(setup, job['business_id'], job['url'])
     summary = dict(working=bool(setup['working']), unanswered=len(unanswered), drafts=len(drafts),
                    changes=len(changes))
     if items and len(items) == len(setup['items']) and setup['dirty'] != 'true':

@@ -88,6 +88,22 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
 
   useEffect(() => () => request.current?.abort(), []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    const reconcile = (event: Event) => {
+      if (!(event instanceof CustomEvent) || event.detail !== businessId) return;
+      void newAuth.makeRequest(endpoint, { signal: controller.signal }).then(response => {
+        const next = response.registration_map_check;
+        if (!controller.signal.aborted && next?.id === check.id && next.business_id === businessId) onUpdate(next);
+      }).catch(() => { /* Keep the last verified summary if the next read is offline. */ });
+    };
+    window.addEventListener('localos:publication-verified', reconcile);
+    return () => {
+      controller.abort();
+      window.removeEventListener('localos:publication-verified', reconcile);
+    };
+  }, [businessId, check.id, endpoint, onUpdate]);
+
   async function retry() {
     if (request.current) return;
     const controller = new AbortController();
@@ -132,7 +148,8 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
       {progress && <p className="mt-1 text-sm text-muted-foreground">{progress}</p>}
     </div>
     {check.status === 'failed' && <Button type="button" variant="outline" className="min-h-11 font-normal" disabled={submitting} onClick={() => void retry()}>{submitting ? text.sending : text.retry}</Button>}
-    {completed && check.result?.analysis && <RegistrationResult result={check.result.analysis} ru={ru}
+    {completed && check.result?.analysis && <RegistrationResult key={businessId + ':' + check.id}
+      businessId={businessId} inChat={inChat} result={check.result.analysis} ru={ru}
       branch={branch} id={check.id} endpoint={endpoint} />}
     {completed && automatic && !inChat && !registrationWorking(check) &&
       <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"

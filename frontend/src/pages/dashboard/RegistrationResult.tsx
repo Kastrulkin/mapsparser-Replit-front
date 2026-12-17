@@ -3,7 +3,8 @@ import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ServiceProposals, type ServiceProposal } from '@/components/initial-setup/ServiceProposals';
-import type { ReplyItem } from '@/components/dashboard/ListingReplies';
+import { featureFlags } from '@/config/featureFlags';
+import { ListingReplies, type ReplyItem } from '@/components/dashboard/ListingReplies';
 
 export type RegistrationAnalysis = {
   working: boolean;
@@ -15,7 +16,12 @@ export type RegistrationAnalysis = {
   related?: number;
 };
 
-type Preview = RegistrationAnalysis & { edits: ServiceProposal[]; replies: ReplyItem[] };
+type Preview = RegistrationAnalysis & {
+  edits: ServiceProposal[]; replies: ReplyItem[];
+  publication?: { pending_access?: string; version: string; access: boolean; requested: boolean };
+};
+
+type WelcomeScope = { businessId: string; inChat?: boolean; branch: string; id: string; ru: boolean; endpoint: string };
 
 function DraftReply({ item, ru }: { item: ReplyItem; ru: boolean }) {
   const [copy, setCopy] = useState<'copied' | 'manual'>();
@@ -33,7 +39,9 @@ function DraftReply({ item, ru }: { item: ReplyItem; ru: boolean }) {
   </article>;
 }
 
-function PreviewContent({ endpoint, id, ru }: { endpoint: string; id: string; ru: boolean }) {
+function PreviewContent({ endpoint, id, ru, branch, businessId, inChat, onSaved }: WelcomeScope & { onSaved: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const [preview, setPreview] = useState<Preview | null>();
   const [attempt, setAttempt] = useState(0);
   const [showReplies, setShowReplies] = useState(false);
@@ -45,7 +53,9 @@ function PreviewContent({ endpoint, id, ru }: { endpoint: string; id: string; ru
         if (controller.signal.aborted) return;
         const check = response.registration_map_check;
         const value = check?.result?.analysis;
-        setPreview(check?.id === id && Array.isArray(value?.edits) && Array.isArray(value?.replies) ? value : null);
+        const current = check?.id === id && Array.isArray(value?.edits) && Array.isArray(value?.replies) ? value : null;
+        setShowReplies(Boolean(current?.publication && current.replies.length));
+        setPreview(current);
       }).catch(() => { if (!controller.signal.aborted) setPreview(null); });
     return () => controller.abort();
   }, [endpoint, id, attempt]);
@@ -57,6 +67,7 @@ function PreviewContent({ endpoint, id, ru }: { endpoint: string; id: string; ru
   const { edits, replies } = preview;
   if (!edits.length && !replies.length) return <p role="status">{ru ? 'Актуальных черновиков нет.' : 'No current drafts.'}</p>;
   const repliesVisible = !edits.length || (replies.length > 0 && showReplies);
+  const publication = featureFlags.funnelHints && preview.publication;
   return <>
     <div className="flex flex-wrap gap-2">
       {edits.length > 0 && <Button variant={repliesVisible ? 'outline' : 'default'} aria-pressed={!repliesVisible}
@@ -64,16 +75,40 @@ function PreviewContent({ endpoint, id, ru }: { endpoint: string; id: string; ru
       {replies.length > 0 && <Button variant={repliesVisible ? 'default' : 'outline'} aria-pressed={repliesVisible}
         className="min-h-11 font-normal" onClick={() => setShowReplies(true)}>{ru ? 'Ответы' : 'Replies'} · {replies.length}</Button>}
     </div>
-    {repliesVisible ? <div className="space-y-3">
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {repliesVisible && publication ? <ListingReplies inline branch={branch} ru={ru} busy={busy}
+      key={publication.version} requested={publication.requested} batch={{ ...publication, state: 'ready', items: replies }}
+      onPublish={async (selected, version, confirmation) => {
+        if (busy) return false;
+        setBusy(true);
+        setError('');
+        try {
+          const query = new URLSearchParams({ business_id: businessId, surface: inChat ? 'progress' : 'today' });
+          await newAuth.makeRequest('/operator/funnel-hints?' + query, { method: 'POST',
+            body: JSON.stringify({ action: 'request_publication', kind: 'review_replies', registration_id: id,
+              selected, version, confirmation }) });
+          if (typeof BroadcastChannel !== 'undefined') {
+            const channel = new BroadcastChannel(`localos:listing:${businessId}`);
+            channel.postMessage('accepted');
+            channel.close();
+          }
+          window.dispatchEvent(new CustomEvent('localos:welcome-order', { detail: businessId }));
+          onSaved();
+          return true;
+        } catch (e) {
+          setError(ru ? 'Не удалось сохранить поручение. Сверьте актуальные ответы и повторите выбор.' : 'Check the latest drafts and try again.');
+          setAttempt(n => n + 1);
+          return false;
+        } finally { setBusy(false); }
+      }} /> : repliesVisible ? <div className="space-y-3">
       <p className="text-sm text-muted-foreground">{ru ? 'Проверьте текст перед копированием. Сначала идут отзывы с низкой оценкой.' : 'Review drafts before copying. Low ratings appear first.'}</p>
       {replies.map(item => <DraftReply key={item.id} item={item} ru={ru} />)}
     </div> : <ServiceProposals items={edits} />}
   </>;
 }
 
-export function RegistrationResult({ result, ru, branch, id, endpoint }: {
-  result: RegistrationAnalysis; ru: boolean; branch: string; id: string; endpoint: string;
-}) {
+export function RegistrationResult({ result, ...scope }: WelcomeScope & { result: RegistrationAnalysis }) {
+  const { ru, branch } = scope;
   const [open, setOpen] = useState(false);
   return <div className="space-y-2 text-sm leading-6">
     <div role="status">
@@ -87,12 +122,12 @@ export function RegistrationResult({ result, ru, branch, id, endpoint }: {
     </div>
     {!result.working && (result.changes > 0 || result.drafts > 0) && <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button type="button" className="min-h-11 font-normal">{ru ? 'Посмотреть результат' : 'View results'}</Button></DialogTrigger>
-      <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="max-h-[90dvh] w-11/12 max-w-4xl overflow-y-auto break-words rounded-2xl p-4 sm:p-6">
+      <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="flex max-h-[90dvh] w-11/12 flex-col max-w-4xl overflow-y-auto break-words rounded-2xl p-4 sm:p-6">
         <DialogHeader className="min-w-0 pr-7 text-left">
           <DialogTitle className="font-normal">{branch || (ru ? 'Разбор карточки' : 'Listing review')}</DialogTitle>
           <DialogDescription>{ru ? 'Подготовили черновики. На Яндекс Картах ничего не меняли.' : 'These are drafts. Nothing has changed on Yandex Maps.'}</DialogDescription>
         </DialogHeader>
-        {open && <PreviewContent endpoint={endpoint} id={id} ru={ru} />}
+        {open && <PreviewContent {...scope} onSaved={() => setOpen(false)} />}
       </DialogContent>
     </Dialog>}
   </div>;

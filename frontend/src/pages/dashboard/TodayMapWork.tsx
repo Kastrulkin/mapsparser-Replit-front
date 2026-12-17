@@ -1,3 +1,4 @@
+import { MapAccessChoice, AccessNext, type AccessChoice } from '@/components/dashboard/MapAccessChoice';
 import { ServiceChangeReason, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -8,15 +9,17 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { HttpError, newAuth } from '@/lib/auth_new';
 
 type CreateKind = 'create_2gis' | 'create_yandex' | 'create_google';
-type Kind = CreateKind | 'update_yandex_services';
+type AccessKind = 'access_yandex' | 'access_2gis' | 'access_google';
+type Kind = CreateKind | AccessKind | 'update_yandex_services';
 type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
 type Branch = { business_id: string; business_name: string; address: string; version: string };
 type CreateOffer = Branch & { kind: CreateKind; fields: Record<string, string> };
-type Offer = CreateOffer | (Branch & {
-  kind: 'update_yandex_services'; listing_url: string; access_verified_at?: string;
+type AccessOffer = Branch & { kind: AccessKind; listing_url: string };
+type Offer = CreateOffer | AccessOffer | (Branch & {
+  kind: 'update_yandex_services'; listing_url: string; pending_access?: string; access_verified_at?: string;
   changes: (ServiceExplanation & { id: string; name: string; proposed?: string; before: string; after: string })[];
 });
-type Order = { id: string; revision: number; status: Status; result_url?: string; next_step?: string; offer: Offer };
+type Order = { id: string; confirmation?: AccessChoice; revision: number; status: Status; result_url?: string; next_step?: string; offer: Offer };
 export type MapWorkOverview = { offers: Offer[]; orders: Order[]; can_manage: boolean };
 
 const serviceCount = new Intl.PluralRules('ru');
@@ -38,7 +41,7 @@ const COPY = {
     status: { ready: 'Поручение принято', in_progress: 'В работе у LocalOS', blocked: 'Нужно ваше участие', waiting: 'На проверке площадки', completed: 'Результат проверен', cancelled: 'Поручение отменено' },
     fields: { name: 'Название', city: 'Город', address: 'Адрес', business_type: 'Категория', phone: 'Телефон', website: 'Сайт', working_hours: 'Часы работы' },
     twoGisConfirmation: 'Мы отправим заявку и при необходимости запросим доступ к карточке. Если 2ГИС свяжется с вами, подтвердите данные филиала или запрос на доступ.',
-    yandexConfirmation: 'Сначала согласуем удобное время и сами запросим доступ. Держите телефон компании под рукой. Если Яндекс пришлёт код, подтвердите запрос в срок из СМС. Не отправляйте код в Чат. После получения доступа обновим услуги.',
+    yandexConfirmation: 'При необходимости запросим доступ. Держите телефон компании под рукой. Если Яндекс пришлёт код, подтвердите запрос в срок из СМС. Не отправляйте код в Чат. После получения доступа обновим услуги.',
     yandexAccessReady: 'По последней сверке у нас есть доступ к карточке в Яндекс Бизнесе. После вашего согласия обновим услуги.',
     updatedServices: 'Посмотреть, что обновили', cancelDialog: 'Отмена', close: 'Закрыть', saved: 'Поручение сохранено.',
     groupTitle: 'Подготовили заявки для недостающих карт', groupReview: 'Посмотреть заявки', groupApprove: 'Поручить подачу',
@@ -83,6 +86,9 @@ const addGuides: Record<CreateKind, string> = {
   create_google: 'https://support.google.com/business/answer/2911778?hl=ru',
 };
 const accessGuides: Record<Kind, string> = {
+  access_2gis: 'https://help.2gis.ru/question/kak-vnesti-izmeneniya-vnbspkartochku-kompanii',
+  access_yandex: 'https://yandex.ru/support/business-priority/ru/manage/accesses',
+  access_google: 'https://support.google.com/business/answer/7107242?hl=ru',
   create_2gis: 'https://help.2gis.ru/question/kak-vnesti-izmeneniya-vnbspkartochku-kompanii',
   create_yandex: 'https://yandex.ru/support/business-priority/ru/manage/verify',
   create_google: 'https://support.google.com/business/answer/7107242?hl=ru',
@@ -102,7 +108,11 @@ const additionalPlacements = {
       prepared: 'The location is missing from Google Maps. The profile details are ready.', confirmation: 'We’ll help add the listing and tell you which verification method Google offers.' },
   },
 };
-const createsListing = (offer: Offer): offer is CreateOffer => offer.kind !== 'update_yandex_services';
+const createsListing = (offer: Offer): offer is CreateOffer => offer.kind.startsWith('create_');
+const accessOnly = (offer: Offer): offer is AccessOffer => offer.kind.startsWith('access_');
+const accessName = (kind: AccessKind, ru: boolean) => ({
+  access_2gis: ru ? '2ГИС' : '2GIS', access_yandex: ru ? 'Яндекс Карты' : 'Yandex Maps', access_google: 'Google Maps',
+})[kind];
 const actionStyle = 'min-h-11 whitespace-normal font-normal';
 const dialogStyle = 'max-h-[90dvh] w-11/12 max-w-2xl overflow-y-auto break-words rounded-2xl font-normal sm:w-full';
 
@@ -123,6 +133,7 @@ export function TodayMapWork(props: MapWorkProps) {
   const [managing, setManaging] = useState<Order | null>(null);
   const [status, setStatus] = useState('');
   const [url, setUrl] = useState('');
+  const [choice, setChoice] = useState<AccessChoice>('arrange');
   const [verified, setVerified] = useState(false);
   const [nextStep, setNextStep] = useState('');
   const [busy, setBusy] = useState(false);
@@ -131,6 +142,7 @@ export function TodayMapWork(props: MapWorkProps) {
   const opener = useRef<HTMLElement | null>(null);
   const confirmation = useRef<HTMLParagraphElement | null>(null);
   const service = data.offers.find(offer => offer.kind === 'update_yandex_services');
+  const access = data.offers.find(accessOnly);
   const places = data.offers.filter(createsListing);
   const place = places[0];
   const grouped = places.length > 1;
@@ -141,7 +153,8 @@ export function TodayMapWork(props: MapWorkProps) {
   </Button>;
   const active = data.orders.filter(order => part === 'report' ? order.status !== 'completed' : part === 'attention' ? order.status === 'blocked' : order.status !== 'completed' && order.status !== 'blocked');
   const results = data.orders.filter(order => order.status === 'completed');
-  const orderTitle = (offer: Offer) => createsListing(offer) ? placements[offer.kind].title : copy.services;
+  const orderTitle = (offer: Offer) => createsListing(offer) ? placements[offer.kind].title
+    : accessOnly(offer) ? (ru ? 'Доступ к карточке · ' : 'Listing access · ') + accessName(offer.kind, ru) : copy.services;
 
   async function mutate(offer: Offer | CreateOffer[], action: string, extra: Record<string, unknown> = {}) {
     if (busy) return false;
@@ -189,6 +202,7 @@ export function TodayMapWork(props: MapWorkProps) {
   </DropdownMenu>;
 
   function openDetail(value: NonNullable<typeof detail>, trigger: HTMLElement) {
+    setChoice('arrange');
     opener.current = trigger;
     setError('');
     setNotice('');
@@ -205,7 +219,7 @@ export function TodayMapWork(props: MapWorkProps) {
     setError('');
     setNotice('');
     setStatus('');
-    setUrl(order.offer.kind === 'update_yandex_services' ? order.offer.listing_url : '');
+    setUrl(createsListing(order.offer) ? '' : order.offer.listing_url);
     setVerified(false);
     setNextStep('');
     setManaging(order);
@@ -240,6 +254,8 @@ export function TodayMapWork(props: MapWorkProps) {
         </div>
         <div className="flex flex-wrap items-center gap-1">
           <Button type="button" variant="default" className={actionStyle} onClick={event => openDetail({ offer: service }, event.currentTarget)}>{copy.review}</Button>
+          {part === 'report' && <Button type="button" variant="ghost" className={actionStyle} disabled={busy}
+            onClick={() => void mutate(service, 'later')}>{copy.later}</Button>}
           {chat(service)}
           {offerMenu(service)}
         </div>
@@ -254,6 +270,19 @@ export function TodayMapWork(props: MapWorkProps) {
         </div>
       </div>)}
     </>}
+    {part === 'report' && access && <section className="space-y-2 border-t border-border py-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-base font-normal">{accessName(access.kind, ru)} · {ru ? 'Запросим доступ к карточке?' : 'Request listing access?'}</h3>
+        {offerMenu(access)}
+      </div>
+      <p className="break-words text-sm text-muted-foreground">{access.business_name} · {access.address}</p>
+      <p className="text-sm text-muted-foreground">{ru ? 'Карточка уже есть. С доступом мы сможем обновлять её после вашего согласия.' : 'Your listing exists. Access lets us make changes after you approve them.'}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" className={actionStyle} disabled={busy} onClick={event => openDetail({ offer: access }, event.currentTarget)}>
+          {ru ? 'Посмотреть, как подключить' : 'Review access'}</Button>
+        <Button variant="ghost" type="button" className={actionStyle} disabled={busy} onClick={() => void mutate(access, 'later')}>{copy.later}</Button>
+      </div>
+    </section>}
     {part !== 'services' && <>
       {(part === 'other' || part === 'report') && place && (!discuss || !data.orders.some(order => order.status !== 'completed')) && <section aria-labelledby="today-map-offer" className="rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4 font-normal sm:px-6">
         <div className="flex items-center justify-between gap-3">
@@ -284,7 +313,7 @@ export function TodayMapWork(props: MapWorkProps) {
         {part === 'other' && <h3 id="today-map-orders" className="text-lg font-normal">{copy.work}</h3>}
         <ul className="mt-2 divide-y divide-border">
           {active.map(order => <li key={order.id} className="flex flex-wrap items-center gap-2 py-2">
-            <div className="min-w-0 flex-1 basis-56"><p>{orderTitle(order.offer)}</p><p className="break-words text-sm text-muted-foreground">{[order.offer.business_name, order.offer.address, copy.status[order.status]].filter(Boolean).join(' · ')}</p>{order.next_step && <p className="mt-1 break-words text-sm">{order.next_step}</p>}</div>
+            <div className="min-w-0 flex-1 basis-56"><p>{orderTitle(order.offer)}</p><p className="break-words text-sm text-muted-foreground">{[order.offer.business_name, order.offer.address, copy.status[order.status]].filter(Boolean).join(' · ')}</p>{order.status === 'ready' && <AccessNext choice={order.confirmation} ru={ru} />}{order.next_step && <p className="mt-1 break-words text-sm">{order.next_step}</p>}</div>
             {order.status === 'blocked' && <Button asChild variant="outline" className={actionStyle}><a href={accessGuides[order.offer.kind]} target="_blank" rel="noreferrer">{copy.access}</a></Button>}
             <Button type="button" variant="ghost" className={actionStyle} onClick={event => openDetail({ offer: order.offer, readOnly: true }, event.currentTarget)}>{createsListing(order.offer) ? copy.what : copy.review}</Button>
             {data.can_manage && transitions[order.status].length > 0 && <Button type="button" variant="outline" className={actionStyle} onClick={event => openStatus(order, event.currentTarget)}>{copy.manage}</Button>}
@@ -297,15 +326,29 @@ export function TodayMapWork(props: MapWorkProps) {
     <Dialog open={Boolean(detail)} onOpenChange={open => { if (!open && !busy) setDetail(null); }}>
       {detail && <DialogContent className={dialogStyle} closeLabel={copy.close} onCloseAutoFocus={restoreFocus}>
         <DialogHeader className="pr-7 text-left"><DialogTitle className="text-balance font-normal">{orderTitle(detail.offer)}</DialogTitle>
-          <DialogDescription>{createsListing(detail.offer)
+          <DialogDescription>{accessOnly(detail.offer)
+            ? (ru ? 'Проверьте филиал. Подключение само по себе ничего не публикует.' : 'Check your listing. Connecting does not publish anything.')
+            : createsListing(detail.offer)
             ? detail.self ? detail.offer.kind === 'create_2gis' ? copy.selfHelp : copy.selfOther : copy.draft
             : part === 'report' ? (ru ? 'Сравните названия и описания услуг перед обновлением.' : 'Compare service names and descriptions before updating.') : copy.compare}</DialogDescription></DialogHeader>
         <p className="text-sm text-muted-foreground">{[detail.offer.business_name, detail.offer.address].filter(Boolean).join(' · ')}</p>
         {!detail.readOnly && !detail.self && <p className="text-sm text-muted-foreground">
-          {createsListing(detail.offer) ? placements[detail.offer.kind].confirmation
+          {accessOnly(detail.offer) ? (detail.offer.kind === 'access_google'
+            ? (ru ? 'Подскажем, как подтвердить права на профиль Google. Способ проверки предложит Google.' : 'We’ll help you confirm ownership using the options Google offers.')
+            : (ru ? 'Согласуем время и сами запросим доступ. Подтвердите запрос на площадке по СМС или звонку. Не передавайте код в Чат.' : 'We’ll arrange access. Confirm directly with the platform. Never send a code in Chat.'))
+            : createsListing(detail.offer) ? placements[detail.offer.kind].confirmation
+            : detail.offer.pending_access ? (ru ? 'Уже согласуем доступ к этой карточке. После подтверждения сможем обновить услуги.' : 'Access is already being arranged for this listing.')
             : detail.offer.access_verified_at ? copy.yandexAccessReady : copy.yandexConfirmation}
         </p>}
-        {createsListing(detail.offer) ? renderFields(detail.offer) : <ul className="divide-y divide-border">{detail.offer.changes.map(change => <li key={change.id} className="space-y-2 py-3">
+        {!detail.readOnly && (detail.offer.kind === 'access_yandex' || detail.offer.kind === 'update_yandex_services'
+          && !detail.offer.access_verified_at && !detail.offer.pending_access) &&
+          <MapAccessChoice ru={ru} value={choice} onChange={setChoice} />}
+        {accessOnly(detail.offer) ? <div className="flex flex-wrap gap-4 text-sm">
+          <a className="inline-flex min-h-11 items-center underline" href={detail.offer.listing_url} target="_blank" rel="noreferrer">
+            {ru ? 'Открыть карточку' : 'Open listing'}</a>
+          <a className="inline-flex min-h-11 items-center underline" href={accessGuides[detail.offer.kind]} target="_blank" rel="noreferrer">
+            {ru ? 'Подключу самостоятельно' : 'Connect myself'}</a>
+        </div> : createsListing(detail.offer) ? renderFields(detail.offer) : <ul className="divide-y divide-border">{detail.offer.changes.map(change => <li key={change.id} className="space-y-2 py-3">
           <h4 className="font-normal">{change.name}</h4><dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div><dt className="text-muted-foreground">{part === 'report' ? (ru ? 'В карточке при проверке' : 'Listing when checked') : copy.old}</dt><dd className="break-words">{change.proposed && change.proposed !== change.name && <p>{change.name}</p>}{change.before || '—'}</dd></div>
             <div><dt className="text-muted-foreground">{copy.next}</dt><dd className="break-words">{change.proposed && change.proposed !== change.name && <p>{change.proposed}</p>}{change.after || '—'}</dd></div>
@@ -315,7 +358,7 @@ export function TodayMapWork(props: MapWorkProps) {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-wrap gap-2 border-t border-border bg-background px-6 py-4">
           {detail.self && createsListing(detail.offer) ? <Button asChild className={actionStyle}><a href={addGuides[detail.offer.kind]} target="_blank" rel="noreferrer">{detail.offer.kind === 'create_2gis' ? copy.guide : placements[detail.offer.kind].name}</a></Button>
-            : !detail.readOnly && <Button type="button" className={actionStyle} disabled={busy} onClick={async () => { if (await mutate(detail.offer, 'accept')) setDetail(null); }}>{createsListing(detail.offer) ? copy.yes : copy.hire}</Button>}
+            : !detail.readOnly && <Button type="button" className={actionStyle} disabled={busy} onClick={async () => { if (await mutate(detail.offer, 'accept', choice === 'arrange' ? {} : { confirmation: choice })) setDetail(null); }}>{createsListing(detail.offer) ? copy.yes : accessOnly(detail.offer) ? (ru ? 'Поручить подключение' : 'Request access assistance') : copy.hire}</Button>}
           {!detail.readOnly && <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setDetail(null)}>{copy.cancelDialog}</Button>}
         </div>
       </DialogContent>}
@@ -362,6 +405,10 @@ export function TodayMapWork(props: MapWorkProps) {
             <option value="">—</option>{transitions[managing.status].map(item => <option key={item} value={item}>{item === 'cancelled' ? copy.cancel : Object.entries(copy.status).find(([key]) => key === item)?.[1]}</option>)}
           </select></label>
           {status === 'blocked' && <label className="grid gap-2">{copy.step}<textarea value={nextStep} onChange={event => setNextStep(event.target.value)} required maxLength={300} className="min-h-20 rounded-lg border border-input bg-background px-3 py-2" /></label>}
+          {status === 'waiting' && createsListing(managing.offer) && <label className="grid gap-2">
+            {ru ? 'Ссылка на карточку для автоматической сверки, если уже известна' : 'Listing URL for automatic verification, if known'}
+            <input type="url" value={url} onChange={event => setUrl(event.target.value)} className="min-h-11 rounded-lg border border-input px-3" />
+          </label>}
           {status === 'completed' && <><label className="grid gap-2">{copy.link}<input type="url" value={url} onChange={event => setUrl(event.target.value)} required className="min-h-11 rounded-lg border border-input px-3" /></label>
             <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={verified} required onChange={event => setVerified(event.target.checked)} />{copy.verification}</label></>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

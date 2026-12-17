@@ -1,3 +1,4 @@
+import { AccessNext, type AccessChoice } from './MapAccessChoice';
 import { registrationWorking, TodayRegistrationMapCheck, type RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -17,7 +18,7 @@ import { HttpError, newAuth } from '@/lib/auth_new';
 type Surface = 'today' | 'progress' | 'reviews' | 'content' | 'partnerships' | 'influencers' | 'finance' | 'average_ticket' | 'automation' | 'growth';
 type Kind = 'setup_sources' | 'review_first_results' | 'review_replies' | 'prepare_publication' | 'partner_offers' |
   'prepare_content_plan' | 'connect_publication_channels' | 'video_ideas' | 'creator_offers' | 'finance_summary' | 'service_packages' | 'review_monitoring' | 'plan_consultation';
-type Offer = { kind: Kind; publication?: boolean; access?: boolean; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
+type Offer = { kind: Kind; pending_access?: string; confirmation?: AccessChoice; listing_url?: string; publication?: boolean; access?: boolean; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
 type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
 type Order = {
   id: string; status: Status; revision: number; offer: Offer; requires_report?: boolean;
@@ -256,7 +257,18 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
   const batch = first?.replies;
   const drafting = batch?.state === 'pending' || batch?.state === 'preparing';
   const serviceCheck = first?.result?.service_ai?.state;
-  const watchStatus = (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
+  const trackingMaps = data?.map_work?.orders.some(item => !['completed', 'cancelled'].includes(item.status));
+  const verifiedIds = data?.orders.filter(order => order.offer.publication && order.status === 'completed')
+    .map(order => order.id).sort().join(',');
+  const previousVerified = useRef<string>();
+  useEffect(() => {
+    if (verifiedIds === undefined) return;
+    if (verifiedIds && previousVerified.current !== undefined && previousVerified.current !== verifiedIds) {
+      window.dispatchEvent(new CustomEvent('localos:publication-verified', { detail: business }));
+    }
+    previousVerified.current = verifiedIds;
+  }, [business, verifiedIds]);
+  const watchStatus = trackingMaps || (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
   const hasResult = Boolean(first?.result);
   const requested = data?.orders.some(order => order.offer.publication && order.status !== 'completed') ?? false;
   const phase = !first ? null : pending ? 'pending'
@@ -284,9 +296,13 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
   }, [url]);
 
   useEffect(() => {
-    if ((!watchStatus && !requested && surface !== 'today' && !hasResult) || busy || review) return;
+    if ((!watchStatus && !requested && surface !== 'today' && surface !== 'progress' && !hasResult) || busy || review) return;
     const channel = listingChannel.current;
     const onAccepted = () => void refresh(true);
+    const onWelcome = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail === business) void refresh(true);
+    };
+    window.addEventListener('localos:welcome-order', onWelcome);
     const onVisible = () => void refresh();
     const timer = watchStatus || requested ? window.setInterval(onVisible, watchStatus ? 12000 : 60000) : undefined;
     channel?.addEventListener('message', onAccepted);
@@ -295,10 +311,11 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
       polling.current?.abort();
       polling.current = null;
       window.clearInterval(timer);
+      window.removeEventListener('localos:welcome-order', onWelcome);
       channel?.removeEventListener('message', onAccepted);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [refresh, surface, watchStatus, busy, review, hasResult, requested]);
+  }, [refresh, business, surface, watchStatus, busy, review, hasResult, requested]);
 
   async function change(command: Record<string, unknown>) {
     const controller = lifetime.current;
@@ -348,7 +365,7 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
 
   if (data === undefined) return null;
   if (!data) return <>{fallback}{message && <p role="alert" className="text-sm text-destructive">{message}</p>}</>;
-  if (!offer && !data.orders.length && !message && !dismissal) {
+  if (!offer && !data.map_work && !data.orders.length && !message && !dismissal) {
     if (surface === 'today' && data.enabled === false && fallback) {
       return <p className="rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
         {ru ? 'Сегодня ничего не ждёт вашего решения.' : 'Nothing needs your decision today.'}
@@ -371,8 +388,8 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
         {data.map_work && <TodayMapWork part="report" data={data.map_work} ru={ru}
           submit={request => change({ action: 'report_map_work', report_id: first.id, request })} />}
         {batch && <ListingReplies key={first.id} batch={batch} branch={first.result.title} ru={ru} busy={busy}
-          requested={requested} onPublish={(selected, version) => change({
-            action: 'request_publication', kind: 'review_replies', version, selected,
+          requested={requested} onPublish={(selected, version, confirmation) => change({
+            action: 'request_publication', kind: 'review_replies', version, selected, confirmation,
           })} />}
       </div>}
       {data.orders.filter(order => !order.result).map(order => <div key={order.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
@@ -382,8 +399,15 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
           <p role="status" className="text-muted-foreground">{order.offer.publication && order.status === 'completed'
             ? (ru ? 'Опубликовано · проверили на Яндекс Картах' : 'Published · verified on Yandex Maps')
             : statuses[order.status][labelIndex]}</p>
-          {order.offer.publication && order.status === 'ready' && <p className="mt-1 text-muted-foreground">
-            {order.offer.access
+          {order.offer.publication && order.status === 'completed' && order.offer.listing_url &&
+            <a className="inline-flex min-h-11 items-center underline underline-offset-4" href={order.offer.listing_url}
+              target="_blank" rel="noreferrer">{ru ? 'Открыть карточку на Яндекс Картах' : 'View listing on Yandex Maps'}</a>}
+          {order.offer.publication && order.status === 'ready' && order.offer.confirmation &&
+            <AccessNext choice={order.offer.confirmation} ru={ru} />}
+          {order.offer.publication && order.status === 'ready' && !order.offer.confirmation && <p className="mt-1 text-muted-foreground">
+            {order.offer.pending_access
+              ? (ru ? 'Доступ к этой карточке уже согласуем.' : 'Access is already being arranged.')
+              : order.offer.access
               ? (ru ? 'Проверим доступ и опубликуем выбранные ответы. Результат появится здесь.' : 'We’ll verify access and publish your selection. Check back here.')
               : (ru ? 'Если нужен доступ, согласуем время для подтверждения. Пока от вас ничего не требуется.' : 'If access is needed, we’ll arrange a time for confirmation. No action needed now.')}
           </p>}
@@ -436,6 +460,8 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
         <Link to={businessResultHref('/dashboard/today', business)}>{ru ? 'Перейти на «Сегодня»' : 'Go to Today'}</Link>
       </Button>}
     </div>}
+    {data.map_work && !first?.result && <TodayMapWork part="report" data={data.map_work} ru={ru}
+      submit={request => change({ action: 'report_map_work', request })} />}
     {offer && <section className="space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4">
       <div className="flex min-w-0 items-center justify-between gap-2">
         <h3 className="min-w-0 break-words text-base font-normal text-foreground">{offerTitle(offer, ru)}</h3>
@@ -521,7 +547,7 @@ function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffe
     </div>}
     {message && !review && <p role="alert" className="text-sm text-destructive">{message}</p>}
   </div>;
-  if (!compact) return content;
+  if (!compact || (!first && (data.map_work || data.orders.some(order => order.offer.publication)))) return content;
   return <details className="mx-auto max-w-3xl">
     <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground">
       {batch?.items.length && !drafting ? (ru ? `Ответы готовы · ${batch.items.length}` : `Replies ready · ${batch.items.length}`)
