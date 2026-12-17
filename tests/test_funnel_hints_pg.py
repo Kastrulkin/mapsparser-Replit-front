@@ -901,7 +901,8 @@ def test_welcome_publication_and_map_work_without_pilot(local_funnel, monkeypatc
     assert client.get(today).json["orders"][0]["status"] == "completed"
 
 
-def test_welcome_internal_report_respects_pending_seo_and_snoozed_catalog(local_funnel, monkeypatch):
+@pytest.mark.parametrize("stale", [False, True])
+def test_welcome_internal_report_respects_pending_seo_and_snoozed_catalog(local_funnel, monkeypatch, stale):
     from services import today_map_work
     client, db, identity = local_funnel
     chat, today, _ = _pilot_input(local_funnel, monkeypatch)
@@ -927,12 +928,24 @@ def test_welcome_internal_report_respects_pending_seo_and_snoozed_catalog(local_
                                                        business_id="point", action="later"))
     offer = client.post(chat, json=defer).json["offer"]
     assert offer["kind"] == "review_first_results" and offer["remaining"] > 10
+    if stale:
+        with db.cursor() as c:
+            c.execute("UPDATE reviewreplydrafts SET review_text='Предыдущая версия' WHERE review_id='r12'")
+        db.commit()
     request = dict(action="accept", kind=offer["kind"], version=offer["version"])
     response = client.post(chat, json=request)
     assert response.status_code == 200, response.json
     order, = response.json["orders"]
     assert order["status"] == "completed" and order["result"]["automatic"]
     assert order["result"]["unanswered"] == offer["remaining"]
+    if stale:
+        assert order["replies"] == {"state": "pending", "items": []}
+    else:
+        assert order["replies"]["state"] == "ready"
+        items = order["replies"]["items"]
+        assert len(items) == 10 and items[0]["id"] == "r12"
+        assert all(item["reply"] == "Спасибо за отзыв " + item["id"] for item in items)
+        listing_replies.prepare_next(db, lambda *_: pytest.fail("must reuse existing drafts"))
     assert not response.json.get("map_work", {}).get("offers")
     assert client.post(chat, json=request).json["orders"] == [order]
     assert client.get(today).json["orders"] == [order]

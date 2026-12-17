@@ -69,6 +69,22 @@ def _rows(cursor, business, payload, selection=None, lock=False):
     return result
 
 
+def ready_batch(cursor, business, payload):
+    """Pin existing replies with the report. Never generate or approve replies here."""
+    expected = min(10, payload["result"]["unanswered"])
+    if not expected:
+        return None
+    cursor.execute("""SELECT to_regclass('reviewreplydrafts') IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM journey_actions WHERE business_id=%s AND entity_type='funnel_work'
+        AND action_type='review_replies') AS eligible""", (business,))
+    if not cursor.fetchone()["eligible"]:
+        return None
+    rows = _rows(cursor, business, payload)
+    if len(rows) != expected or not all(row.get("draft_id") for row in rows):
+        return None
+    return dict(state="ready", selection={row["id"]: row["revision"] for row in rows})
+
+
 def _save(cursor, action, batch):
     cursor.execute("""UPDATE journey_actions SET payload_json=jsonb_set(payload_json,'{reply_batch}',%s)
         WHERE id=%s AND status='completed'""", (Json(batch), action))

@@ -406,6 +406,9 @@ def _complete_listing(cursor, business_id, action_id, payload, revision):
     if not preview:
         return False
     evidence = {"result": {**preview["report"], "automatic": True}, "result_proof": preview["proof"]}
+    batch = listing_replies.ready_batch(cursor, business_id, {**payload, **evidence})
+    if batch:
+        evidence["reply_batch"] = batch
     _record_step(cursor, action_id, None, "start_report", "ready", "in_progress", revision, {})
     _record_step(cursor, action_id, None, "complete_report", "in_progress", "completed", revision + 1, evidence)
     return True
