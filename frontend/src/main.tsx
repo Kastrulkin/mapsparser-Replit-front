@@ -8,9 +8,6 @@ import { installBrowserSessionFetch } from './lib/browserSessionFetch';
 import { loadMiniAppSdk } from './lib/miniAppPlatform';
 
 const CHUNK_RELOAD_STORAGE_KEY = 'localos_chunk_reload_attempted';
-const TELEGRAM_CONTROL_PATH = '/telegram/control';
-const TELEGRAM_SDK_URL = 'https://telegram.org/js/telegram-web-app.js?63';
-const TELEGRAM_SDK_TIMEOUT_MS = 5_000;
 
 installBrowserSessionFetch();
 
@@ -76,34 +73,6 @@ const renderApplication = () => {
         </ErrorBoundary>
     );
 };
-
-const isTelegramControlRoute = () => window.location.pathname === TELEGRAM_CONTROL_PATH;
-
-const loadTelegramSdk = () => new Promise<void>((resolve) => {
-    if (window.Telegram?.WebApp) {
-        resolve();
-        return;
-    }
-
-    let settled = false;
-    const finish = () => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timeoutId);
-        resolve();
-    };
-    const timeoutId = window.setTimeout(finish, TELEGRAM_SDK_TIMEOUT_MS);
-    const existing = document.querySelector<HTMLScriptElement>(`script[src="${TELEGRAM_SDK_URL}"]`);
-    const script = existing || document.createElement('script');
-    script.addEventListener('load', finish, { once: true });
-    script.addEventListener('error', finish, { once: true });
-    if (!existing) {
-        script.src = TELEGRAM_SDK_URL;
-        script.async = true;
-        script.dataset.localosTelegramSdk = 'true';
-        document.head.appendChild(script);
-    }
-});
 
 const startApplication = async () => {
     if (['/telegram/control', '/max/control'].includes(window.location.pathname)) await loadMiniAppSdk();
