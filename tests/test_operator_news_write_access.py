@@ -32,6 +32,11 @@ class RoleCursor:
             self.read_queries += 1
             self.last_operation = "business_access"
             return
+        if self.last_query.startswith("select role from business_members"):
+            assert bound_params == ("business-1", self.actor_id) * 2
+            self.last_operation = "write_roles"
+            self.write_role_queries += 1
+            return
         if "select bm.role" in self.last_query:
             assert bound_params == (
                 "business-1",
@@ -134,9 +139,9 @@ def _actor(user_id, superadmin=False):
     [
         (_actor("viewer-1"), 403, 1, (0, 0), None),
         (_actor("network-viewer-1"), 403, 1, (0, 0), None),
-        (_actor("member-1"), 200, 1, (1, 1), 1),
-        (_actor("network-member-1"), 200, 1, (1, 1), 1),
-        (_actor("mixed-role-1"), 200, 1, (1, 1), 1),
+        (_actor("member-1"), 200, 2, (1, 1), 1),
+        (_actor("network-member-1"), 200, 2, (1, 1), 1),
+        (_actor("mixed-role-1"), 200, 2, (1, 1), 1),
         (_actor("owner-1"), 200, 0, (1, 1), 1),
         (_actor("network-owner-1"), 200, 1, (1, 1), 1),
         (_actor("superadmin-1", superadmin=True), 200, 0, (1, 1), 1),

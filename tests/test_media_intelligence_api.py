@@ -202,7 +202,7 @@ class _AccessCursor:
         self.role_queries = 0
 
     def execute(self, query, _params=None):
-        if "SELECT bm.role" in str(query):
+        if "SELECT bm.role" in str(query) or "SELECT role FROM business_members" in str(query):
             self.role_queries += 1
 
     def fetchone(self):
@@ -288,8 +288,9 @@ def test_viewer_cannot_reach_any_media_write_handler(monkeypatch, path, payload,
     assert database.conn.committed is False
 
 
-def test_editor_can_create_media_asset_after_actual_write_gate(monkeypatch):
-    database = _AccessDatabase("editor")
+@pytest.mark.parametrize("role", ["member", "manager", "editor"])
+def test_media_asset_requires_a_known_write_role(monkeypatch, role):
+    database = _AccessDatabase(role)
     created = []
     monkeypatch.setattr(media_intelligence_api, "DatabaseManager", lambda: database)
     monkeypatch.setattr(media_intelligence_api, "require_auth_from_request", lambda: {"user_id": "editor-1"})
@@ -305,9 +306,13 @@ def test_editor_can_create_media_asset_after_actual_write_gate(monkeypatch):
         json={"business_id": "business-1", "original_url": "https://public.invalid/photo.jpg"},
     )
 
+    if role == "editor":
+        assert response.status_code == 403
+        assert not created and not database.conn.committed
+        return
     assert response.status_code == 200
     assert created and created[0]["business_id"] == "business-1"
-    assert database.conn.cursor_instance.role_queries == 1
+    assert database.conn.cursor_instance.role_queries == 2
     assert database.conn.committed is True
 
 

@@ -1451,53 +1451,56 @@ def auth_set_password():
 @rate_limit_if_available("5 per hour")
 def confirm_reset():
     """Подтверждение сброса пароля с новым паролем"""
+    from datetime import datetime
+    from auth_system import hash_password
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(field), str) and data[field].strip()
+        for field in ("email", "token", "password")
+    ):
+        return jsonify({"error": "Все поля обязательны"}), 400
+
+    conn = None
     try:
-        data = request.get_json()
-        email = normalize_email(data.get('email'))
-        token = data.get('token')
-        new_password = data.get('password')
-
-        if not all([email, token, new_password]):
-            return jsonify({"error": "Все поля обязательны"}), 400
-
-        # Проверяем токен
         conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("""
             SELECT id, reset_token, reset_token_expires
             FROM Users
             WHERE LOWER(email) = %s AND reset_token = %s
-        """, (email, token))
+            FOR UPDATE
+        """, (normalize_email(data["email"]), data["token"]))
         user = cursor.fetchone()
-
         if not user:
             return jsonify({"error": "Неверный токен"}), 400
 
-        # Проверяем срок действия токена
-        from datetime import datetime
-        if datetime.now() > datetime.fromisoformat(user[2]):
+        expires = user["reset_token_expires"]
+        if isinstance(expires, str):
+            try:
+                expires = datetime.fromisoformat(expires)
+            except ValueError:
+                expires = None
+        if not isinstance(expires, datetime) or datetime.now(expires.tzinfo) >= expires:
             return jsonify({"error": "Токен истек"}), 400
 
-        # Устанавливаем новый пароль
-        from auth_system import set_password
-        result = set_password(user[0], new_password)
-
-        if 'error' in result:
-            return jsonify(result), 400
-
-        # Очищаем токен
+        # Consume the locked token and revoke sessions in the same transaction.
         cursor.execute("""
             UPDATE Users
-            SET reset_token = NULL, reset_token_expires = NULL
+            SET password_hash = %s, reset_token = NULL, reset_token_expires = NULL, updated_at = NOW()
             WHERE id = %s
-        """, (user[0],))
+        """, (hash_password(data["password"]), user["id"]))
+        cursor.execute("DELETE FROM UserSessions WHERE user_id = %s", (user["id"],))
         conn.commit()
-        conn.close()
-
         return jsonify({"success": True, "message": "Пароль успешно изменен"})
-
     except Exception:
+        if conn is not None:
+            conn.rollback()
         return internal_error_response("Не удалось подтвердить сброс пароля")
+    finally:
+        if conn is not None:
+            conn.close()
+
 
 @app.route('/api/public/request-report', methods=['POST', 'OPTIONS'])
 @rate_limit_if_available("10 per hour")
