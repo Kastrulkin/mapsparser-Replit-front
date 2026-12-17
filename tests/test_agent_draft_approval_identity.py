@@ -53,6 +53,9 @@ def _approval_fixture(*, current_text="Snapshot A"):
         "output_json": {},
         "created_by_user_id": "owner-1",
     }
+    cursor.tables["agent_blueprints"][run["blueprint_id"]] = {
+        "id": run["blueprint_id"], "business_id": run["business_id"], "status": "active",
+    }
     cursor.tables["agent_runs"][run["id"]] = run
     cursor.tables["prospectingleads"]["lead-1"] = {
         "id": "lead-1",
