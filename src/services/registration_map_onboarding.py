@@ -199,12 +199,15 @@ def _snapshot(cursor, job):
 
 
 def service_changes(setup, business_id, url):
+    from services import service_seo
     identity = _map_identity(url)
     if not identity:
         return [], []
     target = identity[0]
     items = [item for item in setup['items'] or [] if item.get('source_business_id') == business_id
              and (_map_identity(item.get('source_url')) or (None,))[0] == target]
+    if any(item.get('seo_revision') for item in items):
+        items = service_seo.review_catalog(items, prepare=True)
     changes = [item for item in items if item.get('reason') and not item.get('price_conflict')
                and not item.get('accepted') and item.get('key') and setup['dirty'] != 'true'
                and (item.get('original') != item.get('proposed')

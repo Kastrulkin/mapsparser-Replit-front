@@ -18,7 +18,8 @@ from core.service_safe_wordstat import normalize_query_text
 from service_categorizer import categorizer
 from wordstat_client import WordstatClient, WordstatTemporaryUnavailable, extract_popular_queries
 from wordstat_config import config
-from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit, service_demand, service_seo
+from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit
+from services import service_demand, service_price_quality, service_seo
 from services.contact_intelligence_service import is_medical_service_code
 from services.initial_setup_sources import (
     TELEGRAM_CHANNEL_HINT, TelegramChannelLinkRequired, clean, dated, read_map, read_social, read_website, source_url,
@@ -112,10 +113,12 @@ def load(cursor, business_id, lock=False):
     cursor.execute('SELECT * FROM initial_business_setups WHERE business_id=%s' + (' FOR UPDATE' if lock else ''), (business_id,))
     row = dict(cursor.fetchone() or {})
     data = row.get('data') or {}
-    if data.get('services') and data.get('seo_revision') != service_seo.REVISION:
+    if data.get('services') and (data.get('seo_revision') != service_seo.REVISION
+                                 or (not data.get('saved') and not data.get('price_quality_checked'))):
         # Refresh old automatic drafts in memory before both preview and approval.
         data['services'] = service_seo.review_catalog(data['services'], prepare=True)
         data['seo_revision'] = service_seo.REVISION
+        data['price_quality_checked'] = True
     return row
 
 
@@ -897,6 +900,8 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
                         and previous['proposed'] == proposed and previous['proposed_description'] == proposed_desc
                         and merge_service_wordstat_keywords(assigned, suggested) == assigned)
         proposals.append({'key': key, 'service_id': service.get('id'), 'original': name, 'accepted': accepted,
+                          'price_text': service.get('price_text'),
+                          'source_business_id': service.get('source_business_id') or row['business_id'],
                           'description': description, 'previous_name': service.get('optimized_name'),
                           'previous_description': service.get('optimized_description'),
                           'proposed': proposed, 'proposed_description': proposed_desc,
@@ -904,6 +909,10 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
                           'source_variants': variants_by_name.get(name.casefold(), [])[:6],
                           'price_conflict': len({entry.get('price_text') for entry in variants_by_name.get(name.casefold(), []) if entry.get('price_text')}) > 1, 'category': service.get('category'),
                           'keywords': keywords})
+        if previous.get('duration_answer'):
+            options = service_price_quality.duration_options(proposals[-1])
+            if service_price_quality.resolution(previous, options):
+                proposals[-1]['duration_answer'] = previous['duration_answer']
     proposals = service_seo.review_catalog(proposals, prepare=True)
     category_keywords = []
     if category:
@@ -911,7 +920,8 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
         category_keywords = keywords or _local_topics(category, city, 'Вид деятельности')
     if proposals and not row.get('provisional') and not row['data'].get('saved'):
         row['data']['service_ai'] = {'state': 'pending'}
-    row['data'].update(services=proposals, seo_revision=service_seo.REVISION, category_keywords=category_keywords, seo_dirty=False, seo_prepared=True,
+    row['data'].update(services=proposals, seo_revision=service_seo.REVISION, price_quality_checked=True,
+                       category_keywords=category_keywords, seo_dirty=False, seo_prepared=True,
                        seo_profile_scope=fingerprint(profile.get('name'), profile.get('city'), profile.get('business_type')))
 
 
@@ -975,7 +985,8 @@ def _service_review_items(cursor, row):
                     for source in row['data'].get('sources', {}).values()
                     if source['kind'] == 'map' and source['status'] == 'ready' and not source.get('competitor')
                     for item in source.get('catalog', [])}
-    return [dict(item, has_original=item.get('service_id') in original_ids
+    return [dict({key: value for key, value in item.items() if key != 'duration_answer'},
+                 has_original=item.get('service_id') in original_ids
                  or item['original'].casefold() in map_services) for item in proposals]
 
 
@@ -1395,6 +1406,28 @@ def restart_setup(cursor, row, actor_id, profile, confirmed):
 def operate(cursor, row, actor, profile, payload):
     action = payload.get('action')
     actor_id = actor['user_id']
+    if action == 'service_duration':
+        data = row['data']
+        services = data.get('services') or []
+        matching = [item for item in services if item.get('key') == payload.get('key')]
+        if (len(matching) != 1 or data.get('seo_dirty') or data.get('saved') or row.get('provisional')
+                or (not data.get('seo_prepared') and (data.get('service_ai') or {}).get('state') != 'ready')
+                or (data.get('service_ai') or {}).get('state') in ('pending', 'queued')
+                or (matching[0].get('source_business_id') or row['business_id']) != row['business_id']):
+            raise Conflict('Прайс обновился. Откройте свежий разбор.')
+        selected = matching[0]
+        options = service_price_quality.duration_options(selected)
+        if not options or options['source'] != payload.get('source'):
+            raise Conflict('Условия услуги изменились. Обновите разбор.')
+        value = payload.get('choice')
+        if value != 'later' and (type(value) is not int or value not in options['minutes']):
+            raise ValueError('Выберите одну из указанных длительностей.')
+        proposal = dict(selected, duration_answer=dict(source=options['source'], choice=value, actor_id=actor_id))
+        updated = service_seo.review_catalog([proposal if item is selected else item for item in services], prepare=True)
+        if value != 'later' and not next(item for item in updated if item['key'] == selected['key']).get('reason'):
+            raise Conflict('Такой вариант уже есть в прайсе. Проверьте услуги.')
+        data['services'] = updated
+        return 'Вопрос отложен.' if value == 'later' else 'Уточнили длительность в черновике. На карте ничего не меняли.'
     if action == 'message':
         return intake_message(cursor, row, actor, profile, payload)
     if action == 'restart':

@@ -69,7 +69,7 @@ export type Setup = {
   activity: { message: string; reply: string; at: string }[];
 };
 type SetupResponse = { available: boolean; registration_map_check?: RegistrationMapCheck; can_edit?: boolean; setup?: Setup | null; message?: string };
-export type Action = { action: string; key?: string; message?: string; name?: string; description?: string; text?: string; category?: string };
+export type Action = { action: string; key?: string; message?: string; name?: string; description?: string; text?: string; category?: string; source?: string; choice?: number | 'later' };
 export type Invite = { email: string; invite_url?: string; login_path?: string; existing_account: boolean };
 
 export const setupUrl = (id: string) => '/operator/initial-setup/' + encodeURIComponent(id);

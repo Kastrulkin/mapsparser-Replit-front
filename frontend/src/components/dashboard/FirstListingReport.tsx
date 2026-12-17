@@ -9,8 +9,10 @@ import { CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
 import { businessResultHref } from '@/components/operator/businessResultHref';
+import { PriceListQuality, type PriceQuality } from './PriceListQuality';
 
 export type ListingReport = {
+  price_quality?: PriceQuality;
   service_ai?: ServiceAnalysis;
   automatic?: boolean;
   title: string;
@@ -110,6 +112,9 @@ export function FirstListingReport({ report, confirmedAt, business, ru, serviceP
     </p>}
     {services > 0 && <p>{ru ? `Проверили ${counted(services, 'услугу', 'услуги', 'услуг')}. ${changes ? `Подготовили ${counted(changes, 'правку', 'правки', 'правок')}.` : 'Новых правок нет.'}`
       : `Services checked · ${services}. Suggested edits · ${changes}.`}</p>}
+    {confirmedAt && onServicesChanged && report.price_quality && <PriceListQuality
+      key={[business, ...report.price_quality.durations.map(item => item.source + item.choice)].join('|')}
+      business={business} quality={report.price_quality} ru={ru} onChanged={onServicesChanged} />}
     {showChanges && <ServiceChanges business={business} report={report} ru={ru} onChanged={onServicesChanged} />}
     {services > 0 && <ServiceAnalysisNote analysis={report.service_ai} ru={ru} />}
     {!servicePreview && example && <details open={confirmedAt ? undefined : true}>

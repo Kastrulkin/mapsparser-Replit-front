@@ -443,6 +443,13 @@ def catalog_rows(raw, url, *, limit=60):
         if name:
             rows.append({'name': name, 'description': clean(row.get('description') or label.get('description') or structured.get('description'), 900),
                          'category': clean(row.get('category'), 140), 'url': url})
+            price = row.get('price_text') or row.get('price')
+            currency = clean(row.get('currency'), 12)
+            if type(price) in (int, float, str) and str(price).strip():
+                amount = clean(str(price), 100)
+                if currency and currency.upper() not in ('RUB', 'RUR', 'РУБ', 'РУБ.', '₽') and currency not in amount:
+                    amount += ' ' + currency
+                rows[-1]['price_text'] = amount
         if len(rows) == limit:
             break
     return rows

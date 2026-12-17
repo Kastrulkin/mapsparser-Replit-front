@@ -3,7 +3,7 @@
 from hashlib import sha256
 import json
 
-from services import service_seo
+from services import service_price_quality, service_seo
 
 
 # Only one current Yandex listing may represent the selected business. Older
@@ -76,7 +76,7 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
     cursor.execute("""
         SELECT c.title,c.address,c.url,c.company_location_id::text AS location,c.overview,
                c.created_at,s.data->>'registration_check_id' AS check_id,
-               s.data->'service_ai' AS service_ai,
+               s.data->'service_ai' AS service_ai, s.data->>'saved' AS setup_saved,
                s.data->'services' AS drafts, s.data->>'seo_prepared' AS prepared,
                s.data->>'seo_dirty' AS dirty, s.provisional, reviews.*,
                (SELECT jsonb_agg(jsonb_build_object('original',u.name,'description',u.description,
@@ -150,6 +150,12 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
                 row["review_version"], services, result]
     proof = sha256(json.dumps(evidence, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     preview_data = {"report": result, "proof": proof}
+    if (row['check_id'] and row.get('setup_saved') != 'true'
+            and (ai or {}).get('state') not in ('pending', 'queued')):
+        quality = service_price_quality.analyze([service for service in services
+            if (service.get('source_business_id') or business_id) == business_id])
+        if quality:
+            preview_data['price_quality'] = quality
     if include_inputs and not row['check_id']:
         preview_data.update(menu=menu, menu_version=menu_version)
     if include_edits:
@@ -167,9 +173,14 @@ def current_service_summary(cursor, business_id, payload):
         return result
     latest = preview(cursor, business_id, payload)
     if not latest or any(latest['report'][key] != result.get(key) for key in ('title', 'address')):
-        return dict(result, services=0, changes=0, example=None)
+        stale = dict(result, services=0, changes=0, example=None)
+        stale.pop('price_quality', None)
+        return stale
     refreshed = {**result, **{key: latest['report'][key] for key in ('services', 'changes', 'example', 'seo_revision')}}
     refreshed.pop('service_ai', None)
+    refreshed.pop('price_quality', None)
+    if latest.get('price_quality'):
+        refreshed['price_quality'] = latest['price_quality']
     if latest['report'].get('service_ai'):
         refreshed['service_ai'] = latest['report']['service_ai']
     return refreshed

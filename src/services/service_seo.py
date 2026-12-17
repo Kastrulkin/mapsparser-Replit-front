@@ -3,7 +3,7 @@ from collections import Counter
 import re
 
 from core.service_safe_wordstat import incomplete_service_query, is_unsafe_query
-from services import service_copy_privacy, service_demand
+from services import service_copy_privacy, service_demand, service_price_quality
 
 REVISION = 1
 _SENTENCE = re.compile(r'(?<=[.!?])\s+(?=[А-ЯЁA-Z0-9])')
@@ -455,6 +455,9 @@ def _review(item, prepare, issues=None, index=0):
     if item.get('price_conflict'):
         return reject('price_conflict')
     if conflicting_duration(before):
+        confirmed = service_price_quality.duration_proposal(item)
+        if confirmed:
+            return dict(result, **confirmed)
         return reject('duration_conflict')
     if service_copy_privacy.sensitive(name) or service_copy_privacy.sensitive(before):
         return reject('protected_source')
@@ -522,6 +525,12 @@ def _copy_key(text):
 def review_catalog(items, *, prepare=False, issues=None):
     """Keep all originals for manual editing. Only substantive changes carry a reason."""
     reviewed = [_review(item, prepare, issues, index) for index, item in enumerate(items) if isinstance(item, dict)]
+    if prepare:
+        for index, copy, explanation in service_price_quality.suggestions(reviewed):
+            candidate = dict(reviewed[index], proposed_description=copy, reason=explanation)
+            reviewed[index] = _review(candidate, False, issues, index)
+            if issues is not None and reviewed[index].get('reason'):
+                issues.pop(index, None)
     titles = Counter(_key(item.get('original')) for item in reviewed)
     originals = Counter(_copy_key(item.get('description')) for item in reviewed)
     texts = Counter(_copy_key(item.get('proposed_description')) for item in reviewed)

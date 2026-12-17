@@ -488,6 +488,46 @@ def test_jinlian_preserves_sources_original_and_owner_scope(pilot, monkeypatch):
     }
 
 
+def test_owner_can_defer_or_resolve_duration_only_in_current_draft(pilot):
+    from services import service_price_quality
+    client, conn = pilot
+    cursor = conn.cursor()
+    row = setup.init(cursor, JINLIAN, 'registration')
+    item = dict(key='m', original='Общий массаж 90 минут', description='2 ч Общий массаж. Продолжительность — 90 минут.',
+                keywords=[], source_business_id=JINLIAN, accepted=False, service_id=None)
+    row['data'].update(services=[item], started=True, seo_prepared=True, seo_dirty=False, saved=False)
+    setup.persist(cursor, row)
+    conn.commit()
+    cursor.execute('SELECT count(*) n FROM userservices WHERE business_id=%s', (JINLIAN,))
+    count = cursor.fetchone()['n']
+    source = service_price_quality.duration_options(item)['source']
+    payload = dict(action='service_duration', revision=row['revision'], key='m', source=source, choice=90)
+    url = SETUP + JINLIAN
+    assert client.post(url, json=payload, headers={'X-Pilot-Actor': 'other'}).status_code == 403
+    assert client.post(url, json=dict(payload, source='different')).status_code == 409
+    assert client.post(url, json=dict(payload, choice=45)).status_code == 400
+    assert client.post(url, json=dict(payload, choice='90')).status_code == 400
+    for choice in ['later', 90, 120, 'later']:
+        response = client.post(url, json=dict(payload, choice=choice))
+        assert response.status_code == 200, response.get_json()
+        assert client.post(url, json=payload).status_code == 409
+        state = response.get_json()['setup']
+        payload['revision'] = state['revision']
+        result, = state['services']
+        assert 'duration_answer' not in result
+        assert result['description'] == item['description']
+        if choice == 'later':
+            assert not result.get('reason')
+            assert result['proposed_description'] == item['description']
+        else:
+            assert result['proposed'] == f'Общий массаж {choice} минут'
+            assert result['proposed_description'] == f'Общий массаж длится {choice} минут.'
+        stored = setup.load(cursor, JINLIAN)['data']['services']
+        assert service_price_quality.analyze(stored)['durations'][0]['choice'] == choice
+    cursor.execute('SELECT count(*) n FROM userservices WHERE business_id=%s', (JINLIAN,))
+    assert cursor.fetchone()['n'] == count
+
+
 def test_prepare_searches_wordstat_for_each_service_and_saves_after_review(pilot, monkeypatch):
     from wordstat_client import WordstatClient
     from wordstat_config import config
