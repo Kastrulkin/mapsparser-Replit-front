@@ -435,9 +435,18 @@ describe('Follow-up after verified review replies', () => {
     expect(screen.queryByRole('button', { name: 'Посмотреть публикацию' })).toBeNull();
   });
 
-  it('preserves the check but defers the next suggestion during an urgent task', async () => {
+  it('keeps the saved post accessible below an urgent Today task', async () => {
     request.mockResolvedValueOnce({ ...base, review_followup: checked, offer: news });
-    render(<MemoryRouter><FunnelHint surface="today" attention scope={scope} /></MemoryRouter>);
+    render(<MemoryRouter><FunnelHint surface="today" attention suppressOffer scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText('Новых отзывов нет')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть публикацию' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Что рассказать мастеру перед первым визитом');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('respects disabled suggestions when an urgent task and a draft coexist', async () => {
+    request.mockResolvedValueOnce({ ...base, enabled: false, review_followup: checked, offer: news });
+    render(<MemoryRouter><FunnelHint surface="today" attention suppressOffer scope={scope} /></MemoryRouter>);
     expect(await screen.findByText('Новых отзывов нет')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Посмотреть публикацию' })).toBeNull();
   });

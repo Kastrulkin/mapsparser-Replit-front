@@ -282,7 +282,8 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     && welcome?.result?.details_status === 'ready' && analysis && !registrationWorking(welcome)
     && analysis.drafts > 10 && analysis.drafts === analysis.unanswered && data?.offer?.branch
     && data.offer.remaining === analysis.unanswered && !data.orders.some(order => order.offer.publication);
-  const offer = data?.offer?.draft_id && (attention || data.enabled === false) ? null
+  // A saved post is a result. Keep it accessible below urgent work with a secondary action.
+  const offer = data?.offer?.draft_id && data.enabled === false ? null
     : priorityReview && data?.offer ? { ...data.offer, priorityReview: true }
     : redundant || (suppressOffer && !reportFollowup && !data?.offer?.draft_id) ? null : data?.offer;
   const pending = Boolean(first && first.status !== 'completed');
@@ -630,7 +631,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
         : 'text-sm leading-6 text-muted-foreground'}>{offerDescription(offer, ru)}</p>
       <div className="flex flex-wrap gap-2">
         <Dialog open={Boolean(review)} onOpenChange={open => { if (open) { setCopyStatus(''); setReview(offer); } else if (!busy) setReview(null); }}>
-          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={suppressOffer && !offer.draft_id ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
+          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={attention || (suppressOffer && !offer.draft_id) ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
             {offer.draft_id ? (ru ? 'Посмотреть публикацию' : 'Preview post') : offer.priorityReview ? (ru ? 'Выбрать первые 10' : 'Prioritize 10 reviews')
               : offer.kind === 'review_replies' && offer.branch
               ? (ru ? 'Поручить ответы' : 'Request draft replies')
