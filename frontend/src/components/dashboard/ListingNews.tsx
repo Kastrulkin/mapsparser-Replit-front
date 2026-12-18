@@ -1,4 +1,5 @@
 import { Newspaper, Scissors } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useId } from 'react';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -36,16 +37,16 @@ function newsParts(text: string) {
   return { title: first.trim(), body };
 }
 
-export function ListingNews({ preview, ru, compact }: { preview: string; ru: boolean; compact: boolean }) {
+export function ListingNews({ preview, ru, compact, inChat }: { preview: string; ru: boolean; compact: boolean; inChat: boolean }) {
   const { title, body } = newsParts(preview);
   return <>
     {!compact && <NewsMark haircut={/стрижк|стрижек|haircut/i.test(title)} />}
-    <div className={compact ? 'space-y-1 [overflow-wrap:anywhere]' : 'space-y-3 [overflow-wrap:anywhere] [@container(min-width:38rem)]:pr-52'}>
+    <div className={cn('[overflow-wrap:anywhere]', inChat ? 'space-y-1' : 'space-y-3', !compact && '[@container(min-width:38rem)]:pr-52')}>
       <h3 className={compact ? 'text-balance text-lg font-normal leading-snug tracking-tight'
         : 'max-w-xl text-balance text-xl font-normal leading-tight tracking-tight text-slate-950 dark:text-foreground [@container(min-width:18rem)]:text-2xl [@container(min-width:38rem)]:text-3xl'}>
         {title || (ru ? 'Черновик новости' : 'Draft post')}
       </h3>
-      <p className={compact ? 'line-clamp-2 text-sm leading-5' : 'line-clamp-3 max-w-lg text-pretty text-sm leading-5 [@container(min-width:18rem)]:text-base [@container(min-width:18rem)]:leading-relaxed'}>{body.split('\n')[0]}</p>
+      <p className={inChat ? 'line-clamp-2 max-w-lg text-sm leading-5' : 'line-clamp-3 max-w-lg text-pretty text-sm leading-5 [@container(min-width:18rem)]:text-base [@container(min-width:18rem)]:leading-relaxed'}>{body.split('\n')[0]}</p>
     </div>
   </>;
 }

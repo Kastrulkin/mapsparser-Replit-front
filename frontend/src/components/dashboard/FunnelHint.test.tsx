@@ -422,7 +422,9 @@ describe('Follow-up after verified review replies', () => {
     expect(await screen.findByRole('heading', { name: 'Опубликовали 35 ответов на отзывы' })).toBeVisible();
     expect(screen.getByText('Новых отзывов нет')).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Детская стрижка' })).toBeVisible();
-    expect(screen.getByText('Что рассказать мастеру перед первым визитом')).toBeVisible();
+    const excerpt = screen.getByText('Что рассказать мастеру перед первым визитом');
+    expect(excerpt).toBeVisible();
+    expect(excerpt).toHaveClass(surface === 'progress' ? 'line-clamp-2' : 'line-clamp-3');
     const more = screen.getByRole('button', { name: 'Подробнее' });
     expect(more).toHaveAttribute('aria-expanded', 'false');
     const checkedAt = screen.getByText(/проверили Яндекс Карты/i);

@@ -498,7 +498,8 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     {initialReport}
   </details>;
   const content = <div className={hasChecks || draft
-    ? compactChat ? 'mx-auto w-full max-w-3xl space-y-2' : 'mx-auto w-full max-w-4xl space-y-4'
+    ? compactChat ? 'mx-auto w-full max-w-3xl space-y-2'
+      : chatSummary ? 'mx-auto w-full max-w-4xl space-y-2' : 'mx-auto w-full max-w-4xl space-y-4'
     : 'space-y-3'} aria-label={ru ? 'Следующий шаг' : 'Next step'}>
     {hasChecks && followup && <p className="flex items-start gap-2 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
       <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />{followup.branch} · {followup.address}
@@ -620,7 +621,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     {data.map_work && !first?.result && <TodayMapWork part="report" data={data.map_work} ru={ru}
       submit={request => change({ action: 'report_map_work', request })} />}
     {offer && <section className={draft
-      ? compactChat
+      ? chatSummary
         ? 'relative isolate space-y-2 overflow-hidden rounded-2xl border border-border bg-card px-4 py-3 [container-type:inline-size]'
         : 'relative isolate space-y-4 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm [container-type:inline-size] sm:p-8'
       : 'space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4'}>
@@ -641,7 +642,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
       </div>
       {!offer.draft_id && offer.platform && platform[offer.platform] && <p className="text-sm">{offer.branch && `${offer.branch} · `}{platform[offer.platform][labelIndex]}</p>}
       {!offer.draft_id && offer.address && !listingShown && <p className="break-words text-sm text-muted-foreground">{offer.address}</p>}
-      {draft && offer.preview ? <ListingNews preview={offer.preview} ru={ru} compact={compactChat} /> : <>
+      {draft && offer.preview ? <ListingNews preview={offer.preview} ru={ru} inChat={chatSummary} compact={compactChat} /> : <>
         {offer.preview && <p className="whitespace-pre-line break-words border-l-2 border-border pl-3 text-sm leading-6">
           {offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
         </p>}
