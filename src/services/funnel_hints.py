@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 import os
 import uuid
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from psycopg2.extras import Json
 
@@ -229,6 +230,22 @@ def _orders(cursor, business_id, kinds):
     return [dict(row) for row in cursor.fetchall()]
 
 
+def _branch_timezone(cursor, business_id, location):
+    from services.business_input_settings import city_timezone, resolve
+
+    # The location belongs to the already matched current card.
+    cursor.execute("SELECT timezone, city FROM company_locations WHERE id=%s", (location,))
+    branch = cursor.fetchone() or {}
+    zone = (branch.get("timezone") or "").strip()
+    if zone:
+        try:
+            return ZoneInfo(zone).key
+        except (ValueError, ZoneInfoNotFoundError):
+            pass
+    settings = resolve(cursor, business_id)
+    return settings.get("timezone") or city_timezone(branch.get("city")) or "UTC"
+
+
 def overview(cursor, business_id, user, surface):
     user_id = user.get("user_id") or user.get("id")
     state = dashboard_hint_preferences.preferences(cursor, user_id)
@@ -246,12 +263,15 @@ def overview(cursor, business_id, user, surface):
     orders = []
     first = None
     publication = None
+    publication_location = None
     for row in existing:
         payload = row["payload_json"]
         if payload.get("listing_post"):
             if (not publication and row["status"] != "cancelled"
                     and (surface != "content" or row["status"] in ACTIVE)):
                 publication = listing_publication.view(cursor, business_id, row)
+                if publication:
+                    publication_location = payload["location"]
             continue
         confirmed = row["status"] == "completed" and row["completed_at"] and payload.get("result")
         if row["status"] not in ACTIVE and not (row["status"] == "completed" and (surface != "today" or confirmed or payload.get("approved_replies"))):
@@ -287,6 +307,13 @@ def overview(cursor, business_id, user, surface):
             if followup:
                 review_followup.personalize(followup, state)
                 response["review_followup"] = followup
+    reviews = response.get("review_followup") or {}
+    if publication_location or reviews.get("checks") or reviews.get("next_run"):
+        zone = _branch_timezone(cursor, business_id, publication_location or reviews["location"])
+        if publication:
+            publication["timezone"] = zone
+        if reviews:
+            reviews["timezone"] = zone
     if (surface in ("today", "progress") and first and first["status"] == "completed"
             and report_enabled and first["payload_json"].get("result_proof")):
         work = today_map_work.report_work(cursor, business_id, user, first["id"], state)

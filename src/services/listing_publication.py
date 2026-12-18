@@ -1,5 +1,5 @@
 """One supervised news request. Read parser snapshots, never send or queue a post."""
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import json
 import uuid
 
@@ -141,6 +141,14 @@ def _plan(cursor, row, card):
     return dict(id=plan_id, existing=False)
 
 
+def _checked_at(value):
+    # cards.created_at and earlier receipts store UTC without an offset.
+    instant = datetime.fromisoformat(value) if isinstance(value, str) else value
+    if instant.tzinfo is None:
+        instant = instant.replace(tzinfo=timezone.utc)
+    return instant.astimezone(timezone.utc).isoformat()
+
+
 def verify(cursor, row):
     payload = row["payload_json"]
     post = payload["listing_post"]
@@ -151,7 +159,7 @@ def verify(cursor, row):
     card = cursor.fetchone()
     if not _same_listing(card, payload) or not _matches(card["news"], payload["offer"]["preview"], post["approved_at"]):
         return None
-    return dict(publication_proof=dict(card=card["id"], checked_at=card["created_at"].isoformat()),
+    return dict(publication_proof=dict(card=card["id"], checked_at=_checked_at(card["created_at"])),
                 content_plan=_plan(cursor, row, card))
 
 
@@ -168,7 +176,7 @@ def view(cursor, business, row):
         result.update(access=first_listing_news.access(cursor, business, offer["listing_url"]),
                       pending_access=bool(offer.get("pending_access")))
         return result
-    result["verified_at"] = payload["publication_proof"]["checked_at"]
+    result["verified_at"] = _checked_at(payload["publication_proof"]["checked_at"])
     plan = payload["content_plan"]
     cursor.execute("""SELECT period_start,period_end,period_days FROM contentplans
         WHERE id=%s AND business_id=%s AND plan_status<>'archived' AND period_end>=CURRENT_DATE""",

@@ -1,4 +1,6 @@
-import { NewsApproval, NewsReceipt, type Publication } from './ListingPublication';
+import { NewsApproval, NewsReceipt, type ContentAccess, type Publication } from './ListingPublication';
+import { getCapabilityAccessForBusiness } from '@/lib/subscriptionAccess';
+import type { BusinessRecord } from '@/types/business';
 import { ListingNews } from './ListingNews';
 import { ReviewFollowup, ReviewHistory, type ReviewResult } from './ReviewFollowup';
 import { listingNextStep } from './listingNextStep';
@@ -36,10 +38,20 @@ type ReviewListener = (stage: ListingReviewStage, hasReportWork: boolean, hintsE
 type Payload = { publication?: Publication; review_followup?: ReviewResult; map_work?: MapWorkOverview; enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
 export type FunnelHintScope = {
   currentBusinessId?: string | null;
+  currentBusiness?: Pick<BusinessRecord, 'id' | 'subscription_access' | 'subscription_tier' | 'subscription_status' | 'subscription_ends_at'> | null;
   controlScope?: { kind?: string; id?: string } | null;
-  user?: { demo_mode?: boolean } | null;
+  user?: { demo_mode?: boolean; is_superadmin?: boolean } | null;
   demoMode?: boolean;
 };
+
+function contentAccess(scope: FunnelHintScope): ContentAccess {
+  const business = scope.currentBusiness;
+  if (scope.user?.is_superadmin) return 'open';
+  if (!business || business.id !== scope.currentBusinessId) return 'unknown';
+  const access = getCapabilityAccessForBusiness(business, 'social_content');
+  if (access.allowed) return 'open';
+  return business.subscription_access?.active ? 'restricted' : access.requiredTier;
+}
 
 const names: Record<Kind, [string, string, string, string]> = {
   setup_sources: [
@@ -227,13 +239,14 @@ export function FunnelHint({ surface, automaticReview = false, registrationChat 
   if (!active || !business || scope.demoMode || scope.user?.demo_mode
       || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return <>{fallback}</>;
   const renderHint = (showing: boolean, check?: RegistrationMapCheck | null, listener?: ReviewListener) => !featureFlags.funnelHints ? (showing ? null : fallback) :
-    <ScopedFunnelHint automaticReview={automaticReview || showing} welcome={check ?? registration} attention={attention}
+    <ScopedFunnelHint automaticReview={automaticReview || showing} welcome={check ?? registration} attention={attention} calendar={contentAccess(scope)}
       key={`${business}:${surface}:${refreshKey || ''}:${check?.id || ''}:${registrationWorking(check) ? 'working' : 'ready'}`} business={business} surface={surface}
     compact={compact} listingShown={listingShown} onListingReview={listener || onListingReview} inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={showing ? undefined : fallback} />;
   return registrationChat ? <ChatCheck key={business} business={business} ru={language === 'ru'}>{renderHint}</ChatCheck> : renderHint(false);
 }
 
-function ScopedFunnelHint({ automaticReview, welcome, attention, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown }: {
+function ScopedFunnelHint({ automaticReview, welcome, attention, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown, calendar }: {
+  calendar: ContentAccess;
   automaticReview: boolean;
   welcome?: RegistrationMapCheck | null; attention: boolean;
   listingShown: boolean;
@@ -498,7 +511,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     {!trackingMaps && priceWork}
     {initialReport}
   </details>;
-  const receipt = publication && <NewsReceipt result={publication} ru={ru} business={business} compact={chatSummary} showBranch={!hasChecks}>
+  const receipt = publication && <NewsReceipt result={publication} ru={ru} business={business} calendar={calendar} compact={chatSummary} showBranch={!hasChecks}>
     {data.can_manage && surface !== 'progress' && !publication.verified_at && <Button type="button" variant="outline"
       className="min-h-11 font-normal" disabled={busy || (publication.status === 'in_progress' && !publication.access)}
       onClick={() => void change({ action: 'set_status', kind: 'prepare_publication', id: publication.id,

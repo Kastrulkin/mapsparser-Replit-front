@@ -1046,6 +1046,7 @@ def test_review_path_from_ten_to_regular_drafts(local_funnel, monkeypatch, exist
     monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
     c = db.cursor()
     c.execute("""
+        CREATE TEMP TABLE company_locations(id text PRIMARY KEY, timezone text, city text);
         ALTER TABLE businesses ADD COLUMN subscription_status text DEFAULT 'active',
           ADD COLUMN subscription_tier text DEFAULT 'starter', ADD COLUMN subscription_ends_at timestamptz,
           ADD COLUMN is_active boolean DEFAULT true;
@@ -1164,6 +1165,9 @@ def _news_input(local_funnel, monkeypatch):
     monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
     c = db.cursor()
     c.execute("""
+        CREATE TEMP TABLE company_locations(id text PRIMARY KEY, timezone text, city text);
+        INSERT INTO company_locations VALUES ('branch','Europe/Moscow','Санкт-Петербург'),
+            ('elsewhere','Asia/Vladivostok','Владивосток');
         ALTER TABLE businesses ADD COLUMN owner_id text DEFAULT 'owner', ADD COLUMN is_active boolean DEFAULT true;
         ALTER TABLE cards ADD COLUMN products jsonb, ADD COLUMN news jsonb;
         CREATE TEMP TABLE contentplans(id text PRIMARY KEY, business_id text, scope_type text, scope_target_id text,
@@ -1372,6 +1376,13 @@ def test_first_publication_consent_exact_branch_proof_and_calendar(local_funnel,
     run_worker()
     done = overview()["publication"]
     assert done == overview(chat)["publication"] and done["verified_at"] and done["status"] == "completed"
+    assert done["verified_at"].endswith("+00:00") and done["timezone"] == "Europe/Moscow"
+    # Existing actions have the UTC timestamp of a TIMESTAMP WITHOUT TIME ZONE card.
+    c.execute("""UPDATE journey_actions SET payload_json=jsonb_set(payload_json,
+        '{publication_proof,checked_at}', '"2026-12-18T12:20:56.595181"')
+        WHERE action_type='prepare_publication'""")
+    db.commit()
+    assert overview(chat)["publication"]["verified_at"] == "2026-12-18T12:20:56.595181+00:00"
     assert len(done["plan"]["items"]) == 4 and not done["plan"]["existing"]
     c.execute("SELECT plan_status,period_end-period_start days FROM contentplans")
     assert c.fetchall() == [dict(plan_status="draft", days=13)]
@@ -1406,6 +1417,27 @@ def test_first_publication_rechecks_access_and_keeps_existing_plan(local_funnel,
     assert overview()["publication"]["plan"]["existing"]
     c.execute("SELECT id FROM contentplans")
     assert c.fetchall() == [dict(id="previous")]
+
+
+def test_listing_clock_follows_current_location_then_business(local_funnel, monkeypatch):
+    _, db, _ = local_funnel
+    chat, today, event, run_worker, overview = _news_input(local_funnel, monkeypatch)
+    event("success")
+    run_worker()
+    c = db.cursor()
+    c.execute("""ALTER TABLE businesses ADD COLUMN timezone text DEFAULT 'Asia/Yekaterinburg';
+        UPDATE company_locations SET timezone='Asia/Kathmandu' WHERE id='branch'""")
+    db.commit()
+    assert overview(chat)["review_followup"]["timezone"] == "Asia/Kathmandu"
+    c.execute("UPDATE company_locations SET timezone='invalid/zone' WHERE id='branch'")
+    db.commit()
+    assert overview(today)["review_followup"]["timezone"] == "Asia/Yekaterinburg"
+    c.execute("UPDATE businesses SET timezone=NULL WHERE id='point'")
+    db.commit()
+    assert overview()["review_followup"]["timezone"] == "Europe/Moscow"
+    c.execute("DELETE FROM company_locations WHERE id='branch'")
+    db.commit()
+    assert overview()["review_followup"]["timezone"] == "UTC"
 
 
 def test_news_publication_requires_visible_full_text_and_rejects_older_dates():

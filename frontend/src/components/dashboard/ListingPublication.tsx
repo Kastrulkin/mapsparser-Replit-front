@@ -2,6 +2,8 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, Clock3, ExternalLink } from 'lucide-react';
 import { businessResultHref } from '@/components/operator/businessResultHref';
+import type { BusinessCapabilityAccess } from '@/lib/subscriptionAccess';
+import { listingTime } from './listingTime';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,6 +16,7 @@ type Draft = {
 };
 
 export type Publication = {
+  timezone?: string;
   branch: string; address: string; access?: boolean; pending_access?: boolean; confirmation?: AccessChoice;
   id: string; revision: number; status: string; text: string; listing_url: string; verified_at?: string;
   plan?: { id: string; existing: boolean; days: number; start: string; end: string; items: { id: string; date: string; theme: string }[] };
@@ -100,7 +103,34 @@ export function NewsApproval({ draft, ru, busy, message, close, submit }: {
   </div>;
 }
 
-export function NewsReceipt({ result, business, ru, compact, showBranch, children }: {
+export type ContentAccess = 'open' | 'restricted' | 'unknown' | BusinessCapabilityAccess['requiredTier'];
+
+function CalendarLink({ planId, business, calendar, ru }: {
+  planId: string; business: string; calendar: ContentAccess; ru: boolean;
+}) {
+  const destination = businessResultHref('/dashboard/content?section=calendar&plan_id=' + encodeURIComponent(planId), business);
+  if (calendar === 'open') return <Button asChild variant="link" className="min-h-11 font-normal">
+    <Link to={destination}>{ru ? 'Открыть план в Контенте' : 'Open in Content'}</Link>
+  </Button>;
+  if (calendar === 'unknown') return null;
+  if (calendar === 'restricted') return <p className="text-muted-foreground">
+    {ru ? 'Чтобы работать с календарём, попросите владельца кабинета открыть вам доступ к «Контенту».'
+      : 'Ask the account owner for access to Content to work with the calendar.'}
+  </p>;
+  const params = new URLSearchParams({ focus: 'subscription', tier: calendar, business_id: business, return_to: destination });
+  return <div className="text-muted-foreground">
+    <p>{ru ? 'Темы доступны здесь бесплатно. Для работы с календарём в «Контенте» нужен активный тариф.'
+      : 'You can view the topics here for free. The calendar in Content requires an active plan.'}</p>
+    <Button asChild variant="link" className="min-h-11 px-0 font-normal">
+      <Link to={'/dashboard/profile?' + params + '#subscription'}>
+        {ru ? 'Посмотреть тарифы' : 'View plans'} <ArrowRight aria-hidden className="size-4 text-warning" />
+      </Link>
+    </Button>
+  </div>;
+}
+
+export function NewsReceipt({ result, business, ru, compact, showBranch, children, calendar }: {
+  calendar: ContentAccess;
   result: Publication; business: string; ru: boolean; compact: boolean; showBranch: boolean; children?: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -121,9 +151,7 @@ export function NewsReceipt({ result, business, ru, compact, showBranch, childre
       <h3 className="text-balance text-lg font-normal leading-snug tracking-tight">{headline}</h3>
     </div>
     {verified && result.verified_at && <p className="text-muted-foreground">
-      {ru ? 'Проверили ' : 'Verified '}<time dateTime={result.verified_at}>{new Date(result.verified_at).toLocaleString(locale, {
-        day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
-      })}</time>
+      {ru ? 'Проверили ' : 'Verified '}<time dateTime={result.verified_at}>{listingTime(result.verified_at, ru, result.timezone)}</time>
     </p>}
     {result.status === 'blocked' && <p>{ru ? 'Сохранили согласованный текст. Свяжемся с вами перед продолжением.' : 'Your approved text is saved. We’ll contact you before continuing.'}</p>}
     {!verified && result.status !== 'blocked' && (result.access
@@ -159,11 +187,7 @@ export function NewsReceipt({ result, business, ru, compact, showBranch, childre
           {expanded ? (ru ? 'Свернуть' : 'Collapse') : (ru ? 'Посмотреть темы' : 'Review topics')}
         </Button>}
       </>}
-      {(expanded || plan.items.length < 2) && <Button asChild variant="link" className="min-h-11 font-normal">
-        <Link to={businessResultHref('/dashboard/content?section=calendar&plan_id=' + encodeURIComponent(plan.id), business)}>
-          {ru ? 'Открыть план в Контенте' : 'Open in Content'}
-        </Link>
-      </Button>}
+      {(expanded || plan.items.length < 2) && <CalendarLink planId={plan.id} business={business} calendar={calendar} ru={ru} />}
     </div>}
   </section>;
 }

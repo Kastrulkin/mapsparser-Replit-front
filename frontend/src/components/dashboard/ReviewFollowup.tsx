@@ -6,12 +6,9 @@ import { businessResultHref } from '@/components/operator/businessResultHref';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ListingReplies, type ReplyBatch } from './ListingReplies';
+import { isBranchToday, listingInstant, listingTime } from './listingTime';
 
 type Check = { state: 'completed' | 'queued' | 'failed'; at: string; new?: number; draft_error?: boolean };
-
-function checkTime(at: string, ru: boolean) {
-  return new Date(at).toLocaleString(ru ? 'ru-RU' : 'en', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-}
 
 function checkResult(check: Check, ru: boolean) {
   if (check.state === 'failed') return ru ? 'Не удалось проверить отзывы' : 'Could not check reviews';
@@ -22,6 +19,7 @@ function checkResult(check: Check, ru: boolean) {
 }
 
 export type ReviewResult = {
+  timezone?: string;
   checks?: Check[];
   branch: string; address: string; url: string; latest: string; order_ids: string[];
   confirmed: number; remaining: number; recurring?: boolean; incomplete?: boolean; batch?: ReplyBatch;
@@ -43,11 +41,8 @@ function CheckSummary({ result, latest, previous, schedule, ru, reviews, compact
   const { confirmed, remaining, incomplete, monitoring, recurring } = result;
   const completed = latest.state === 'completed';
   const showTotal = completed && latest.new === 0 && confirmed > 0 && !remaining && !incomplete && !latest.draft_error;
-  const checked = new Date(latest.at);
-  const today = checked.toDateString() === new Date().toDateString();
-  const time = today
-    ? checked.toLocaleTimeString(ru ? 'ru-RU' : 'en', { hour: '2-digit', minute: '2-digit' })
-    : checkTime(latest.at, ru);
+  const today = isBranchToday(latest.at, result.timezone);
+  const time = listingTime(latest.at, ru, result.timezone, today);
   const summary = ru ? 'Опубликовали ' + counted(confirmed, 'ответ', 'ответа', 'ответов') + (confirmed === 1 ? ' на отзыв' : ' на отзывы')
     : `Published ${confirmed} ${confirmed === 1 ? 'reply' : 'replies'} to reviews`;
   const problem = latest.state === 'failed' || incomplete || latest.draft_error;
@@ -77,7 +72,7 @@ function CheckSummary({ result, latest, previous, schedule, ru, reviews, compact
             {showTotal && <>. <span>{checkResult(latest, ru)}</span>.</>}
             </>}
           </p>
-          {!completed && previous && <p>{ru ? 'Последняя успешная проверка' : 'Last successful check'} · {checkTime(previous.at, ru)}</p>}
+          {!completed && previous && <p>{ru ? 'Последняя успешная проверка' : 'Last successful check'} · {listingTime(previous.at, ru, result.timezone)}</p>}
           {latest.state === 'failed' && <p>{ru ? 'Сохранили предыдущие данные. ' : 'Previous results are still available. '}
             <Link className="inline-flex min-h-11 items-center underline underline-offset-4" to={reviews}>{ru ? 'Открыть отзывы' : 'View reviews'}</Link></p>}
           {latest.draft_error && remaining > 0 && <p>{ru ? 'Не удалось подготовить все ответы. Сохранённые черновики доступны.' : 'Some replies could not be drafted. Saved drafts are still available.'}</p>}
@@ -89,7 +84,7 @@ function CheckSummary({ result, latest, previous, schedule, ru, reviews, compact
       </div>
     </div>
     <div hidden={!expanded} id={detailsId} className="space-y-1 border-t border-border pt-3 text-muted-foreground">
-      {compact && showTotal && <p>{ru ? 'Проверили Яндекс Карты' : 'Checked Yandex Maps'} · {checkTime(latest.at, ru)}</p>}
+      {compact && showTotal && <p>{ru ? 'Проверили Яндекс Карты' : 'Checked Yandex Maps'} · {listingTime(latest.at, ru, result.timezone)}</p>}
       {(monitoring === 'enabled' || recurring) && <p>{ru ? 'Регулярное ведение включено' : 'Regular review management enabled'}
         {schedule && (ru ? ' · следующая проверка ' : ' · next check ') + schedule}</p>}
       {confirmed > 0 && <p>{ru ? 'За всё время опубликовано ' + counted(confirmed, 'ответ', 'ответа', 'ответов') + '.' : `Total replies published · ${confirmed}`}</p>}
@@ -109,7 +104,7 @@ export function ReviewHistory({ result, ru, children }: { result: ReviewResult; 
     <div className="divide-y divide-border rounded-2xl border border-border bg-card px-4 text-foreground sm:px-5">
       <ul className="space-y-2 py-4">
         {result.checks?.map(check => <li key={check.at + check.state} className="tabular-nums">
-          <time className="text-muted-foreground" dateTime={check.at}>{checkTime(check.at, ru)}</time>
+          <time className="text-muted-foreground" dateTime={check.at}>{listingTime(check.at, ru, result.timezone)}</time>
           {' · '}{checkResult(check, ru)}
         </li>)}
       </ul>
@@ -124,9 +119,8 @@ export function ReviewFollowup({ result, business, compact, ru, busy, quiet, mes
   const [latest, ...history] = result.checks ?? [];
   const previous = history.find(check => check.state === 'completed');
   const reviews = businessResultHref('/dashboard/card?tab=reviews&review_filter=needs_reply', business);
-  const next = next_run && new Date(next_run);
-  const schedule = next && next.getTime() > Date.now()
-    ? next.toLocaleString(ru ? 'ru-RU' : 'en', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+  const schedule = next_run && listingInstant(next_run).getTime() > Date.now()
+    ? listingTime(next_run, ru, result.timezone)
     : null;
   const prompt = sync ? (ru ? 'Готовить ответы на новые отзывы?' : 'Draft replies to new reviews?')
     : drafts ? (ru ? 'Проверять новые отзывы каждый день?' : 'Check for new reviews daily?')

@@ -470,16 +470,50 @@ describe('Follow-up after verified review replies', () => {
   });
 
   it.each(['today', 'progress'] satisfies Array<'today' | 'progress'>)('shares verified drafts and links to the exact plan on %s', async surface => {
-    const publication = { text: news.preview, branch: 'Оливер', status: 'completed', verified_at: completed.at,
+    const publication = { text: news.preview, branch: 'Оливер', status: 'completed', verified_at: '2026-12-18T12:20:56.595181', timezone: 'Europe/Moscow',
       listing_url: 'https://yandex.ru/maps/org/123456/', plan: { start: '2026-12-19', end: '2027-01-01', id: 'new-plan',
         items: [{ id: 'first', date: '2026-12-19', theme: 'Как подготовиться' }, { id: 'second', date: '2026-12-23', theme: 'Как выбрать услугу' }] } };
     request.mockResolvedValueOnce({ ...base, enabled: false, publication, review_followup: checked });
-    render(<MemoryRouter><FunnelHint surface={surface} scope={scope} /></MemoryRouter>);
+    const paid = { ...scope, currentBusiness: { id: 'point', subscription_status: 'active', subscription_tier: 'starter' } };
+    render(<MemoryRouter><FunnelHint surface={surface} scope={paid} /></MemoryRouter>);
     expect(await screen.findByText('Новость опубликована на Яндекс Картах')).toBeVisible();
+    expect(screen.getByText(/18 декабря.*15:20/)).toBeVisible();
     expect(screen.queryByText('Как выбрать услугу')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Посмотреть темы' }));
     expect(screen.getByText('Как выбрать услугу')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Открыть план в Контенте' })).toHaveAttribute('href', '/dashboard/content?section=calendar&plan_id=new-plan&business_id=point');
+    expect(screen.queryByText('Посмотреть тарифы')).toBeNull();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['today', 'progress'] satisfies Array<'today' | 'progress'>)('keeps topics free and distinguishes a missing plan from a role restriction on %s', async surface => {
+    const publication = { text: news.preview, branch: 'Оливер', status: 'completed', verified_at: '2026-12-18T21:20:00+00:00', timezone: 'Asia/Kathmandu',
+      plan: { id: 'new-plan', start: '2026-12-19', end: '2027-01-01',
+        items: [{ id: 'one', date: '2026-12-19', theme: 'Бесплатная тема' }, { id: 'two', date: '2026-12-23', theme: 'Ещё одна тема' }] } };
+    request.mockResolvedValueOnce({ ...base, publication, review_followup: { ...checked, timezone: 'Asia/Kathmandu' } });
+    const page = (active: boolean, admin = false, id = 'point') => <MemoryRouter><FunnelHint surface={surface}
+      scope={{ ...scope, user: { is_superadmin: admin }, currentBusiness: { id, subscription_access: {
+        tier: 'starter', tier_name: 'Старт', status: active ? 'active' : 'inactive', active, capabilities: [],
+      } } }} /></MemoryRouter>;
+    const { rerender } = render(page(false));
+    expect(await screen.findByText(/19 декабря.*03:05/)).toBeVisible();
+    expect(screen.queryByText('Посмотреть тарифы')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть темы' }));
+    expect(screen.getByText('Ещё одна тема')).toBeVisible();
+    expect(screen.getByText(/нужен активный тариф/)).toBeVisible();
+    expect(screen.queryByText('Открыть план в Контенте')).toBeNull();
+    const link = new URL(screen.getByRole('link', { name: 'Посмотреть тарифы' }).getAttribute('href') || '', 'https://localos.pro');
+    expect(link.pathname + link.hash).toBe('/dashboard/profile#subscription');
+    expect(link.searchParams.get('business_id')).toBe('point');
+    expect(link.searchParams.get('return_to')).toBe('/dashboard/content?section=calendar&plan_id=new-plan&business_id=point');
+    rerender(page(true));
+    expect(screen.getByText(/попросите владельца/)).toBeVisible();
+    expect(screen.queryByText('Посмотреть тарифы')).toBeNull();
+    rerender(page(true, true));
+    expect(screen.getByText('Открыть план в Контенте')).toBeVisible();
+    rerender(page(false, false, 'another'));
+    expect(screen.queryByText('Посмотреть тарифы')).toBeNull();
+    expect(screen.queryByText('Открыть план в Контенте')).toBeNull();
     expect(request).toHaveBeenCalledTimes(1);
   });
 
