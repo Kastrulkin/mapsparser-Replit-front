@@ -3,7 +3,9 @@ import logging
 import re
 
 from services import listing_replies, review_followup, service_copy_privacy
-from services.admin_map_connections import _listing_id
+from services.admin_map_connections import (
+    _listing_id, _saved_provider, pending_yandex_access, verified_yandex_connection, yandex_cabinet_access_date,
+)
 from services.registration_map_onboarding import service_items
 
 KEY = "first_listing_news"
@@ -22,11 +24,7 @@ def _clean(value):
     return service_copy_privacy.field(text)
 
 
-def compose(branch, address, products, reviews):
-    """Rank real menu entries using topic matches only. Never copy a review into news."""
-    branch, address = _clean(branch), _clean(address)
-    if not branch or not address or len(branch) > 160 or len(address) > 260:
-        return None
+def catalog(products, reviews=()):
     mentions = [_topics(text) for text in reviews]
     choices = {}
     for group in service_items(products):
@@ -49,6 +47,15 @@ def compose(branch, address, products, reviews):
             score = sum(len(topic & tags) for tags in mentions)
             children = bool(re.search(r"детск\w*\s+стрижк|первая стрижка реб[её]нка", name, re.I))
             choices[name] = (score, children and score > 0, bool(description), -len(name), description, children)
+    return choices
+
+
+def compose(branch, address, products, reviews):
+    """Rank real menu entries using topic matches only. Never copy a review into news."""
+    branch, address = _clean(branch), _clean(address)
+    if not branch or not address or len(branch) > 160 or len(address) > 260:
+        return None
+    choices = catalog(products, reviews)
     if not choices:
         return None
     name = max(choices, key=choices.get)
@@ -96,13 +103,17 @@ def _installed(cursor):
     return cursor.fetchone()["present"]
 
 
-def offer(cursor, business, result):
+def access(cursor, business, url):
+    return bool(yandex_cabinet_access_date(url) or verified_yandex_connection(cursor, business, url))
+
+
+def offer(cursor, business, result, *, lock=False):
     if not ready(result) or not _installed(cursor):
         return None
     cursor.execute("""SELECT id, generated_text, source_text FROM usernews
         WHERE business_id=%s AND prompt_key=%s AND approved::text IN ('0','false')
           AND NULLIF(BTRIM(generated_text),'') IS NOT NULL
-          AND source_text IN (%s,%s) ORDER BY created_at DESC LIMIT 1""",
+          AND source_text IN (%s,%s) ORDER BY created_at DESC LIMIT 1""" + (" FOR UPDATE" if lock else ""),
         (business, KEY, _source(result), _source(result) + ":reviews"))
     row = cursor.fetchone()
     if not row:
@@ -119,15 +130,25 @@ def offer(cursor, business, result):
               AND NOT EXISTS (SELECT 1 FROM journey_actions a WHERE a.business_id=p.business_id
                     AND a.entity_type='funnel_work' AND a.action_type='prepare_publication'
                     AND a.status<>'cancelled' AND a.payload_json->'evidence_ids' @> jsonb_build_array(p.id))
-            ORDER BY p.updated_at DESC,p.id LIMIT 1""", (business, result["location"], result["location"]))
+            ORDER BY p.updated_at DESC,p.id LIMIT 1""" + (" FOR UPDATE OF p" if lock else ""),
+            (business, result["location"], result["location"]))
         row = cursor.fetchone()
         if not row:
             return None
-    version = listing_replies._digest([business, KEY, result["location"], row["id"], row["generated_text"], row["source_text"]])
+    url = result["url"]
+    details = {}
+    if _saved_provider(url) == "yandex" and _listing_id("yandex", url):
+        details["access"] = access(cursor, business, url)
+        if not details["access"]:
+            pending = pending_yandex_access(cursor, business, url, for_replies=True) or pending_yandex_access(cursor, business, url)
+            if pending:
+                details["pending_access"] = pending
+    version = listing_replies._digest([business, _source(result), row["id"], row["generated_text"],
+                                       row["source_text"], details])
     return dict(kind="prepare_publication", followup=True, version=version, count=1, platform="yandex_maps",
                 branch=result["branch"], address=result["address"], draft_id=row["id"],
                 matched=row["source_text"].endswith(":reviews") if row["source_text"] else None,
-                preview=row["generated_text"])
+                preview=row["generated_text"], **details)
 
 
 def _prepare(cursor, business, owner):

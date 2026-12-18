@@ -91,6 +91,7 @@ type PlanItem = {
   updated_at?: string;
   content_type?: string;
   metadata_json?: {
+    listing_action?: string;
     generation_source?: string;
     selected_channels?: string[];
     brief_answers?: Record<string, string>;
@@ -674,7 +675,7 @@ const getCalendarItemState = (item: PlanItem, posts: SocialPost[], plan: PlanPay
   if (itemHasUsableText(item)) {
     return { status: 'Текст готов', action: 'Подготовить каналы' };
   }
-  return { status: 'Черновик', action: 'Написать текст' };
+  return { status: 'Черновик', action: item.metadata_json?.listing_action ? 'Открыть тему' : 'Написать текст' };
 };
 
 const getStatusClassName = (label: string) => {
@@ -912,6 +913,7 @@ function ContentWorkspace() {
       theme: demoCalendarThemes[index % demoCalendarThemes.length] || calendarCopy.publication,
     }));
   }, [calendarCopy.publication, currentPlan, demoCalendarThemes, demoMode, language]);
+  const listingTopics = items.some(item => item.metadata_json?.listing_action) && !items.some(itemHasUsableText);
   const postsByItem = useMemo(() => groupPostsByItem(socialPosts), [socialPosts]);
   const selectedItem = useMemo(
     () => items.find((item) => item.id === selectedItemId) || null,
@@ -3614,8 +3616,10 @@ function ContentWorkspace() {
           <main className="min-w-0 space-y-5">
             <section aria-label={calendarCopy.aiResult} className="localos-work-surface rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-6">
               <p className="text-xs text-muted-foreground">{language === 'ru' ? 'Контент-план' : calendarCopy.content}</p>
-              <h2 className="mt-2 text-balance text-xl font-medium sm:text-2xl">{loading ? calendarCopy.preparingCalendar : needsReviewCount > 0 ? calendarCopy.needsReview : items.some(itemHasUsableText) ? calendarCopy.contentReady : (language === 'ru' ? 'Темы готовы — подготовьте текст' : 'Topics are ready — prepare the text')}</h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{language === 'ru' ? 'Проверьте тексты и факты перед согласованием.' : calendarCopy.reviewHint}</p>
+              <h2 className="mt-2 text-balance text-xl font-medium sm:text-2xl">{loading ? calendarCopy.preparingCalendar : needsReviewCount > 0 ? calendarCopy.needsReview : items.some(itemHasUsableText) ? calendarCopy.contentReady : listingTopics ? (language === 'ru' ? 'Подготовили темы на две недели' : 'Two weeks of topics are ready') : (language === 'ru' ? 'Темы готовы — подготовьте текст' : 'Topics are ready — prepare the text')}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{language === 'ru'
+                ? listingTopics ? 'Выберите тему. Поможем подготовить текст для Яндекс Карт. Публикацию согласуем отдельно.' : 'Проверьте тексты и факты перед согласованием.'
+                : calendarCopy.reviewHint}</p>
               <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
                 {[{ label: language === 'ru' ? 'Подготовлено текстов' : calendarCopy.createdPosts, value: loading ? '…' : items.filter(itemHasUsableText).length },
                   { label: calendarCopy.requiresReview, value: loading ? '…' : needsReviewCount },

@@ -1157,7 +1157,7 @@ def test_review_path_from_ten_to_regular_drafts(local_funnel, monkeypatch, exist
     assert fresh["recurring"] and fresh == client.get(today).json["review_followup"]
 
 
-def test_recurring_checks_to_first_news_without_onboarding_or_pilot(local_funnel, monkeypatch):
+def _news_input(local_funnel, monkeypatch):
     client, db, _ = local_funnel
     chat, today, _ = _pilot_input(local_funnel, monkeypatch)
     monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
@@ -1165,8 +1165,15 @@ def test_recurring_checks_to_first_news_without_onboarding_or_pilot(local_funnel
     c = db.cursor()
     c.execute("""
         ALTER TABLE businesses ADD COLUMN owner_id text DEFAULT 'owner', ADD COLUMN is_active boolean DEFAULT true;
-        ALTER TABLE cards ADD COLUMN products jsonb;
-        UPDATE cards SET products='[{"name":"Детская стрижка"},{"name":"Педикюр"}]';
+        ALTER TABLE cards ADD COLUMN products jsonb, ADD COLUMN news jsonb;
+        CREATE TEMP TABLE contentplans(id text PRIMARY KEY, business_id text, scope_type text, scope_target_id text,
+            title text,period_days int,period_start date,period_end date,plan_status text,generation_mode text,
+            input_snapshot_json jsonb,generated_plan_json jsonb,created_by text,updated_at timestamptz DEFAULT NOW());
+        CREATE TEMP TABLE contentplanitems(id text PRIMARY KEY,plan_id text REFERENCES contentplans(id),
+            business_id text,scheduled_for date,content_type text,theme text,goal text,source_kind text,
+            source_ref text,status text,metadata_json jsonb);
+        UPDATE cards SET products='[{"name":"Детская стрижка"},{"name":"Педикюр"},{"name":"Мужская стрижка"},
+            {"name":"Укладка волос"},{"name":"Массаж головы"}]';
         UPDATE externalbusinessreviews SET created_at=now()-interval '2 days',response_text='Спасибо'
            WHERE company_location_id='branch' AND business_id='point';
         UPDATE externalbusinessreviews SET text='Стрижка понравилась, звоните +7 (999) 123-45-67'
@@ -1204,6 +1211,13 @@ def test_recurring_checks_to_first_news_without_onboarding_or_pilot(local_funnel
         assert response.status_code == 200
         return response.json
 
+    return chat, today, event, run_worker, overview
+
+
+def test_recurring_checks_to_first_news_without_onboarding_or_pilot(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    c = db.cursor()
+    chat, today, event, run_worker, overview = _news_input(local_funnel, monkeypatch)
     run_worker()
     queued = overview()
     assert queued["review_followup"]["checks"][0]["state"] == "queued" and not queued["offer"]
@@ -1275,3 +1289,158 @@ def test_news_uses_only_eligible_catalog_text():
         {"name": "Установка багажника", "description": "Установим багажник на ваш велосипед."},
     ]}, ["Спасибо за установку багажника. Мой телефон 1234567890"])
     assert post["matched"] and "Установка багажника" in post["text"] and "123456" not in post["text"]
+
+
+def _snapshot(db, text, card="fresh", location="branch", url="https://yandex.ru/maps/org/123456/"):
+    from psycopg2.extras import Json
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE cards SET is_latest=false WHERE business_id='point'")
+        cursor.execute("""INSERT INTO cards(id,business_id,url,title,address,is_latest,created_at,
+            company_location_id,overview,products,news)
+            SELECT %s,business_id,%s,title,address,true,clock_timestamp(),%s,overview,products,%s
+            FROM cards WHERE id='card'""", (card, url, location, Json([{"text": text}])))
+    db.commit()
+
+
+def _grant_test_access(db):
+    with db.cursor() as cursor:
+        cursor.execute("""ALTER TABLE businesses ADD COLUMN name text DEFAULT 'Оливер',
+            ADD COLUMN city text DEFAULT 'Санкт-Петербург',ADD COLUMN address text DEFAULT 'Савушкина, 127';
+            CREATE TEMP TABLE externalbusinessaccounts(id text,business_id text,source text,
+            is_active boolean,external_id text,auth_data_encrypted text,last_error text,last_sync_at timestamptz,updated_at timestamptz,created_at timestamptz);
+            INSERT INTO externalbusinessaccounts VALUES
+                ('test','point','yandex_business',true,'123456','test',NULL,NOW())""")
+    db.commit()
+
+
+def test_first_publication_consent_exact_branch_proof_and_calendar(local_funnel, monkeypatch):
+    client, db, identity = local_funnel
+    c = db.cursor()
+    chat, today, event, run_worker, overview = _news_input(local_funnel, monkeypatch)
+    event("success")
+    run_worker()
+    offer = overview()["offer"]
+    assert offer["access"] is False
+    text = offer["preview"].replace("заранее", "накануне")
+    command = dict(kind="prepare_publication", action="request_publication", version=offer["version"],
+                   followup=True, text=text, confirmation="self")
+    assert client.post(chat, json=command).status_code == 400
+    command["confirmed"] = True
+    assert client.post(today, json=dict(command, text=" ")).status_code == 400
+    assert client.post(chat, json=dict(command, version="outdated")).status_code == 409
+    assert client.post(today.replace("point", "foreign"), json=command).status_code == 403
+    c.execute("UPDATE cards SET news=jsonb_build_array(jsonb_build_object('text',%s::text))", (text,))
+    db.commit()
+    assert client.post(chat, json=command).status_code == 400
+    c.execute("UPDATE cards SET news='[]'")
+    db.commit()
+    result = client.post(chat, json=command)
+    assert result.status_code == 200, result.json
+    job = result.json["publication"]
+    assert job["text"] == text and job["status"] == "ready" and not job["access"] and job["confirmation"] == "self"
+    assert not overview()["offer"] and overview()["publication"] == job
+    assert client.post(today, json=command).json["publication"] == job
+    assert client.post(chat, json=dict(command, text="Другой текст")).status_code == 409
+    c.execute("SELECT approved,generated_text,edited_before_approve FROM usernews WHERE business_id='point'")
+    assert dict(c.fetchone()) == dict(approved=1, generated_text=text, edited_before_approve=True)
+    c.execute("SELECT id::text FROM journey_actions WHERE action_type='prepare_publication'")
+    action, = c.fetchall()
+    identity["is_superadmin"] = True
+    update = dict(kind="prepare_publication", action="set_status", id=action["id"], revision=1, status="in_progress")
+    assert client.post(today, json=update).status_code == 200
+    assert client.post(today, json=dict(update, revision=2, status="completed")).status_code == 409
+    identity.pop("is_superadmin")
+    _grant_test_access(db)
+    assert overview(chat)["publication"]["access"] is True
+    c.execute("""UPDATE users SET map_hint_preferences='{"enabled":false}'""")
+    db.commit()
+    for index, (content, location, url) in enumerate([
+        (text, "elsewhere", "123456"), (text, "branch", "654321"), (offer["preview"], "branch", "123456"),
+    ]):
+        _snapshot(db, content, "wrong" + str(index), location, "https://yandex.ru/maps/org/" + url + "/")
+        run_worker()
+        c.execute("SELECT COUNT(*) n FROM contentplans")
+        assert not c.fetchone()["n"]
+    assert overview()["publication"]["status"] == "in_progress"
+    _snapshot(db, text, "stale")
+    c.execute("UPDATE cards SET created_at=NOW()-interval '2 days' WHERE id='stale'")
+    db.commit()
+    run_worker()
+    assert overview()["publication"]["status"] == "in_progress"
+    _snapshot(db, text.replace("\n", " "))
+    run_worker()
+    run_worker()
+    done = overview()["publication"]
+    assert done == overview(chat)["publication"] and done["verified_at"] and done["status"] == "completed"
+    assert len(done["plan"]["items"]) == 4 and not done["plan"]["existing"]
+    c.execute("SELECT plan_status,period_end-period_start days FROM contentplans")
+    assert c.fetchall() == [dict(plan_status="draft", days=13)]
+    c.execute("SELECT DISTINCT theme FROM contentplanitems WHERE status='planned'")
+    themes = [r["theme"] for r in c.fetchall()]
+    assert len(themes) == 4 and all("Детская стрижка" not in theme and "999" not in theme for theme in themes)
+    c.execute("SELECT count(*) n FROM social_posts WHERE business_id='point'")
+    assert not c.fetchone()["n"]
+    c.execute("UPDATE contentplanitems SET theme='Правка владельца'")
+    db.commit()
+    assert overview(chat)["publication"]["plan"]["items"][0]["theme"] == "Правка владельца"
+
+
+def test_first_publication_rechecks_access_and_keeps_existing_plan(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, event, run_worker, overview = _news_input(local_funnel, monkeypatch)
+    event("success")
+    run_worker()
+    offer = overview()["offer"]
+    command = dict(kind="prepare_publication", action="request_publication", version=offer["version"],
+                   followup=True, text=offer["preview"], confirmed=True)
+    _grant_test_access(db)
+    assert client.post(chat, json=command).status_code == 409
+    command["version"] = overview(chat)["offer"]["version"]
+    pending = client.post(today, json=command).json["publication"]
+    assert pending["access"] and not pending["confirmation"]
+    c = db.cursor()
+    c.execute("""INSERT INTO contentplans(id,business_id,plan_status,period_start,period_end,period_days)
+        VALUES ('previous','point','generated',CURRENT_DATE,CURRENT_DATE+29,30)""")
+    _snapshot(db, command["text"])
+    run_worker()
+    assert overview()["publication"]["plan"]["existing"]
+    c.execute("SELECT id FROM contentplans")
+    assert c.fetchall() == [dict(id="previous")]
+
+
+def test_news_publication_requires_visible_full_text_and_rejects_older_dates():
+    from services.listing_publication import _matches
+    text = "Детская стрижка. Перед визитом"
+    since = "2026-12-18T06:00:00+00:00"
+    assert _matches([dict(title="Детская стрижка.", text="Перед визитом")], text, since)
+    assert not _matches([dict(text=text, status="pending")], text, since)
+    assert not _matches([dict(text=text, published_at="2026-12-18T05:35:00+00:00")], text, since)
+    assert not _matches([dict(text=text, date="2026-12-10")], text, since)
+    assert not _matches([dict(text=text + " в другой филиал")], text, since)
+
+
+def test_existing_social_draft_does_not_arm_a_post_or_create_a_second_offer(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, event, run_worker, overview = _news_input(local_funnel, monkeypatch)
+    c = db.cursor()
+    c.execute("""ALTER TABLE social_posts ADD COLUMN media_json jsonb DEFAULT '[]';
+        INSERT INTO social_posts(id,business_id,status,platform,platform_text)
+            VALUES ('post','point','needs_review','yandex_maps','Первый визит в Оливер')""")
+    event("success")
+    run_worker()
+    offer = overview(chat)["offer"]
+    assert offer["draft_id"] == "post"
+    text = "Первый визит в Оливер. Как нас найти?"
+    result = client.post(today, json=dict(kind="prepare_publication", followup=True, action="request_publication",
+                         confirmed=True, version=offer["version"], text=text, confirmation="arrange"))
+    assert result.status_code == 200 and result.json["publication"]["text"] == text
+    c.execute("SELECT platform_text,status,published_at FROM social_posts WHERE id='post'")
+    assert dict(c.fetchone()) == dict(platform_text=text, status="needs_review", published_at=None)
+    c.execute("""INSERT INTO contentplans(id,business_id,plan_status,period_start,period_end,period_days,input_snapshot_json)
+        VALUES ('elsewhere','point','draft',CURRENT_DATE,CURRENT_DATE+13,14,'{"company_location_id":"other"}')""")
+    _snapshot(db, text)
+    run_worker()
+    content = overview(today.replace("today", "content"))
+    assert not content["offer"] and not content.get("publication")
+    plan = overview(chat)["publication"]["plan"]
+    assert plan["days"] == 14 and plan["id"] != "elsewhere"

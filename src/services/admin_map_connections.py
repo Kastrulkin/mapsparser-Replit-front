@@ -131,6 +131,8 @@ def pending_yandex_access(cursor, business_id, url, *, for_replies=False):
         AND ((entity_type='today_map_work' AND action_type='access_yandex')
           OR (%s AND entity_type='today_map_work' AND action_type='update_yandex_services'
               AND payload_json->>'confirmation' IS NOT NULL)
+          OR (entity_type='funnel_work' AND action_type='prepare_publication'
+              AND payload_json->'listing_post' IS NOT NULL AND payload_json->'offer'->>'confirmation' IS NOT NULL)
           OR (NOT %s AND entity_type='funnel_work' AND action_type='review_replies'
               AND payload_json->'offer'->>'confirmation' IS NOT NULL))
         ORDER BY updated_at DESC""", (business_id, for_replies, for_replies))

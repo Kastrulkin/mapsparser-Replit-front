@@ -1,0 +1,184 @@
+"""One supervised news request. Read parser snapshots, never send or queue a post."""
+from datetime import datetime, timedelta
+import json
+import uuid
+
+from psycopg2.extras import Json
+
+from services import first_listing_news, first_listing_report, listing_replies
+from services.admin_map_connections import _listing_id, _saved_provider
+
+
+def _matches(raw, text, approved_at=None):
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return False
+    if not isinstance(raw, list):
+        return False
+    expected = " ".join(text.split())
+    for item in raw:
+        if not isinstance(item, dict) or item.get("is_published") is False:
+            continue
+        if item.get("status") and item["status"] not in ("published", "active", "public"):
+            continue
+        published = item.get("published_at") or item.get("date")
+        if approved_at and isinstance(published, str) and published[:4].isdigit():
+            try:
+                seen, approved = datetime.fromisoformat(published), datetime.fromisoformat(approved_at)
+            except ValueError:
+                continue
+            if (seen.tzinfo and seen < approved) or (not seen.tzinfo and seen.date() < approved.date()):
+                continue
+        body = item.get("text") or item.get("description") or item.get("content")
+        if not isinstance(body, str) or not body.strip():
+            continue
+        title = item.get("title") or ""
+        if expected in (" ".join(body.split()), " ".join(f"{title} {body}".split())):
+            return True
+    return False
+
+
+def approve(cursor, business, result, news, command):
+    text = command.get("text")
+    if command.get("confirmed") is not True or "access" not in news:
+        raise ValueError("Проверьте филиал и подтвердите публикацию.")
+    if not isinstance(text, str) or "\x00" in text or not 1 <= len(text.strip()) <= 3000:
+        raise ValueError("Проверьте текст новости. Можно отправить от 1 до 3000 символов.")
+    text = text.strip()
+    offer = dict(news, listing_url=result["url"], preview=text)
+    if not news["access"] and not news.get("pending_access"):
+        offer["confirmation"] = listing_replies.confirmation_choice(command)
+    cursor.execute("""SELECT news, clock_timestamp() AS approved_at FROM cards
+        WHERE business_id=%s AND id=%s AND is_latest IS TRUE""", (business, result["card"]))
+    card = cursor.fetchone()
+    if not card or _matches(card["news"], text):
+        raise ValueError("Такая новость уже есть на картах. Проверьте текст.")
+    if news["matched"] is not None:
+        cursor.execute("""UPDATE usernews SET generated_text=%s, approved=1, updated_at=NOW(),
+            edited_before_approve=(original_generated_text IS DISTINCT FROM %s)
+            WHERE business_id=%s AND id=%s AND approved::text IN ('0','false')""",
+            (text, text, business, news["draft_id"]))
+    else:
+        # This approval applies to the reviewed text only. It must not arm a
+        # social post, its attachments or an external publishing workflow.
+        cursor.execute("""UPDATE social_posts SET platform_text=%s, updated_at=NOW()
+            WHERE business_id=%s AND id=%s AND platform='yandex_maps'
+              AND status IN ('draft','needs_review') AND published_at IS NULL""",
+            (text, business, news["draft_id"]))
+    if cursor.rowcount != 1:
+        raise ValueError("Откройте актуальный черновик.")
+    return dict(offer=offer, evidence_ids=[news["draft_id"]], location=result["location"],
+                listing_post=dict(card=result["card"], approved_at=card["approved_at"].isoformat()))
+
+
+def _same_listing(card, payload):
+    url = payload["offer"]["listing_url"]
+    return bool(card and card["location"] == payload["location"] and _saved_provider(card["url"]) == "yandex"
+                and _listing_id("yandex", card["url"]) == _listing_id("yandex", url))
+
+
+def _plan(cursor, row, card):
+    business = row["business_id"]
+    cursor.execute("""SELECT id FROM contentplans WHERE business_id=%s AND plan_status<>'archived'
+        AND (scope_type IS DISTINCT FROM 'network_location' OR scope_target_id=%s)
+        AND COALESCE(input_snapshot_json->>'company_location_id',%s)=%s
+        AND period_end>=CURRENT_DATE ORDER BY period_start, id LIMIT 1""",
+        (business, business, card["location"], card["location"]))
+    existing = cursor.fetchone()
+    if existing:
+        return dict(id=existing["id"], existing=True)
+
+    offer = row["payload_json"]["offer"]
+    choices = first_listing_news.catalog(card["products"])
+    if not choices:
+        cursor.execute("""SELECT name,description FROM userservices
+            WHERE business_id=%s AND is_active IS NOT FALSE ORDER BY id LIMIT 100""", (business,))
+        choices = first_listing_news.catalog([dict(item) for item in cursor.fetchall()])
+    topics = {}
+    for name in sorted(choices, key=choices.get, reverse=True):
+        if name.casefold() not in offer["preview"].casefold():
+            topics.setdefault(name.casefold(), name)
+        if len(topics) == 4:
+            break
+    branch = offer["branch"].strip("«»")
+    themes = [
+        (f"Первый визит в «{branch}». Как нас найти", "Показать вход и маршрут до филиала"),
+        ("Что рассказать при записи", "Собрать частые вопросы клиентов перед визитом"),
+        (f"За кулисами «{branch}»", "Показать, как проходит подготовка к приёму"),
+        ("Как выбрать удобное время для визита", "Объяснить, как уточнить свободное время и перенести запись"),
+    ]
+    angles = [
+        ("Что входит в услугу", "Объяснить состав услуги и что уточнить заранее"),
+        ("Как подготовиться к визиту", "Дать короткую памятку перед визитом"),
+        ("Когда стоит выбрать эту услугу", "Помочь выбрать подходящий вариант"),
+        ("Частые вопросы клиентов", "Разобрать вопросы об услуге перед записью"),
+    ]
+    for index, name in enumerate(topics.values()):
+        title, goal = angles[index]
+        themes[index] = (f"{name}. {title}", goal)
+
+    start = card["today"] + timedelta(days=1)
+    end = start + timedelta(days=13)
+    items = [dict(scheduled_for=(start + timedelta(days=offset)).isoformat(), theme=theme,
+                  goal=goal, content_type="news", source_kind="manual", source_ref=row["id"])
+             for offset, (theme, goal) in zip((0, 3, 7, 10), themes)]
+    plan_id = str(uuid.uuid4())
+    title = f"«{branch}» · Новости на две недели"
+    snapshot = dict(listing_action=row["id"], company_location_id=card["location"], platform="yandex_maps")
+    plan = dict(title=title, period_start=start.isoformat(), period_end=end.isoformat(), period_days=14, items=items)
+    cursor.execute("""INSERT INTO contentplans(id,business_id,scope_type,scope_target_id,title,period_days,
+        period_start,period_end,plan_status,generation_mode,input_snapshot_json,generated_plan_json,created_by)
+        VALUES (%s,%s,'single_business',%s,%s,14,%s,%s,'draft','manual',%s,%s,%s)""",
+        (plan_id, business, business, title, start, end, Json(snapshot), Json(plan), row["user_id"]))
+    for item in items:
+        cursor.execute("""INSERT INTO contentplanitems(id,plan_id,business_id,scheduled_for,content_type,
+            theme,goal,source_kind,source_ref,status,metadata_json)
+            VALUES (%s,%s,%s,%s,'news',%s,%s,'manual',%s,'planned',%s)""",
+            (str(uuid.uuid4()), plan_id, business, item["scheduled_for"], item["theme"],
+             item["goal"], row["id"], Json(snapshot)))
+    return dict(id=plan_id, existing=False)
+
+
+def verify(cursor, row):
+    payload = row["payload_json"]
+    post = payload["listing_post"]
+    cursor.execute("""SELECT c.id::text AS id,c.company_location_id::text AS location,c.url,c.news,
+        c.products,c.created_at,CURRENT_DATE AS today """ + first_listing_report._CARD + """
+        AND c.id<>%s AND c.created_at>%s::timestamptz FOR SHARE OF c""",
+        (row["business_id"], post["card"], post["approved_at"]))
+    card = cursor.fetchone()
+    if not _same_listing(card, payload) or not _matches(card["news"], payload["offer"]["preview"], post["approved_at"]):
+        return None
+    return dict(publication_proof=dict(card=card["id"], checked_at=card["created_at"].isoformat()),
+                content_plan=_plan(cursor, row, card))
+
+
+def view(cursor, business, row):
+    payload = row["payload_json"]
+    offer = payload["offer"]
+    cursor.execute("""SELECT c.company_location_id::text AS location,c.url """ + first_listing_report._CARD, (business,))
+    if not _same_listing(cursor.fetchone(), payload):
+        return None
+    result = dict(id=row["id"], revision=row["revision"], status=row["status"],
+                  text=offer["preview"], branch=offer["branch"], address=offer["address"],
+                  listing_url=offer["listing_url"], confirmation=offer.get("confirmation"))
+    if row["status"] != "completed":
+        result.update(access=first_listing_news.access(cursor, business, offer["listing_url"]),
+                      pending_access=bool(offer.get("pending_access")))
+        return result
+    result["verified_at"] = payload["publication_proof"]["checked_at"]
+    plan = payload["content_plan"]
+    cursor.execute("""SELECT period_start,period_end,period_days FROM contentplans
+        WHERE id=%s AND business_id=%s AND plan_status<>'archived' AND period_end>=CURRENT_DATE""",
+        (plan["id"], business))
+    current = cursor.fetchone()
+    if current:
+        cursor.execute("""SELECT id,scheduled_for,theme FROM contentplanitems WHERE plan_id=%s AND business_id=%s
+            AND status<>'skipped' ORDER BY scheduled_for,id LIMIT 4""", (plan["id"], business))
+        items = [dict(id=item["id"], date=item["scheduled_for"].isoformat(), theme=item["theme"])
+                 for item in cursor.fetchall()]
+        result["plan"] = dict(**plan, start=current["period_start"].isoformat(), end=current["period_end"].isoformat(),
+                              days=current["period_days"], items=items)
+    return result

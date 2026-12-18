@@ -443,6 +443,46 @@ describe('Follow-up after verified review replies', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it('edits locally in Chat and sends only the reviewed text and chosen access option', async () => {
+    const draft = { ...news, branch: 'Оливер', address: 'Савушкина, 127', access: false };
+    const text = 'Детская стрижка. Принесите фото любимой причёски.';
+    request.mockResolvedValueOnce({ ...base, review_followup: checked, offer: draft })
+      .mockResolvedValueOnce({ ...base, review_followup: checked, publication: { ...draft, text, status: 'ready', confirmation: 'self' } });
+    render(<MemoryRouter><FunnelHint surface="progress" compact scope={scope} /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть новость' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить' }));
+    const editor = screen.getByRole('textbox', { name: 'Текст новости' });
+    fireEvent.change(editor, { target: { value: ' ' } });
+    expect(screen.getByRole('button', { name: 'Посмотреть результат' })).toBeDisabled();
+    fireEvent.change(editor, { target: { value: text } });
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть результат' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Согласовать текст' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Савушкина, 127');
+    fireEvent.click(screen.getByLabelText('Добавлю представителя сам'));
+    expect(request).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Поручить публикацию' }));
+    expect(await screen.findByText('Поручение принято. Ждём доступ к карточке')).toBeVisible();
+    const body = request.mock.calls[1][1]?.body;
+    if (typeof body !== 'string') throw new Error('Missing approval');
+    expect(JSON.parse(body)).toEqual({ action: 'request_publication', confirmed: true,
+      followup: true, version: news.version, kind: news.kind, text, confirmation: 'self' });
+    expect(screen.queryByText(/контент-план на две недели/i)).toBeNull();
+  });
+
+  it.each(['today', 'progress'] satisfies Array<'today' | 'progress'>)('shares verified drafts and links to the exact plan on %s', async surface => {
+    const publication = { text: news.preview, branch: 'Оливер', status: 'completed', verified_at: completed.at,
+      listing_url: 'https://yandex.ru/maps/org/123456/', plan: { start: '2026-12-19', end: '2027-01-01', id: 'new-plan',
+        items: [{ id: 'first', date: '2026-12-19', theme: 'Как подготовиться' }, { id: 'second', date: '2026-12-23', theme: 'Как выбрать услугу' }] } };
+    request.mockResolvedValueOnce({ ...base, enabled: false, publication, review_followup: checked });
+    render(<MemoryRouter><FunnelHint surface={surface} scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText('Новость опубликована на Яндекс Картах')).toBeVisible();
+    expect(screen.queryByText('Как выбрать услугу')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть темы' }));
+    expect(screen.getByText('Как выбрать услугу')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Открыть план в Контенте' })).toHaveAttribute('href', '/dashboard/content?section=calendar&plan_id=new-plan&business_id=point');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it('does not make an older total the headline when the check found new reviews', async () => {
     request.mockResolvedValueOnce({ ...base, review_followup: { ...checked, remaining: 2, checks: [{ ...completed, new: 2 }] } });
     render(<MemoryRouter><FunnelHint surface="today" scope={scope} /></MemoryRouter>);

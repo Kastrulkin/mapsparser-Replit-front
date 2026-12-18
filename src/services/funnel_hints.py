@@ -1,6 +1,7 @@
 """Contextual offers backed by existing business data and supervised work."""
 
 from datetime import datetime, timezone
+import logging
 from hashlib import sha256
 import json
 import os
@@ -8,7 +9,7 @@ import uuid
 
 from psycopg2.extras import Json
 
-from services import first_listing_news
+from services import first_listing_news, listing_publication
 from services import dashboard_hint_preferences, first_listing_report, journey_pilot, listing_replies, review_followup, today_map_work
 
 
@@ -50,7 +51,11 @@ RULES = {
         "content", "first_assignment", "Подготовить публикацию к согласованию", ("social_posts",), """
         SELECT id, updated_at::text AS revision, platform,
                LEFT(COALESCE(NULLIF(BTRIM(platform_text),''), BTRIM(base_text)),600) AS preview
-        FROM social_posts WHERE business_id=%s AND status IN ('draft','needs_review') AND published_at IS NULL
+        FROM social_posts p WHERE business_id=%s AND status IN ('draft','needs_review') AND published_at IS NULL
+          AND NOT EXISTS (SELECT 1 FROM journey_actions a WHERE a.business_id=p.business_id
+              AND a.entity_type='funnel_work' AND a.action_type='prepare_publication'
+              AND a.payload_json->'listing_post' IS NOT NULL AND a.payload_json->'offer'->>'draft_id'=p.id::text
+              AND a.status<>'cancelled')
           AND platform IN ('yandex_maps','two_gis','google_business','vk','telegram')
           AND COALESCE(NULLIF(BTRIM(platform_text),''),NULLIF(BTRIM(base_text),'')) IS NOT NULL
         ORDER BY updated_at DESC NULLS LAST, id LIMIT 1""",
@@ -60,6 +65,9 @@ RULES = {
         SELECT n.id, md5(n.generated_text) AS revision FROM usernews n
         WHERE n.business_id=%s AND n.approved::text IN ('true','1')
           AND NULLIF(BTRIM(n.generated_text),'') IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM journey_actions a WHERE a.business_id=n.business_id
+              AND a.entity_type='funnel_work' AND a.action_type='prepare_publication'
+              AND a.payload_json->'listing_post' IS NOT NULL AND a.payload_json->'offer'->>'draft_id'=n.id::text)
           AND COALESCE(n.updated_at,n.created_at)>=CURRENT_TIMESTAMP-INTERVAL '60 days'
           AND NOT EXISTS (SELECT 1 FROM contentplans p WHERE p.business_id=n.business_id
                           AND p.plan_status<>'archived' AND p.period_end>=CURRENT_DATE)
@@ -230,13 +238,21 @@ def overview(cursor, business_id, user, surface):
     if surface == "progress" and _report_enabled(business_id):
         existing.extend(row for row in _orders(cursor, business_id, ["review_replies"])
                         if row["payload_json"]["offer"].get("publication"))
+        existing.extend(row for row in _orders(cursor, business_id, ["prepare_publication"])
+                        if row["payload_json"].get("listing_post"))
     live = {row["action_type"] for row in existing if row["status"] in ACTIVE}
     can_manage = bool(user.get("is_superadmin"))
     report_enabled = _report_enabled(business_id)
     orders = []
     first = None
+    publication = None
     for row in existing:
         payload = row["payload_json"]
+        if payload.get("listing_post"):
+            if (not publication and row["status"] != "cancelled"
+                    and (surface != "content" or row["status"] in ACTIVE)):
+                publication = listing_publication.view(cursor, business_id, row)
+            continue
         confirmed = row["status"] == "completed" and row["completed_at"] and payload.get("result")
         if row["status"] not in ACTIVE and not (row["status"] == "completed" and (surface != "today" or confirmed or payload.get("approved_replies"))):
             continue
@@ -260,6 +276,8 @@ def overview(cursor, business_id, user, surface):
                 first = row
         orders.append(order)
     response = {"offer": None, "orders": orders, "can_manage": can_manage}
+    if publication:
+        response["publication"] = publication
     if not state["enabled"]:
         response["enabled"] = False
     if report_enabled and surface in ("today", "progress", "reviews"):
@@ -281,10 +299,14 @@ def overview(cursor, business_id, user, surface):
     map_work = response.get("map_work", {})
     if any(order["status"] in ACTIVE for order in map_work.get("orders", [])):
         return response
+    if publication and (publication["status"] in ACTIVE or publication.get("plan")):
+        if map_work.get("offers"):
+            map_work["offers"] = []
+        return response
     # A verified recurring check may lead to one saved draft. Never sell an
     # unrelated upgrade or restart onboarding while reviews need attention.
     if response.get("review_followup"):
-        if surface in ("today", "progress") and state["enabled"] and not live:
+        if surface in ("today", "progress") and state["enabled"] and not live and not publication:
             news = first_listing_news.offer(cursor, business_id, response["review_followup"])
             if news:
                 dismissal = state["dismissals"].get(news["version"], "")
@@ -364,14 +386,30 @@ def change(cursor, business_id, user, surface, command):
         return
     if kind == "prepare_publication" and command.get("followup") is True:
         if (surface not in ("today", "progress") or not _report_enabled(business_id)
-                or action not in ("later", "hide", "restore")):
+                or action not in ("later", "hide", "restore", "request_publication")):
             raise ValueError("Откройте актуальный черновик.")
+        requesting = action == "request_publication"
+        if requesting:
+            cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{ENTITY}:{business_id}:{kind}",))
+            for order in _orders(cursor, business_id, [kind]):
+                saved = order["payload_json"]
+                if saved.get("listing_post") and saved["offer"]["version"] == command.get("version"):
+                    if (command.get("confirmed") is True and command.get("text") == saved["offer"]["preview"]
+                            and order["status"] != "cancelled"):
+                        return
+                    raise Conflict("Проверьте уже сохранённое поручение.")
+                if order["status"] in ACTIVE:
+                    raise Conflict("По этой публикации уже есть поручение.")
         state = dashboard_hint_preferences.preferences(cursor, user_id, lock=True)
-        result = review_followup.current(cursor, business_id, include_scheduled=True)
-        news = first_listing_news.offer(cursor, business_id, result)
+        result = review_followup.current(cursor, business_id, include_scheduled=True, lock=requesting)
+        news = first_listing_news.offer(cursor, business_id, result, lock=requesting)
         if not state["enabled"] or not news or news["version"] != command.get("version"):
             raise Conflict("Черновик или результаты проверки изменились.")
-        if action == "restore":
+        if requesting:
+            payload = listing_publication.approve(cursor, business_id, result, news, command)
+            action_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{ENTITY}:{business_id}:{kind}:" + news["version"]))
+            _accept(cursor, business_id, user_id, kind, action_id, payload, "Опубликовать согласованную новость на Яндекс Картах")
+        elif action == "restore":
             dashboard_hint_preferences.restore_dismissed_offer(cursor, user_id, news["version"])
         else:
             dashboard_hint_preferences.dismiss_offers(cursor, user_id, [news["version"]], hide=action == "hide")
@@ -534,6 +572,25 @@ def reconcile_listing_reports(cursor):
         if (_report_enabled(business_id) and listing_replies.published(cursor, business_id, row["id"], row["payload_json"])):
             _record_step(cursor, row["id"], None, "verify_published", row["status"], "completed", row["version"], {})
     today_map_work.reconcile_map_work(cursor, scope)
+    cursor.execute("""SELECT id::text AS id,business_id,user_id,payload_json,status,version FROM journey_actions
+        WHERE entity_type=%s AND flow_type='work_journal' AND action_type='prepare_publication'
+          AND status IN ('ready','in_progress','waiting') AND completed_at IS NULL
+          AND payload_json->'listing_post' IS NOT NULL
+          AND (%s OR business_id=%s) ORDER BY random() LIMIT 12 FOR UPDATE SKIP LOCKED""",
+        (ENTITY, scope in ("", "*"), scope))
+    for row in cursor.fetchall():
+        if not _report_enabled(row["business_id"]):
+            continue
+        cursor.execute("SAVEPOINT listing_news_proof")
+        try:
+            evidence = listing_publication.verify(cursor, row)
+            if evidence:
+                _record_step(cursor, row["id"], None, "verify_published", row["status"], "completed", row["version"], evidence)
+        except Exception:
+            cursor.execute("ROLLBACK TO SAVEPOINT listing_news_proof")
+            logging.getLogger(__name__).exception("Cannot reconcile the listing news request")
+        finally:
+            cursor.execute("RELEASE SAVEPOINT listing_news_proof")
     first_listing_news.prepare_due(cursor, scope)
     return completed
 
@@ -551,6 +608,8 @@ def _set_status(cursor, business_id, user_id, kind, command):
             or status not in TRANSITIONS.get(row["status"], ())):
         raise Conflict("Статус поручения изменился. Обновите список.")
     evidence = {}
+    if status == "completed" and row["payload_json"].get("listing_post"):
+        raise Conflict("Дождитесь подтверждения публикации при проверке Яндекс Карт.")
     if status == "completed" and row["payload_json"].get("approved_replies"):
         if not listing_replies.published(cursor, business_id, action_id, row["payload_json"]):
             raise Conflict("Пока не видим согласованные ответы на Яндекс Картах. Обновите отзывы после публикации.")

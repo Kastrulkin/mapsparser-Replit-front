@@ -1,4 +1,5 @@
-import { ListingNews, NewsPreview } from './ListingNews';
+import { NewsApproval, NewsReceipt, type Publication } from './ListingPublication';
+import { ListingNews } from './ListingNews';
 import { ReviewFollowup, ReviewHistory, type ReviewResult } from './ReviewFollowup';
 import { listingNextStep } from './listingNextStep';
 import { RegistrationPreview } from '@/pages/dashboard/RegistrationResult';
@@ -32,7 +33,7 @@ type Order = {
 };
 export type ListingReviewStage = 'pending' | 'next' | 'done' | null;
 type ReviewListener = (stage: ListingReviewStage, hasReportWork: boolean, hintsEnabled: boolean) => void;
-type Payload = { review_followup?: ReviewResult; map_work?: MapWorkOverview; enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
+type Payload = { publication?: Publication; review_followup?: ReviewResult; map_work?: MapWorkOverview; enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
 export type FunnelHintScope = {
   currentBusinessId?: string | null;
   controlScope?: { kind?: string; id?: string } | null;
@@ -242,7 +243,6 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
 }) {
   const [data, setData] = useState<Payload | null>();
   const [review, setReview] = useState<Offer | null>(null);
-  const [copyStatus, setCopyStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [dismissal, setDismissal] = useState<{ offer: Offer; action: 'later' | 'hide' } | null>(null);
@@ -303,17 +303,18 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     previousVerified.current = verifiedIds;
   }, [business, verifiedIds]);
   const followup = data?.review_followup;
-  const watchStatus = followup?.checks?.[0]?.state === 'queued' || data?.orders.some(order => order.verified_count !== undefined) || trackingMaps || (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
+  const publication = data?.publication;
+  const watchStatus = Boolean(publication && !publication.verified_at) || followup?.checks?.[0]?.state === 'queued' || data?.orders.some(order => order.verified_count !== undefined) || trackingMaps || (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
   const hasResult = Boolean(first?.result);
   const requested = data?.orders.some(order => order.offer.publication && order.status !== 'completed') ?? false;
-  const phase = requested && !pending ? 'next'
+  const phase = (requested || publication?.plan || (publication && !publication.verified_at)) && !pending ? 'next'
     : followup ? (offer?.draft_id || followup.remaining || followup.monitoring === 'available' ? 'next' : 'done')
     : !first ? null : pending ? 'pending'
     : drafting || batch?.items.length || data?.offer?.kind === 'review_replies' || data?.orders.some(order => order.offer.kind === 'review_replies' && order.status !== 'completed') ? 'next' : 'done';
 
   useEffect(() => {
-    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work || followup || requested), data?.enabled !== false);
-  }, [onListingReview, phase, data, followup, requested]);
+    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work || followup || requested || publication), data?.enabled !== false);
+  }, [onListingReview, phase, data, followup, requested, publication]);
 
   const refresh = useCallback(async (changed = false) => {
     if (changed) polling.current?.abort();
@@ -406,7 +407,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
 
   if (data === undefined) return null;
   if (!data) return <>{fallback}{message && <p role="alert" className="text-sm text-destructive">{message}</p>}</>;
-  if (!offer && !followup && !data.map_work && !data.orders.length && !message && !dismissal) {
+  if (!offer && !publication && !followup && !data.map_work && !data.orders.length && !message && !dismissal) {
     if (surface === 'today' && data.enabled === false && fallback) {
       return <p className="rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
         {ru ? 'Сегодня ничего не ждёт вашего решения.' : 'Nothing needs your decision today.'}
@@ -415,7 +416,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     return <>{fallback}</>;
   }
 
-  const reviewing = Boolean(followup || requested);
+  const reviewing = Boolean(followup || requested || publication);
   const priceOffer = data.map_work?.offers.find(item => item.kind === 'update_yandex_services');
   const pricePlan = priceOffer?.kind === 'update_yandex_services' ? priceOffer.price_plan : undefined;
   const priceOrder = data.map_work?.orders.find(item => item.offer.kind === 'update_yandex_services'
@@ -497,13 +498,24 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     {!trackingMaps && priceWork}
     {initialReport}
   </details>;
-  const content = <div className={hasChecks || draft
+  const receipt = publication && <NewsReceipt result={publication} ru={ru} business={business} compact={chatSummary} showBranch={!hasChecks}>
+    {data.can_manage && surface !== 'progress' && !publication.verified_at && <Button type="button" variant="outline"
+      className="min-h-11 font-normal" disabled={busy || (publication.status === 'in_progress' && !publication.access)}
+      onClick={() => void change({ action: 'set_status', kind: 'prepare_publication', id: publication.id,
+        revision: publication.revision, status: publication.status === 'in_progress' ? 'waiting' : 'in_progress' })}>
+      {publication.status === 'in_progress' ? (ru ? 'Ждать проверки на картах' : 'Wait for verification')
+        : (ru ? 'Взять в работу' : 'Start work')}
+    </Button>}
+  </NewsReceipt>;
+  const urgentReviews = followup?.remaining || followup?.incomplete || followup?.checks?.[0]?.state === 'failed';
+  const content = <div className={hasChecks || draft || publication
     ? compactChat ? 'mx-auto w-full max-w-3xl space-y-2'
       : chatSummary ? 'mx-auto w-full max-w-4xl space-y-2' : 'mx-auto w-full max-w-4xl space-y-4'
     : 'space-y-3'} aria-label={ru ? 'Следующий шаг' : 'Next step'}>
     {hasChecks && followup && <p className="flex items-start gap-2 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
       <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />{followup.branch} · {followup.address}
     </p>}
+    {!urgentReviews && receipt}
     {(data.orders.length > 0 || followup) && <div ref={queue} tabIndex={-1} className="min-w-0 divide-y divide-border rounded-2xl border border-border bg-card px-4 sm:px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
       {followup && <ReviewFollowup key={followup.latest + (followup.version ?? '')} result={followup} business={business} compact={chatSummary}
@@ -620,6 +632,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     </div>}
     {data.map_work && !first?.result && <TodayMapWork part="report" data={data.map_work} ru={ru}
       submit={request => change({ action: 'report_map_work', request })} />}
+    {urgentReviews && receipt}
     {offer && <section className={draft
       ? chatSummary
         ? 'relative isolate space-y-2 overflow-hidden rounded-2xl border border-border bg-card px-4 py-3 [container-type:inline-size]'
@@ -651,7 +664,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
           : 'text-sm leading-6 text-muted-foreground'}>{offerDescription(offer, ru)}</p>
       </>}
       <div className={draft ? 'flex flex-wrap items-center gap-1 pt-1 sm:gap-2' : 'flex flex-wrap gap-2'}>
-        <Dialog open={Boolean(review)} onOpenChange={open => { if (open) { setCopyStatus(''); setReview(offer); } else if (!busy) setReview(null); }}>
+        <Dialog open={Boolean(review)} onOpenChange={open => { if (open) { setMessage(''); setReview(offer); } else if (!busy) setReview(null); }}>
           <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={attention || (suppressOffer && !offer.draft_id) ? 'outline' : 'default'}
             className={draft ? 'h-auto min-h-11 gap-2 whitespace-normal rounded-lg px-3 font-normal sm:gap-3 sm:px-5' : 'h-auto min-h-11 whitespace-normal font-normal'} disabled={busy}>
             {offer.draft_id ? <>{ru ? 'Посмотреть новость' : 'Preview post'}<ArrowRight aria-hidden className="hidden text-warning [@container(min-width:17rem)]:block" /></> : offer.priorityReview ? (ru ? 'Выбрать первые 10' : 'Prioritize 10 reviews')
@@ -663,10 +676,14 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
             onCloseAutoFocus={event => {
               if (queue.current && !offer) { event.preventDefault(); queue.current.focus(); }
             }}>
-            {review.draft_id && review.preview ? <>
-              <NewsPreview text={review.preview} fallback={offerTitle(review, ru)} ru={ru} />
-              <p className="border-t border-border pt-4 text-sm text-muted-foreground">{offerDescription(review, ru)}</p>
-            </> : <>
+            {review.draft_id && review.preview ? <NewsApproval draft={review} ru={ru} busy={busy} message={message}
+              close={() => setReview(null)} submit={async (text, confirmation) => {
+                if (await change({ kind: review.kind, followup: true, action: 'request_publication',
+                  version: review.version, confirmed: true, text, confirmation })) {
+                  setReview(null);
+                  requestAnimationFrame(() => queue.current?.focus());
+                }
+              }} /> : <>
               <DialogHeader className="pr-6 text-left">
                 <DialogTitle className="font-normal">{offerTitle(review, ru)}</DialogTitle>
                 <DialogDescription>{offerDescription(review, ru)}</DialogDescription>
@@ -674,10 +691,8 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
               {review.platform && platform[review.platform] && <p className="text-sm text-muted-foreground">{review.branch && (review.branch + ' · ')}{platform[review.platform][labelIndex]}</p>}
               {review.address && <p className="break-words text-sm">{review.address}</p>}
               {review.preview && <p className="whitespace-pre-wrap break-words rounded-xl border border-border p-3 text-sm">{review.preview}</p>}
-            </>}
             {!review.branch && evidenceLabel(review, ru) && <p className="text-sm text-muted-foreground">{evidenceLabel(review, ru)}</p>}
-            {review.draft_id ? <p role="status" className="text-sm text-muted-foreground">{copyStatus || (ru ? 'Это черновик. На картах ничего не опубликовано.' : 'Draft only. Nothing has been published.')}</p>
-              : review.kind === 'plan_consultation'
+            {review.kind === 'plan_consultation'
               ? <p className="text-sm text-muted-foreground">{ru ? 'Можно сравнить цены и условия прямо сейчас или попросить нас подобрать тариф.' : 'Compare prices and terms now, or ask us to suggest a plan.'}</p>
               : review.kind === 'review_first_results' && review.branch
               ? <p className="text-sm text-muted-foreground">{ru
@@ -691,25 +706,17 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
               {review.kind === 'plan_consultation' && <Button asChild className="min-h-11 font-normal">
                 <Link to="/dashboard/profile?section=subscription#subscription" onClick={() => setReview(null)}>{ru ? 'Сравнить тарифы' : 'Compare plans'}</Link>
               </Button>}
-              {review.draft_id ? <Button type="button" className="min-h-11 font-normal" onClick={async () => {
-                if (!review.preview) return;
-                try {
-                  await navigator.clipboard.writeText(review.preview);
-                  setCopyStatus(ru ? 'Текст скопирован. Новость осталась в черновиках.' : 'Copied. The post remains a draft.');
-                } catch {
-                  setCopyStatus(ru ? 'Выделите текст выше и скопируйте его вручную.' : 'Select the text above and copy it manually.');
-                }
-              }}>{ru ? 'Скопировать текст' : 'Copy text'}</Button>
-                : <Button type="button" variant={review.kind === 'plan_consultation' ? 'outline' : 'default'} className="min-h-11 font-normal" disabled={busy} onClick={async () => {
+              <Button type="button" variant={review.kind === 'plan_consultation' ? 'outline' : 'default'} className="min-h-11 font-normal" disabled={busy} onClick={async () => {
                 if (await change({ action: 'accept', kind: review.kind, version: review.version })) {
                   setReview(null);
                   requestAnimationFrame(() => queue.current?.focus());
                 }
-              }}>{review.kind === 'plan_consultation' ? (ru ? 'Попросить подобрать тариф' : 'Ask for a recommendation') : (ru ? 'Поручить LocalOS' : 'Ask LocalOS')}</Button>}
+              }}>{review.kind === 'plan_consultation' ? (ru ? 'Попросить подобрать тариф' : 'Ask for a recommendation') : (ru ? 'Поручить LocalOS' : 'Ask LocalOS')}</Button>
               <Button type="button" variant="ghost" className="min-h-11 font-normal" disabled={busy} onClick={() => setReview(null)}>
-                {review.draft_id ? (ru ? 'Закрыть просмотр' : 'Close preview') : (ru ? 'Отмена' : 'Cancel')}
+                {ru ? 'Отмена' : 'Cancel'}
               </Button>
             </div>
+            </>}
           </DialogContent>}
         </Dialog>
         <Button type="button" variant="ghost" className="min-h-11 px-2 font-normal sm:px-4" disabled={busy}
