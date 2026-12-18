@@ -7,7 +7,6 @@ import { operatorChatContextCopy, operatorResultSummaryCopy, operatorSearchAppro
 import { operatorCapabilityExample } from '@/i18n/operatorCapabilityExamples';
 import { operatorCapabilityPanelCopy } from '@/i18n/operatorCapabilityPanelCopy';
 import { outreachActionLabel } from '@/i18n/outreachActionCopy';
-import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import './OperatorPage.css';
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { canonicalWorkRoute, safeWorkReturn, workNavigationCopy, selectedWorkObject } from '@/lib/workNavigation';
@@ -407,7 +406,8 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const [commandAccepted, setCommandAccepted] = useState(false);
   const showingListingReview = setupMode && !networkSetup && !initialSetup.networkBusinessId
     && initialSetup.registrationCheck?.status === 'completed';
-  const chatScroll = useChatAutoScroll(currentBusinessId, messages.length + (pendingChatMessage ? 1 : 0), showingListingReview);
+  const showWelcome = !setupMode && !messages.length && !pendingChatMessage && !mapDiscussion;
+  const chatScroll = useChatAutoScroll(currentBusinessId, messages.length + (pendingChatMessage ? 1 : 0), showingListingReview || showWelcome);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const [workspaceHeight, setWorkspaceHeight] = useState<number>();
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -977,7 +977,9 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const toolbarActions = (
         <div className="flex items-center gap-1">
           <Sheet open={tasksOpen} onOpenChange={setTasksOpen}>
-            <SheetTrigger asChild><Button variant="ghost"><ListTodo aria-hidden="true" />{tasks}</Button></SheetTrigger>
+            <SheetTrigger asChild><Button variant="ghost" aria-label={tasks} title={tasks} className="min-h-11 min-w-11 px-2 font-normal">
+              <ListTodo aria-hidden="true" /><span className="hidden sm:inline">{tasks}</span>
+            </Button></SheetTrigger>
             <SheetContent closeLabel={closeLabel} className="flex w-full max-w-full flex-col sm:max-w-md">
               <SheetHeader><SheetTitle>{tasks}</SheetTitle><SheetDescription>{taskDescription}</SheetDescription></SheetHeader>
               <div className="min-h-0 space-y-2 overflow-y-auto py-4">
@@ -989,7 +991,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               </div>
             </SheetContent>
           </Sheet>
-          <DropdownMenu><DropdownMenuTrigger asChild><Button ref={menuTriggerRef} size="icon" variant="ghost" aria-label={menu}><MoreHorizontal aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
+          <DropdownMenu><DropdownMenuTrigger asChild><Button ref={menuTriggerRef} size="icon" variant="ghost" className="size-11" aria-label={menu}><MoreHorizontal aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => setFeedbackOpen(true)}>{copy.feedback.button}</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setHistoryOpen(true)}>{history}</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setHelpOpen(true)}>{help}</DropdownMenuItem>
@@ -1033,7 +1035,10 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
           <p className="truncate text-xs text-muted-foreground" title={controlScope?.name || businessName}>{controlScope?.name || businessName}</p>
         </div>
         {toolbarActions}
-      </header> : <DashboardPageHeader title={copy.title} actions={toolbarActions} className="shrink-0" />}
+      </header> : <header className="flex shrink-0 items-center justify-between gap-2">
+        <h1 className="min-w-0 text-balance break-words text-xl font-normal tracking-tight text-slate-950 dark:text-foreground sm:text-3xl">{copy.title}</h1>
+        {toolbarActions}
+      </header>}
       {selectedWork?.type === 'partner' && workRef && <section aria-label={partnerLabel} className="shrink-0 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm">
         <p className="font-medium">{partnerLabel}{selectedWorkName ? `: ${selectedWorkName}` : ''}</p>
         <p className="mt-1 text-muted-foreground">{partnerHint}</p>
@@ -1071,7 +1076,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               <span translate="no" className="notranslate">{copy.loadingHistory}</span>
             </div>
-          ) : messages.length === 0 && !pendingChatMessage && !mapDiscussion ? (
+          ) : showWelcome ? (
             <FunnelHint surface="progress" registrationChat scope={context} active={visible && !workRef && !workActionId} fallback={
             <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 text-white">

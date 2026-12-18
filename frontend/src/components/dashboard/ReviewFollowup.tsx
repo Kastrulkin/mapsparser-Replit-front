@@ -1,5 +1,5 @@
-import { CircleCheck } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { Check, ChevronDown, CircleAlert, CircleCheck, Clock3, History } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
 import { businessResultHref } from '@/components/operator/businessResultHref';
@@ -30,12 +30,95 @@ export type ReviewResult = {
 };
 
 type Props = {
-  result: ReviewResult; business: string; ru: boolean; busy: boolean; quiet: boolean; message: string;
+  result: ReviewResult; business: string; compact: boolean; ru: boolean; busy: boolean; quiet: boolean; message: string;
   change: (command: Record<string, unknown>) => Promise<boolean>;
   later: (version: string) => void; children?: ReactNode;
 };
 
-export function ReviewFollowup({ result, business, ru, busy, quiet, message, change, later, children }: Props) {
+function CheckSummary({ result, latest, previous, schedule, ru, reviews, compact }: {
+  result: ReviewResult; compact: boolean; latest: Check; previous?: Check; schedule: string | null; ru: boolean; reviews: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
+  const { confirmed, remaining, incomplete, monitoring, recurring } = result;
+  const completed = latest.state === 'completed';
+  const showTotal = completed && latest.new === 0 && confirmed > 0 && !remaining && !incomplete && !latest.draft_error;
+  const checked = new Date(latest.at);
+  const today = checked.toDateString() === new Date().toDateString();
+  const time = today
+    ? checked.toLocaleTimeString(ru ? 'ru-RU' : 'en', { hour: '2-digit', minute: '2-digit' })
+    : checkTime(latest.at, ru);
+  const summary = ru ? 'Опубликовали ' + counted(confirmed, 'ответ', 'ответа', 'ответов') + (confirmed === 1 ? ' на отзыв' : ' на отзывы')
+    : `Published ${confirmed} ${confirmed === 1 ? 'reply' : 'replies'} to reviews`;
+  const problem = latest.state === 'failed' || incomplete || latest.draft_error;
+  return <>
+    <div className="flex items-start gap-3 sm:gap-4">
+      {problem ? <CircleAlert aria-hidden className="mt-1 size-6 shrink-0 text-warning" />
+        : !completed ? <Clock3 aria-hidden className="mt-1 size-6 shrink-0 text-muted-foreground" />
+        : <span aria-hidden className="relative grid size-9 shrink-0 place-items-center rounded-full bg-warning/10 sm:size-11">
+          <svg className="absolute inset-0 size-full" viewBox="0 0 44 44" fill="none" strokeWidth="1.5">
+            <circle cx="22" cy="22" r="20" className="stroke-border" />
+            <path d="M2 22A20 20 0 0 1 36 7.7" className="stroke-warning" />
+            <circle cx="36" cy="7.7" r="2.5" className="fill-warning" />
+          </svg>
+          <Check className="size-5" />
+        </span>}
+      <div className={compact ? 'flex min-w-0 flex-1 items-center gap-1' : 'flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4'}>
+        <div role="status" className="min-w-0 flex-1 basis-72 space-y-1">
+          <h3 className="text-pretty text-base font-normal leading-snug tracking-tight tabular-nums sm:text-lg">
+            {showTotal ? summary : checkResult(latest, ru)}
+          </h3>
+          <p className="text-pretty leading-5 tabular-nums text-muted-foreground">
+            {compact && showTotal ? checkResult(latest, ru) : <>
+            {completed && ru && today ? <>В <time dateTime={latest.at}>{time}</time> проверили Яндекс Карты</> : <>
+              {completed ? (ru ? 'Проверили Яндекс Карты' : 'Checked Yandex Maps') : (ru ? 'Яндекс Карты' : 'Yandex Maps')}
+              {' · '}<time dateTime={latest.at}>{time}</time>
+            </>}
+            {showTotal && <>. <span>{checkResult(latest, ru)}</span>.</>}
+            </>}
+          </p>
+          {!completed && previous && <p>{ru ? 'Последняя успешная проверка' : 'Last successful check'} · {checkTime(previous.at, ru)}</p>}
+          {latest.state === 'failed' && <p>{ru ? 'Сохранили предыдущие данные. ' : 'Previous results are still available. '}
+            <Link className="inline-flex min-h-11 items-center underline underline-offset-4" to={reviews}>{ru ? 'Открыть отзывы' : 'View reviews'}</Link></p>}
+          {latest.draft_error && remaining > 0 && <p>{ru ? 'Не удалось подготовить все ответы. Сохранённые черновики доступны.' : 'Some replies could not be drafted. Saved drafts are still available.'}</p>}
+        </div>
+        <Button type="button" variant="ghost" aria-expanded={expanded} aria-controls={detailsId}
+          className="min-h-11 min-w-11 gap-1 px-1 font-normal text-muted-foreground" onClick={() => setExpanded(value => !value)}>
+          <span className={compact ? 'sr-only sm:not-sr-only' : undefined}>{ru ? 'Подробнее' : 'Details'}</span><ChevronDown aria-hidden className={expanded ? 'rotate-180' : undefined} />
+        </Button>
+      </div>
+    </div>
+    <div hidden={!expanded} id={detailsId} className="space-y-1 border-t border-border pt-3 text-muted-foreground">
+      {compact && showTotal && <p>{ru ? 'Проверили Яндекс Карты' : 'Checked Yandex Maps'} · {checkTime(latest.at, ru)}</p>}
+      {(monitoring === 'enabled' || recurring) && <p>{ru ? 'Регулярное ведение включено' : 'Regular review management enabled'}
+        {schedule && (ru ? ' · следующая проверка ' : ' · next check ') + schedule}</p>}
+      {confirmed > 0 && <p>{ru ? 'За всё время опубликовано ' + counted(confirmed, 'ответ', 'ответа', 'ответов') + '.' : `Total replies published · ${confirmed}`}</p>}
+      <a className="inline-flex min-h-11 items-center underline underline-offset-4" href={result.url} target="_blank" rel="noreferrer">
+        {ru ? 'Открыть карточку на Яндекс Картах' : 'View listing on Yandex Maps'}
+      </a>
+    </div>
+  </>;
+}
+
+export function ReviewHistory({ result, ru, children }: { result: ReviewResult; ru: boolean; children: ReactNode }) {
+  return <details className="group/history text-sm text-muted-foreground">
+    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+      <History aria-hidden className="size-4" />{ru ? 'История работы' : 'Work history'}
+      <ChevronDown aria-hidden className="size-4 group-open/history:rotate-180" />
+    </summary>
+    <div className="divide-y divide-border rounded-2xl border border-border bg-card px-4 text-foreground sm:px-5">
+      <ul className="space-y-2 py-4">
+        {result.checks?.map(check => <li key={check.at + check.state} className="tabular-nums">
+          <time className="text-muted-foreground" dateTime={check.at}>{checkTime(check.at, ru)}</time>
+          {' · '}{checkResult(check, ru)}
+        </li>)}
+      </ul>
+      {children}
+    </div>
+  </details>;
+}
+
+export function ReviewFollowup({ result, business, compact, ru, busy, quiet, message, change, later, children }: Props) {
   const [open, setOpen] = useState(false);
   const { confirmed, remaining, monitoring, next_run, batch, version, sync, drafts } = result;
   const [latest, ...history] = result.checks ?? [];
@@ -59,17 +142,10 @@ export function ReviewFollowup({ result, business, ru, busy, quiet, message, cha
     </a>
     {children}
   </details>;
-  return <section className="space-y-2 py-4 text-sm leading-6">
-    <p className="break-words text-muted-foreground">{result.branch} · {result.address}</p>
-    <div role="status" className="space-y-1">
-      {latest && <>
-        <h3 className="text-base font-normal">{checkResult(latest, ru)}</h3>
-        <p className="tabular-nums text-muted-foreground">{ru ? 'Яндекс Карты' : 'Yandex Maps'} · {checkTime(latest.at, ru)}</p>
-        {latest.state !== 'completed' && previous && <p>{ru ? 'Последняя успешная проверка' : 'Last successful check'} · {checkTime(previous.at, ru)}</p>}
-        {latest.state === 'failed' && <p>{ru ? 'Сохранили предыдущие данные. ' : 'Previous results are still available. '}
-          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" to={reviews}>{ru ? 'Открыть отзывы' : 'View reviews'}</Link></p>}
-        {latest.draft_error && remaining > 0 && <p>{ru ? 'Не удалось подготовить все ответы. Сохранённые черновики доступны.' : 'Some replies could not be drafted. Saved drafts are still available.'}</p>}
-      </>}
+  return <section className={compact && latest ? 'space-y-2 py-2 text-sm leading-5' : 'space-y-2 py-3 text-sm leading-6 sm:py-4'}>
+    {latest ? <CheckSummary result={result} compact={compact} latest={latest} previous={previous} schedule={schedule} ru={ru} reviews={reviews} />
+      : <p className="break-words text-muted-foreground">{result.branch} · {result.address}</p>}
+    <div role="status" className="space-y-1 empty:hidden">
       {confirmed > 0 && !latest && <h3 className="flex items-start gap-2 text-base font-normal">
         <CircleCheck className="mt-1 size-4 shrink-0 text-success" aria-hidden />
         {ru ? 'Опубликовано · ' + counted(confirmed, 'ответ', 'ответа', 'ответов')
@@ -77,15 +153,12 @@ export function ReviewFollowup({ result, business, ru, busy, quiet, message, cha
       </h3>}
       {result.incomplete ? <p>{ru ? 'Часть отзывов исчезла из последней проверки. Сверим их перед следующим шагом.' : 'Some reviews were missing in the latest check.'}</p>
         : !latest && <p className="text-muted-foreground">{ru ? 'Проверили на Яндекс Картах.' : 'Verified on Yandex Maps.'}{!remaining && (ru ? ' Все отзывы с ответами.' : ' All reviews have replies.')}</p>}
-      {result.recurring && <p>{ru ? 'Регулярное ведение включено' : 'Regular review management enabled'}</p>}
+      {!latest && result.recurring && <p>{ru ? 'Регулярное ведение включено' : 'Regular review management enabled'}</p>}
       {monitoring === 'enabled' && <>
         {!latest && <p>{ru ? 'Регулярное ведение включено' : 'Regular review management enabled'}</p>}
         {!latest && <p className="text-muted-foreground">{ru ? 'Собираем новые отзывы и готовим черновики. Публикация только после вашего согласования.' : 'We’ll collect new reviews and draft replies. Publishing requires your approval.'}</p>}
       </>}
-      {latest && monitoring === 'enabled' && <p className="text-muted-foreground">
-        {ru ? 'Регулярное ведение' : 'Regular monitoring'}{schedule && (ru ? ' · проверим ' : ' · next check ') + schedule}
-      </p>}
-      {(!latest && monitoring === 'enabled' || result.recurring) && schedule && <p className="text-muted-foreground">{ru ? 'Следующая проверка' : 'Next check'} · {schedule}</p>}
+      {!latest && (monitoring === 'enabled' || result.recurring) && schedule && <p className="text-muted-foreground">{ru ? 'Следующая проверка' : 'Next check'} · {schedule}</p>}
       {monitoring === 'requested' && <p>{ru ? 'Поручение принято. Настраиваем регулярную проверку отзывов.' : 'Review monitoring setup requested.'}</p>}
       {monitoring === 'paused' && <p>{ru ? 'Регулярное ведение приостановлено.' : 'Regular review management is paused.'}</p>}
     </div>
@@ -134,13 +207,6 @@ export function ReviewFollowup({ result, business, ru, busy, quiet, message, cha
     {!quiet && monitoring === 'check_link' && <p>{ru ? 'Перед настройкой проверок нужно сверить карточку филиала.' : 'Check the listing before scheduling reviews.'}{' '}
       <Link className="inline-flex min-h-11 items-center underline underline-offset-4" to={businessResultHref('/dashboard/card', business)}>{ru ? 'Открыть карты' : 'View maps'}</Link>
     </p>}
-    {latest && (history.length > 0 || confirmed > 0) ? <details className="border-t border-border">
-      <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
-        {ru ? 'История проверок' : 'Check history'}
-        {confirmed > 0 && (ru ? ' · опубликовано ' + counted(confirmed, 'ответ', 'ответа', 'ответов') : ` · ${confirmed} published`)}
-      </summary>
-      {history.map(check => <p key={check.at + check.state} className="pb-2 tabular-nums">{checkTime(check.at, ru)} · {checkResult(check, ru)}</p>)}
-      {published}
-    </details> : published}
+    {!latest && published}
   </section>;
 }

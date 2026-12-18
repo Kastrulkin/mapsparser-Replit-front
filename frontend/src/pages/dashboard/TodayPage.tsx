@@ -6,7 +6,7 @@ import { registrationWorking, TodayRegistrationMapCheck, type RegistrationMapChe
 import { todayPulseCopy, todayRecentResultsCopy, todayWorkCopy } from '@/i18n/todayActivityCopy';
 import { workChatRoute, workNavigationCopy } from '@/lib/workNavigation';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
-import { ArrowRight, ChevronDown, Clock3, RefreshCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 
@@ -522,8 +522,21 @@ export const TodayPage = () => {
     businessId={currentBusinessId} ru={isRussian} quiet={urgent || (reviewState?.scope === scopeKey && !reviewState.hintsEnabled)} workspacePilot={workspacePilot} reviewPending={reviewStage === 'pending'} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />;
 
   return (
-    <div key={scopeKey} className="space-y-6 pb-10" data-tour-target="today-overview">
-      <DashboardPageHeader title={copy.title} icon={Clock3} actions={workspacePilot && onboardingInProgress ? undefined : <Button type="button" variant="outline" onClick={load} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} />{copy.refresh}</Button>} />
+    <div key={scopeKey} className="mx-auto w-full max-w-4xl space-y-5 pb-10" data-tour-target="today-overview">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-3xl font-normal tracking-tight text-slate-950 dark:text-foreground">{copy.title}</h1>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <time dateTime={new Date(observedAt).toISOString()}>
+            {new Intl.DateTimeFormat(localeByLanguage[language], {
+              day: 'numeric', month: 'long', ...(validTimezone(overview?.timezone) ? { timeZone: overview?.timezone } : {}),
+            }).format(observedAt)}
+          </time>
+          {!(workspacePilot && onboardingInProgress) && <Button type="button" variant="ghost" size="icon"
+            aria-label={copy.refresh} title={copy.refresh} onClick={load} disabled={loading} className="size-11 text-muted-foreground">
+            <RefreshCw aria-hidden className={cn('size-4', loading && 'animate-spin motion-reduce:animate-none')} />
+          </Button>}
+        </div>
+      </header>
       {error && overview ? <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-950"><span>{copy.retryHint}</span><Button type="button" variant="outline" onClick={load} disabled={loading}>{copy.retry}</Button></div> : null}
       {unavailableSources.length ? <p role="status" className="text-sm text-muted-foreground">{ui.sourceUnavailable}: {unavailableSources.map(([flow]) => { const knownFlow = flowOrder.find(value => value === flow); return knownFlow ? flowLabels[language][knownFlow] : ui.data; }).join(', ')}</p> : null}
       {branchSetup && <TodayBranchSetup setup={branchSetup} businessId={currentBusinessId} ru={isRussian} onStart={onBranchStart} />}
@@ -550,7 +563,7 @@ export const TodayPage = () => {
         : attention)}
       {mapWork && <TodayMapWork discuss={workspacePilot} part="other" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} quiet={Boolean(primaryItem || nextMission || mapWorkNeedsAttention)} />}
       {overview?.map_work_unavailable && <p role="status" className="text-sm text-muted-foreground">{isRussian ? 'Подсказки по картам временно недоступны.' : 'Map suggestions are temporarily unavailable.'}</p>}
-      {(!workspacePilot || pulse) && <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
+      {(pulse || (!workspacePilot && !hasReport)) && <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
           <h2 id="today-pulse" className="text-lg font-normal">{copy.pulseTitle}</h2>
           <Button type="button" variant="ghost" className="min-h-11" onClick={() => navigate('/dashboard/feed')}>{openFeed}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>

@@ -1,4 +1,5 @@
-import { ReviewFollowup, type ReviewResult } from './ReviewFollowup';
+import { ListingNews, NewsPreview } from './ListingNews';
+import { ReviewFollowup, ReviewHistory, type ReviewResult } from './ReviewFollowup';
 import { listingNextStep } from './listingNextStep';
 import { RegistrationPreview } from '@/pages/dashboard/RegistrationResult';
 import { AccessNext, type AccessChoice } from './MapAccessChoice';
@@ -10,7 +11,7 @@ import { ListingReplies, type ReplyBatch, type ReplyItem } from './ListingReplie
 import { TodayMapWork, type MapWorkOverview } from '@/pages/dashboard/TodayMapWork';
 import { FirstListingReport, type ListingReport } from './FirstListingReport';
 import { businessResultHref } from '@/components/operator/businessResultHref';
-import { Ellipsis } from 'lucide-react';
+import { ArrowRight, Ellipsis, MapPin, Sparkle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -478,18 +479,36 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     }}
     servicePreview={data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
       || data.map_work?.orders.some(item => item.offer.kind === 'update_yandex_services' && item.status !== 'cancelled')} />;
-  const content = <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
-    {(data.orders.length > 0 || followup) && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
+  const hasChecks = Boolean(followup?.checks?.length);
+  const draft = Boolean(offer?.draft_id);
+  const chatSummary = inChat && surface === 'progress';
+  const compactChat = compact && chatSummary;
+  const publishedReplies = followup && data.orders.filter(order => followup.order_ids.includes(order.id)).map(order =>
+    <details className="text-muted-foreground" key={order.id}>
+      <summary className="min-h-11 cursor-pointer py-3">{offerTitle(order.offer, ru)}</summary>
+      {order.approved_replies?.map(item => <article key={item.id} className="mb-3 [overflow-wrap:anywhere]">
+        <p>{item.text}</p><p className="text-foreground">{item.reply}</p>
+      </article>)}
+    </details>);
+  const firstReport = first?.result && reviewing && <details className="text-sm">
+    <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
+      {ru ? 'Первый разбор и работа с карточкой' : 'First report and listing work'}
+    </summary>
+    {!trackingMaps && priceWork}
+    {initialReport}
+  </details>;
+  const content = <div className={hasChecks || draft
+    ? compactChat ? 'mx-auto w-full max-w-3xl space-y-2' : 'mx-auto w-full max-w-4xl space-y-4'
+    : 'space-y-3'} aria-label={ru ? 'Следующий шаг' : 'Next step'}>
+    {hasChecks && followup && <p className="flex items-start gap-2 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+      <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />{followup.branch} · {followup.address}
+    </p>}
+    {(data.orders.length > 0 || followup) && <div ref={queue} tabIndex={-1} className="min-w-0 divide-y divide-border rounded-2xl border border-border bg-card px-4 sm:px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
-      {followup && <ReviewFollowup key={followup.latest + (followup.version ?? '')} result={followup} business={business}
+      {followup && <ReviewFollowup key={followup.latest + (followup.version ?? '')} result={followup} business={business} compact={chatSummary}
         ru={ru} busy={busy} quiet={data.enabled === false || step === 'attention' || step === 'tracking'} message={message} change={change}
         later={version => void dismiss({ kind: 'review_monitoring', count: followup.confirmed, version, followup: true }, 'later')}>
-        {data.orders.filter(order => followup.order_ids.includes(order.id)).map(order => <details className="text-muted-foreground" key={order.id}>
-          <summary className="min-h-11 cursor-pointer py-3">{offerTitle(order.offer, ru)}</summary>
-          {order.approved_replies?.map(item => <article key={item.id} className="mb-3 break-words">
-            <p>{item.text}</p><p className="text-foreground">{item.reply}</p>
-          </article>)}
-        </details>)}
+        {!hasChecks && publishedReplies}
       </ReviewFollowup>}
       {first?.result && reviewing && trackingMaps && priceWork}
       {first?.result && !reviewing && <div className="py-4">
@@ -593,25 +612,25 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
             </p>}
           </div>}
       </div>)}
-      {first?.result && reviewing && <details className="text-sm">
-        <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
-          {ru ? 'Первый разбор и работа с карточкой' : 'First report and listing work'}
-        </summary>
-        {!trackingMaps && priceWork}
-        {initialReport}
-      </details>}
+      {!hasChecks && firstReport}
       {first && inChat && !reviewing && <Button asChild variant="link" className="min-h-11 px-0 font-normal">
         <Link to={businessResultHref('/dashboard/today', business)}>{ru ? 'Перейти на «Сегодня»' : 'Go to Today'}</Link>
       </Button>}
     </div>}
     {data.map_work && !first?.result && <TodayMapWork part="report" data={data.map_work} ru={ru}
       submit={request => change({ action: 'report_map_work', request })} />}
-    {offer && <section className="space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4">
+    {offer && <section className={draft
+      ? compactChat
+        ? 'relative isolate space-y-2 overflow-hidden rounded-2xl border border-border bg-card px-4 py-3 [container-type:inline-size]'
+        : 'relative isolate space-y-4 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm [container-type:inline-size] sm:p-8'
+      : 'space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4'}>
       <div className="flex min-w-0 items-center justify-between gap-2">
-        <h3 className="min-w-0 break-words text-base font-normal text-foreground">{offerTitle(offer, ru)}</h3>
+        {draft ? <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Sparkle aria-hidden className="size-4 shrink-0 text-warning" />{offerTitle(offer, ru)}
+        </p> : <h3 className="min-w-0 break-words text-base font-normal text-foreground">{offerTitle(offer, ru)}</h3>}
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" disabled={busy}
-            className="size-11 shrink-0" aria-label={ru ? 'Настройки подсказки' : 'Suggestion options'}>
+            className={draft ? 'relative z-10 -my-2 -mr-2 size-11 shrink-0 text-muted-foreground' : 'size-11 shrink-0'} aria-label={ru ? 'Настройки подсказки' : 'Suggestion options'}>
             <Ellipsis aria-hidden="true" className="size-4" />
           </Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -622,17 +641,19 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
       </div>
       {!offer.draft_id && offer.platform && platform[offer.platform] && <p className="text-sm">{offer.branch && `${offer.branch} · `}{platform[offer.platform][labelIndex]}</p>}
       {!offer.draft_id && offer.address && !listingShown && <p className="break-words text-sm text-muted-foreground">{offer.address}</p>}
-      {offer.preview && <p className="whitespace-pre-line break-words border-l-2 border-border pl-3 text-sm leading-6">
-        {offer.draft_id ? offer.preview.split('\n')[0].slice(0, 125)
-          : offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
-      </p>}
-      <p className={inChat && !offer.priorityReview && offer.kind === 'review_first_results'
-        ? 'hidden text-sm leading-6 text-muted-foreground sm:block'
-        : 'text-sm leading-6 text-muted-foreground'}>{offerDescription(offer, ru)}</p>
-      <div className="flex flex-wrap gap-2">
+      {draft && offer.preview ? <ListingNews preview={offer.preview} ru={ru} compact={compactChat} /> : <>
+        {offer.preview && <p className="whitespace-pre-line break-words border-l-2 border-border pl-3 text-sm leading-6">
+          {offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
+        </p>}
+        <p className={inChat && !offer.priorityReview && offer.kind === 'review_first_results'
+          ? 'hidden text-sm leading-6 text-muted-foreground sm:block'
+          : 'text-sm leading-6 text-muted-foreground'}>{offerDescription(offer, ru)}</p>
+      </>}
+      <div className={draft ? 'flex flex-wrap items-center gap-1 pt-1 sm:gap-2' : 'flex flex-wrap gap-2'}>
         <Dialog open={Boolean(review)} onOpenChange={open => { if (open) { setCopyStatus(''); setReview(offer); } else if (!busy) setReview(null); }}>
-          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={attention || (suppressOffer && !offer.draft_id) ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
-            {offer.draft_id ? (ru ? 'Посмотреть публикацию' : 'Preview post') : offer.priorityReview ? (ru ? 'Выбрать первые 10' : 'Prioritize 10 reviews')
+          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={attention || (suppressOffer && !offer.draft_id) ? 'outline' : 'default'}
+            className={draft ? 'h-auto min-h-11 gap-2 whitespace-normal rounded-lg px-3 font-normal sm:gap-3 sm:px-5' : 'h-auto min-h-11 whitespace-normal font-normal'} disabled={busy}>
+            {offer.draft_id ? <>{ru ? 'Посмотреть новость' : 'Preview post'}<ArrowRight aria-hidden className="hidden text-warning [@container(min-width:17rem)]:block" /></> : offer.priorityReview ? (ru ? 'Выбрать первые 10' : 'Prioritize 10 reviews')
               : offer.kind === 'review_replies' && offer.branch
               ? (ru ? 'Поручить ответы' : 'Request draft replies')
               : (ru ? 'Посмотреть и поручить' : 'Review and request')}
@@ -641,13 +662,18 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
             onCloseAutoFocus={event => {
               if (queue.current && !offer) { event.preventDefault(); queue.current.focus(); }
             }}>
-            <DialogHeader className="pr-6 text-left">
-              <DialogTitle className="font-normal">{offerTitle(review, ru)}</DialogTitle>
-              <DialogDescription>{offerDescription(review, ru)}</DialogDescription>
-            </DialogHeader>
-            {review.platform && platform[review.platform] && <p className="text-sm text-muted-foreground">{review.branch && `${review.branch} · `}{platform[review.platform][labelIndex]}</p>}
-            {review.address && <p className="break-words text-sm">{review.address}</p>}
-            {review.preview && <p className="whitespace-pre-wrap break-words rounded-xl border border-border p-3 text-sm">{review.preview}</p>}
+            {review.draft_id && review.preview ? <>
+              <NewsPreview text={review.preview} fallback={offerTitle(review, ru)} ru={ru} />
+              <p className="border-t border-border pt-4 text-sm text-muted-foreground">{offerDescription(review, ru)}</p>
+            </> : <>
+              <DialogHeader className="pr-6 text-left">
+                <DialogTitle className="font-normal">{offerTitle(review, ru)}</DialogTitle>
+                <DialogDescription>{offerDescription(review, ru)}</DialogDescription>
+              </DialogHeader>
+              {review.platform && platform[review.platform] && <p className="text-sm text-muted-foreground">{review.branch && (review.branch + ' · ')}{platform[review.platform][labelIndex]}</p>}
+              {review.address && <p className="break-words text-sm">{review.address}</p>}
+              {review.preview && <p className="whitespace-pre-wrap break-words rounded-xl border border-border p-3 text-sm">{review.preview}</p>}
+            </>}
             {!review.branch && evidenceLabel(review, ru) && <p className="text-sm text-muted-foreground">{evidenceLabel(review, ru)}</p>}
             {review.draft_id ? <p role="status" className="text-sm text-muted-foreground">{copyStatus || (ru ? 'Это черновик. На картах ничего не опубликовано.' : 'Draft only. Nothing has been published.')}</p>
               : review.kind === 'plan_consultation'
@@ -685,7 +711,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
             </div>
           </DialogContent>}
         </Dialog>
-        <Button type="button" variant="ghost" className="min-h-11 font-normal" disabled={busy}
+        <Button type="button" variant="ghost" className="min-h-11 px-2 font-normal sm:px-4" disabled={busy}
           onClick={() => void dismiss(offer, 'later')}>
           {ru ? 'Позже' : 'Later'}
         </Button>
@@ -701,6 +727,10 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
         }
       }}>{ru ? 'Вернуть подсказку' : 'Restore suggestion'}</Button>
     </div>}
+    {hasChecks && followup && <ReviewHistory result={followup} ru={ru}>
+      {publishedReplies}
+      {firstReport}
+    </ReviewHistory>}
     {message && !review && <p role="alert" className="text-sm text-destructive">{message}</p>}
   </div>;
   if (!compact || reviewing || lockedPrice || priceReady || (!first && (data.map_work || data.orders.some(order => order.offer.publication)))) return content;

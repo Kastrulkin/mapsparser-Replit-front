@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { api } from '@/services/api';
+import { newAuth } from '@/lib/auth_new';
 import { OperatorPage } from './OperatorPage';
 
 vi.mock('@/services/api', () => ({
@@ -92,7 +93,31 @@ describe('OperatorPage DOM ownership', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
+  it('opens the welcome result at the top and follows the last reply in an existing conversation', async () => {
+    const check = vi.spyOn(newAuth, 'makeRequest').mockResolvedValue({ registration_map_check: null, orders: [], offer: null });
+    const history = deferredResponse<{ data: { messages: Array<{id: string; role: string; content: string}> } }>();
+    vi.mocked(api.get).mockReturnValue(history.promise);
+    try {
+      render(<MemoryRouter initialEntries={['/dashboard/operator']}><LanguageProvider><Routes>
+        <Route element={<ContextRoute />}><Route path="/dashboard/operator" element={<OperatorPage />} /></Route>
+      </Routes></LanguageProvider></MemoryRouter>);
+      const list = await screen.findByTestId('operator-message-list');
+      Object.defineProperty(list, 'scrollHeight', { value: 1024 });
+      await act(async () => { list.append(document.createTextNode('')); });
+      expect(list.scrollTop).toBe(0);
+      await act(async () => {
+        history.resolve({ data: { messages: [{ id: 'previous', role: 'operator', content: 'Проверили отзывы' }] } });
+        await history.promise;
+      });
+      expect(await screen.findByText('Проверили отзывы')).toBeVisible();
+      expect(list.scrollTop).toBe(1024);
+    } finally {
+      check.mockRestore();
+    }
+  });
+
   it('stays usable when a browser translator moves the loading label', async () => {
+    const check = vi.spyOn(newAuth, 'makeRequest').mockResolvedValue({ registration_map_check: null, orders: [], offer: null });
     const historyResponse = deferredResponse<{ data: { messages: never[]; conversation: null } }>();
     vi.mocked(api.get).mockReturnValue(historyResponse.promise);
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -128,7 +153,8 @@ describe('OperatorPage DOM ownership', () => {
     });
 
     expect(screen.queryByText('Что-то пошло не так')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Напишите задачу' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Напишите задачу' })).toBeInTheDocument();
+    check.mockRestore();
     consoleError.mockRestore();
   });
 

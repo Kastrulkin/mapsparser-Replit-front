@@ -412,16 +412,41 @@ describe('Follow-up after verified review replies', () => {
   const news = { kind: 'prepare_publication', followup: true, draft_id: 'same-draft', platform: 'yandex_maps',
     preview: 'Детская стрижка\n\nЧто рассказать мастеру перед первым визитом', version: 'n'.repeat(64), count: 1 };
 
-  it.each(['progress', 'today'] satisfies Array<'progress' | 'today'>)('opens the same saved draft on %s without accepting or publishing', async surface => {
+  it.each([
+    { surface: 'progress', compact: false },
+    { surface: 'progress', compact: true },
+    { surface: 'today', compact: false },
+  ] satisfies Array<{ surface: 'progress' | 'today'; compact: boolean }>)('opens the same draft on $surface (compact $compact) without publishing', async ({ surface, compact }) => {
     request.mockResolvedValueOnce({ ...base, review_followup: checked, offer: news });
-    render(<MemoryRouter><FunnelHint surface={surface} compact scope={scope} /></MemoryRouter>);
-    expect(await screen.findByText('Новых отзывов нет')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть публикацию' }));
+    render(<MemoryRouter><FunnelHint surface={surface} compact={compact} scope={scope} /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'Опубликовали 35 ответов на отзывы' })).toBeVisible();
+    expect(screen.getByText('Новых отзывов нет')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Детская стрижка' })).toBeVisible();
+    expect(screen.getByText('Что рассказать мастеру перед первым визитом')).toBeVisible();
+    const more = screen.getByRole('button', { name: 'Подробнее' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    const checkedAt = screen.getByText(/проверили Яндекс Карты/i);
+    if (surface === 'progress') expect(checkedAt).not.toBeVisible();
+    else expect(checkedAt).toBeVisible();
+    fireEvent.click(more);
+    expect(checkedAt).toBeVisible();
+    expect(screen.getByText('Регулярное ведение включено')).toBeVisible();
+    fireEvent.click(more);
+    expect(screen.getByText('История работы')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть новость' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Что рассказать мастеру перед первым визитом');
     expect(screen.getByRole('button', { name: 'Скопировать текст' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: /Поручить|Опубликовать/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть просмотр' }));
     expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not make an older total the headline when the check found new reviews', async () => {
+    request.mockResolvedValueOnce({ ...base, review_followup: { ...checked, remaining: 2, checks: [{ ...completed, new: 2 }] } });
+    render(<MemoryRouter><FunnelHint surface="today" scope={scope} /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'Нашли 2 новых отзыва' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: /Опубликовали/ })).toBeNull();
+    expect(screen.queryByText('Новых отзывов нет')).toBeNull();
   });
 
   it('keeps a failed check distinct from an empty successful check with hints off', async () => {
@@ -432,14 +457,14 @@ describe('Follow-up after verified review replies', () => {
     expect(screen.getByText(/Последняя успешная проверка/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Открыть отзывы' })).toHaveAttribute('href', expect.stringContaining('business_id=point'));
     expect(screen.queryByRole('heading', { name: /Новых отзывов нет|Опубликовано/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Посмотреть публикацию' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Посмотреть новость' })).toBeNull();
   });
 
   it('keeps the saved post accessible below an urgent Today task', async () => {
     request.mockResolvedValueOnce({ ...base, review_followup: checked, offer: news });
     render(<MemoryRouter><FunnelHint surface="today" attention suppressOffer scope={scope} /></MemoryRouter>);
     expect(await screen.findByText('Новых отзывов нет')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть публикацию' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть новость' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Что рассказать мастеру перед первым визитом');
     expect(request).toHaveBeenCalledTimes(1);
   });
@@ -448,7 +473,7 @@ describe('Follow-up after verified review replies', () => {
     request.mockResolvedValueOnce({ ...base, enabled: false, review_followup: checked, offer: news });
     render(<MemoryRouter><FunnelHint surface="today" attention suppressOffer scope={scope} /></MemoryRouter>);
     expect(await screen.findByText('Новых отзывов нет')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Посмотреть публикацию' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Посмотреть новость' })).toBeNull();
   });
 
   it('shows a new draft instead of selling an active service again', async () => {
