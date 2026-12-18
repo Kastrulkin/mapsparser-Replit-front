@@ -511,7 +511,8 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     {!trackingMaps && priceWork}
     {initialReport}
   </details>;
-  const receipt = publication && <NewsReceipt result={publication} ru={ru} business={business} calendar={calendar} compact={chatSummary} showBranch={!hasChecks}>
+  const receipt = publication && <NewsReceipt result={publication} ru={ru} business={business} calendar={calendar} compact={chatSummary} showBranch={!hasChecks}
+    controls={{ busy, message, change, quiet: data.enabled === false }}>
     {data.can_manage && surface !== 'progress' && !publication.verified_at && <Button type="button" variant="outline"
       className="min-h-11 font-normal" disabled={busy || (publication.status === 'in_progress' && !publication.access)}
       onClick={() => void change({ action: 'set_status', kind: 'prepare_publication', id: publication.id,

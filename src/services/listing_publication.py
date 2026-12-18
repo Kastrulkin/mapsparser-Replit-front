@@ -5,7 +5,7 @@ import uuid
 
 from psycopg2.extras import Json
 
-from services import first_listing_news, first_listing_report, listing_replies
+from services import content_rules, first_listing_news, first_listing_report, listing_plan_drafts, listing_replies
 from services.admin_map_connections import _listing_id, _saved_provider
 
 
@@ -91,11 +91,7 @@ def _plan(cursor, row, card):
         return dict(id=existing["id"], existing=True)
 
     offer = row["payload_json"]["offer"]
-    choices = first_listing_news.catalog(card["products"])
-    if not choices:
-        cursor.execute("""SELECT name,description FROM userservices
-            WHERE business_id=%s AND is_active IS NOT FALSE ORDER BY id LIMIT 100""", (business,))
-        choices = first_listing_news.catalog([dict(item) for item in cursor.fetchall()])
+    choices = listing_plan_drafts.catalog(cursor, business, card["products"])
     topics = {}
     for name in sorted(choices, key=choices.get, reverse=True):
         if name.casefold() not in offer["preview"].casefold():
@@ -109,15 +105,8 @@ def _plan(cursor, row, card):
         (f"За кулисами «{branch}»", "Показать, как проходит подготовка к приёму"),
         ("Как выбрать удобное время для визита", "Объяснить, как уточнить свободное время и перенести запись"),
     ]
-    angles = [
-        ("Что входит в услугу", "Объяснить состав услуги и что уточнить заранее"),
-        ("Как подготовиться к визиту", "Дать короткую памятку перед визитом"),
-        ("Когда стоит выбрать эту услугу", "Помочь выбрать подходящий вариант"),
-        ("Частые вопросы клиентов", "Разобрать вопросы об услуге перед записью"),
-    ]
     for index, name in enumerate(topics.values()):
-        title, goal = angles[index]
-        themes[index] = (f"{name}. {title}", goal)
+        themes[index] = listing_plan_drafts.service_topic(name, index)
 
     start = card["today"] + timedelta(days=1)
     end = start + timedelta(days=13)
@@ -132,12 +121,17 @@ def _plan(cursor, row, card):
         period_start,period_end,plan_status,generation_mode,input_snapshot_json,generated_plan_json,created_by)
         VALUES (%s,%s,'single_business',%s,%s,14,%s,%s,'draft','manual',%s,%s,%s)""",
         (plan_id, business, business, title, start, end, Json(snapshot), Json(plan), row["user_id"]))
-    for item in items:
+    draft = None
+    if not content_rules.active_rules(cursor, business):
+        draft = listing_plan_drafts.compose(offer, choices, items[0]["theme"], 0)
+    for index, item in enumerate(items):
+        text = draft if index == 0 else None
+        metadata = dict(snapshot, generation_source="setup_catalog") if text else snapshot
         cursor.execute("""INSERT INTO contentplanitems(id,plan_id,business_id,scheduled_for,content_type,
-            theme,goal,source_kind,source_ref,status,metadata_json)
-            VALUES (%s,%s,%s,%s,'news',%s,%s,'manual',%s,'planned',%s)""",
+            theme,goal,source_kind,source_ref,status,metadata_json,draft_text)
+            VALUES (%s,%s,%s,%s,'news',%s,%s,'manual',%s,%s,%s,%s)""",
             (str(uuid.uuid4()), plan_id, business, item["scheduled_for"], item["theme"],
-             item["goal"], row["id"], Json(snapshot)))
+             item["goal"], row["id"], "draft_generated" if text else "planned", Json(metadata), text))
     return dict(id=plan_id, existing=False)
 
 
@@ -166,8 +160,9 @@ def verify(cursor, row):
 def view(cursor, business, row):
     payload = row["payload_json"]
     offer = payload["offer"]
-    cursor.execute("""SELECT c.company_location_id::text AS location,c.url """ + first_listing_report._CARD, (business,))
-    if not _same_listing(cursor.fetchone(), payload):
+    cursor.execute("""SELECT c.company_location_id::text AS location,c.url,c.products """ + first_listing_report._CARD, (business,))
+    card = cursor.fetchone()
+    if not _same_listing(card, payload):
         return None
     result = dict(id=row["id"], revision=row["revision"], status=row["status"],
                   text=offer["preview"], branch=offer["branch"], address=offer["address"],
@@ -177,16 +172,21 @@ def view(cursor, business, row):
                       pending_access=bool(offer.get("pending_access")))
         return result
     result["verified_at"] = _checked_at(payload["publication_proof"]["checked_at"])
-    plan = payload["content_plan"]
-    cursor.execute("""SELECT period_start,period_end,period_days FROM contentplans
-        WHERE id=%s AND business_id=%s AND plan_status<>'archived' AND period_end>=CURRENT_DATE""",
-        (plan["id"], business))
-    current = cursor.fetchone()
-    if current:
-        cursor.execute("""SELECT id,scheduled_for,theme FROM contentplanitems WHERE plan_id=%s AND business_id=%s
-            AND status<>'skipped' ORDER BY scheduled_for,id LIMIT 4""", (plan["id"], business))
-        items = [dict(id=item["id"], date=item["scheduled_for"].isoformat(), theme=item["theme"])
-                 for item in cursor.fetchall()]
-        result["plan"] = dict(**plan, start=current["period_start"].isoformat(), end=current["period_end"].isoformat(),
-                              days=current["period_days"], items=items)
+    plan, _ = listing_plan_drafts.read(cursor, business, row, card)
+    if plan:
+        result["plan"] = plan
     return result
+
+
+def change_plan(cursor, business, user_id, command):
+    cursor.execute("""SELECT id::text,payload_json FROM journey_actions WHERE business_id=%s
+        AND entity_type='funnel_work' AND flow_type='work_journal' AND action_type='prepare_publication'
+        AND status='completed' AND completed_at IS NOT NULL AND payload_json->'publication_proof' IS NOT NULL
+        AND id::text=%s FOR UPDATE""", (business, command.get("id")))
+    row = cursor.fetchone()
+    cursor.execute("""SELECT c.company_location_id::text AS location,c.url,c.products """
+                   + first_listing_report._CARD + " FOR SHARE OF c", (business,))
+    card = cursor.fetchone()
+    if not row or not _same_listing(card, row["payload_json"]):
+        raise listing_plan_drafts.Changed()
+    listing_plan_drafts.change(cursor, business, user_id, row, card, command)

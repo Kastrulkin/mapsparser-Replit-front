@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from psycopg2.extras import Json
 
-from services import first_listing_news, listing_publication
+from services import first_listing_news, listing_plan_drafts, listing_publication
 from services import dashboard_hint_preferences, first_listing_report, journey_pilot, listing_replies, review_followup, today_map_work
 
 
@@ -387,6 +387,15 @@ def _event(cursor, action_id, actor_id, command, before, after, revision):
 def change(cursor, business_id, user, surface, command):
     user_id = user.get("user_id") or user.get("id")
     kind, action = command.get("kind"), command.get("action")
+    if kind == "listing_plan":
+        if (surface not in ("today", "progress") or not _report_enabled(business_id)
+                or not isinstance(command.get("id"), str)):
+            raise ValueError("Откройте актуальный план новостей.")
+        try:
+            listing_publication.change_plan(cursor, business_id, user_id, command)
+        except listing_plan_drafts.Changed:
+            raise Conflict("План изменился. Проверьте актуальные тексты и даты.") from None
+        return
     if action == "report_map_work" and surface in ("today", "progress") and _report_enabled(business_id):
         request = command.get("request")
         if not isinstance(request, dict) or request.get("business_id") != business_id:

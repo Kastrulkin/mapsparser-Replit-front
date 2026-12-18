@@ -409,6 +409,85 @@ describe('Follow-up after verified review replies', () => {
 
   const completed = { state: 'completed', at: '2026-12-17T08:00:00Z', new: 0 };
   const checked = { ...all, monitoring: 'enabled', checks: [completed] };
+  function welcomeSeries(stage: 'draft_generated' | 'edited' | 'approved' | 'batch') {
+    const approved = stage === 'approved' || stage === 'batch';
+    const topics = ['Укладка', 'Массаж головы', 'Мужская стрижка'].map((theme, index) => ({
+      id: 'topic-' + index, theme, date: '2026-12-' + (22 + index * 3),
+      ...(stage === 'batch' ? { status: 'draft_generated', text: theme + '\n\nТекст для проверки.' } : {}),
+    }));
+    return { ...base, review_followup: checked, publication: {
+      id: 'proof', status: 'completed', text: 'Первая новость', branch: 'Оливер', address: 'Савушкина, 127',
+      verified_at: '2026-12-18T09:00:00Z', listing_url: result.url, timezone: 'Europe/Moscow',
+      plan: { id: 'plan', version: stage, start: '2026-12-19', end: '2027-01-01',
+        remaining: stage === 'approved' ? topics.map(item => item.id) : [],
+        items: [{ id: 'second', date: '2026-12-19', theme: 'Педикюр', primary: true,
+          status: approved ? 'approved' : stage,
+          text: stage === 'draft_generated' ? 'Педикюр\n\nВариант' : 'Педикюр\n\nПравка владельца' }, ...topics] },
+    } };
+  }
+
+  it.each(['today', 'progress'] satisfies Array<'today' | 'progress'>)('reviews only the saved second text and explicitly requests the remaining drafts on %s', async surface => {
+    request.mockResolvedValueOnce(welcomeSeries('draft_generated')).mockResolvedValueOnce(welcomeSeries('edited'))
+      .mockResolvedValueOnce(welcomeSeries('approved')).mockResolvedValueOnce(welcomeSeries('batch'));
+    render(<MemoryRouter><FunnelHint surface={surface} scope={scope} /></MemoryRouter>);
+    expect(await screen.findByText('Подготовили вторую новость')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Подготовить ещё/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть новость' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Савушкина, 127');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Ничего не опубликуем');
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить' }));
+    const editor = screen.getByRole('textbox', { name: 'Текст новости' });
+    fireEvent.change(editor, { target: { value: ' ' } });
+    expect(screen.getByRole('button', { name: 'Сохранить правки' })).toBeDisabled();
+    const text = 'Педикюр\n\nПравка владельца';
+    fireEvent.change(editor, { target: { value: text } });
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить правки' }));
+    expect(await screen.findByText('Правки сохранены.')).toBeVisible();
+    expect(submitted()).toMatchObject({ action: 'save_draft', version: 'draft_generated', confirmed: false, text });
+    expect(screen.queryByRole('button', { name: 'Поручить публикацию' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Согласовать текст' }));
+    const prepare = await screen.findByRole('button', { name: 'Подготовить ещё 3 новости' });
+    expect(screen.getByText(/Без списания кредитов/)).toBeVisible();
+    const command = { kind: 'listing_plan', id: 'proof', followup: true, confirmed: true };
+    const approval = request.mock.calls[2][1]?.body;
+    if (typeof approval !== 'string') throw new Error('Missing text approval');
+    expect(JSON.parse(approval)).toEqual({ ...command, version: 'edited', action: 'approve_draft', item_id: 'second', text });
+    fireEvent.click(prepare);
+    expect(await screen.findByText('3 новости готовы к проверке')).toBeVisible();
+    const body = request.mock.calls[3][1]?.body;
+    if (typeof body !== 'string') throw new Error('Missing draft request');
+    expect(JSON.parse(body)).toEqual({ ...command, version: 'approved', action: 'prepare_remaining',
+      items: ['topic-0', 'topic-1', 'topic-2'] });
+    expect(screen.getAllByRole('button', { name: /Черновик/ })).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /Подготовить ещё/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Педикюр.*Согласовано/ }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Правка владельца');
+    expect(screen.queryByRole('button', { name: 'Согласовать текст' })).toBeNull();
+    expect(request).toHaveBeenCalledTimes(4);
+  });
+
+  it('retains the approval and hides the proactive batch when suggestions are disabled', async () => {
+    request.mockResolvedValueOnce({ ...welcomeSeries('approved'), enabled: false });
+    render(<MemoryRouter><FunnelHint surface="today" scope={scope} /></MemoryRouter>);
+    expect(await screen.findByRole('button', { name: /Педикюр.*Согласовано/ })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Подготовить ещё/ })).toBeNull();
+  });
+
+  it('requires another preview when the other page has edited the same news', async () => {
+    request.mockResolvedValueOnce(welcomeSeries('draft_generated'))
+      .mockRejectedValueOnce(new HttpError('План изменился.', 409, 'conflict'))
+      .mockResolvedValueOnce(welcomeSeries('edited'));
+    render(<MemoryRouter><FunnelHint surface="progress" scope={scope} /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть новость' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Согласовать текст' }));
+    expect(await screen.findByText(/Новость изменилась/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Согласовать текст' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Вернуться к плану' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть новость' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Правка владельца');
+    expect(screen.getByRole('button', { name: 'Согласовать текст' })).toBeEnabled();
+    expect(request).toHaveBeenCalledTimes(3);
+  });
   const news = { kind: 'prepare_publication', followup: true, draft_id: 'same-draft', platform: 'yandex_maps',
     preview: 'Детская стрижка\n\nЧто рассказать мастеру перед первым визитом', version: 'n'.repeat(64), count: 1 };
 

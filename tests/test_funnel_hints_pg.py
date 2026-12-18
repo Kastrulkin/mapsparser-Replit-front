@@ -1175,7 +1175,9 @@ def _news_input(local_funnel, monkeypatch):
             input_snapshot_json jsonb,generated_plan_json jsonb,created_by text,updated_at timestamptz DEFAULT NOW());
         CREATE TEMP TABLE contentplanitems(id text PRIMARY KEY,plan_id text REFERENCES contentplans(id),
             business_id text,scheduled_for date,content_type text,theme text,goal text,source_kind text,
-            source_ref text,status text,metadata_json jsonb);
+            source_ref text,status text,metadata_json jsonb,draft_text text,usernews_id text,updated_at timestamp DEFAULT NOW());
+        CREATE TEMP TABLE content_voice_profiles(business_id text,preferences_json jsonb);
+        ALTER TABLE social_posts ADD COLUMN content_plan_item_id text;
         UPDATE cards SET products='[{"name":"Детская стрижка"},{"name":"Педикюр"},{"name":"Мужская стрижка"},
             {"name":"Укладка волос"},{"name":"Массаж головы"}]';
         UPDATE externalbusinessreviews SET created_at=now()-interval '2 days',response_text='Спасибо'
@@ -1386,7 +1388,7 @@ def test_first_publication_consent_exact_branch_proof_and_calendar(local_funnel,
     assert len(done["plan"]["items"]) == 4 and not done["plan"]["existing"]
     c.execute("SELECT plan_status,period_end-period_start days FROM contentplans")
     assert c.fetchall() == [dict(plan_status="draft", days=13)]
-    c.execute("SELECT DISTINCT theme FROM contentplanitems WHERE status='planned'")
+    c.execute("SELECT DISTINCT theme FROM contentplanitems")
     themes = [r["theme"] for r in c.fetchall()]
     assert len(themes) == 4 and all("Детская стрижка" not in theme and "999" not in theme for theme in themes)
     c.execute("SELECT count(*) n FROM social_posts WHERE business_id='point'")
@@ -1417,6 +1419,140 @@ def test_first_publication_rechecks_access_and_keeps_existing_plan(local_funnel,
     assert overview()["publication"]["plan"]["existing"]
     c.execute("SELECT id FROM contentplans")
     assert c.fetchall() == [dict(id="previous")]
+
+
+def _listing_plan(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, event, run_worker, overview = _news_input(local_funnel, monkeypatch)
+    _grant_test_access(db)
+    event("done")
+    run_worker()
+    offer = overview()["offer"]
+    request = dict(kind="prepare_publication", action="request_publication", confirmed=True,
+                   version=offer["version"], followup=True, text=offer["preview"])
+    assert client.post(chat, json=request).status_code == 200
+    assert "plan" not in overview()["publication"]
+    _snapshot(db, offer["preview"])
+    run_worker()
+    publication = overview()["publication"]
+    plan = publication["plan"]
+    assert plan == overview(chat)["publication"]["plan"]
+    first = plan["items"][0]
+    assert first["status"] == "draft_generated" and first["primary"] and "Педикюр" in first["text"]
+    assert "999" not in first["text"] and "Чужая" not in first["text"]
+    assert not plan["remaining"] and not any(item.get("text") for item in plan["items"][1:])
+    command = dict(kind="listing_plan", action="approve_draft", id=publication["id"], confirmed=True,
+                   item_id=first["id"], version=plan["version"], text=first["text"], followup=True)
+    return chat, today, command, overview, run_worker
+
+
+def test_listing_plan_text_review_and_batch_without_dispatch(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, command, overview, run_worker = _listing_plan(local_funnel, monkeypatch)
+    c = db.cursor()
+    c.execute("SELECT status,draft_text FROM contentplanitems ORDER BY scheduled_for")
+    assert [r["status"] for r in c.fetchall()] == ["draft_generated", "planned", "planned", "planned"]
+    for patch in [dict(confirmed=False), dict(text="Замена без просмотра"), dict(action="save_draft", text=" "),
+                  dict(action="save_draft", text=overview()["publication"]["text"]),
+                  dict(action="save_draft", text="а"*3001), dict(action="prepare_remaining", items=[])]:
+        assert client.post(chat, json=dict(command, **patch)).status_code == 400
+    assert client.post(today.replace("point", "foreign"), json=command).status_code == 403
+    assert client.post(today.replace("today", "content"), json=command).status_code == 400
+    assert client.post(today, json=dict(command, id="other")).status_code == 409
+    edited = command["text"].replace("С покрытием или без?", "Как выбрать покрытие?")
+    saved = client.post(chat, json=dict(command, action="save_draft", text=edited)).json["publication"]["plan"]
+    assert saved["items"][0]["status"] == "edited" and saved == overview()["publication"]["plan"]
+    assert client.post(today, json=command).status_code == 409
+    command.update(text=edited, version=saved["version"])
+    approved = client.post(today, json=command).json["publication"]["plan"]
+    assert approved == overview(chat)["publication"]["plan"] and approved["items"][0]["status"] == "approved"
+    assert approved["remaining"] == [i["id"] for i in approved["items"][1:]]
+    prepare = dict(kind="listing_plan", id=command["id"], version=approved["version"],
+                   action="prepare_remaining", confirmed=True, items=approved["remaining"])
+    assert client.post(chat, json=dict(prepare, items=prepare["items"][:1])).status_code == 400
+    assert client.post(chat, json=dict(prepare, confirmed=False)).status_code == 400
+    done = client.post(chat, json=prepare).json["publication"]["plan"]
+    assert not done["remaining"] and done["items"][0] == approved["items"][0]
+    assert all(i["status"] == "draft_generated" and i["theme"] == i["text"].splitlines()[0] for i in done["items"][1:])
+    assert len({i["text"] for i in done["items"]}) == 4
+    assert client.post(today, json=prepare).status_code == 409
+    run_worker()
+    assert done == overview()["publication"]["plan"]
+    c.execute("SELECT status,draft_text FROM contentplanitems ORDER BY scheduled_for")
+    assert [dict(r) for r in c.fetchall()] == [dict(status=i["status"], draft_text=i["text"]) for i in done["items"]]
+    c.execute("SELECT count(*) n FROM social_posts WHERE business_id='point'")
+    assert not c.fetchone()["n"]
+    c.execute("SELECT count(*) n FROM usernews WHERE business_id='point'")
+    assert c.fetchone()["n"] == 1
+
+
+def test_listing_plan_preserves_calendar_work_and_requires_current_branch(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, command, overview, _ = _listing_plan(local_funnel, monkeypatch)
+    c = db.cursor()
+    approved = client.post(chat, json=command).json["publication"]["plan"]
+    ids = approved["remaining"]
+    batch = dict(kind="listing_plan", id=command["id"], version=approved["version"],
+                 action="prepare_remaining", confirmed=True, items=ids)
+    c.execute("UPDATE contentplanitems SET draft_text='Своя новость',status='edited' WHERE id=%s", (ids[0],))
+    c.execute("INSERT INTO social_posts(id,business_id,content_plan_item_id,status) VALUES ('s','point',%s,'draft')", (ids[1],))
+    db.commit()
+    assert client.post(today, json=batch).status_code == 409
+    current = overview()["publication"]["plan"]
+    assert current["remaining"] == ids[2:]
+    batch.update(items=current["remaining"], version=current["version"])
+    after = client.post(today, json=batch).json["publication"]["plan"]
+    assert after["items"][1]["text"] == "Своя новость" and "text" not in after["items"][2]
+    assert after["items"][3]["text"] and not after["remaining"]
+    c.execute("UPDATE cards SET company_location_id='elsewhere' WHERE is_latest")
+    db.commit()
+    assert client.post(today, json=command).status_code == 409
+    assert not overview().get("publication")
+    c.execute("UPDATE cards SET company_location_id='branch' WHERE is_latest")
+    c.execute("UPDATE contentplans SET plan_status='archived'")
+    db.commit()
+    assert "plan" not in overview()["publication"]
+    assert client.post(today, json=command).status_code == 409
+
+
+def test_listing_plan_legacy_preview_is_read_only_and_respects_rules(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, command, overview, _ = _listing_plan(local_funnel, monkeypatch)
+    c = db.cursor()
+    c.execute("""UPDATE contentplanitems SET draft_text=NULL,status='planned',
+        metadata_json=metadata_json-'generation_source',updated_at=clock_timestamp()""")
+    db.commit()
+    plan = overview(chat)["publication"]["plan"]
+    assert plan["items"][0]["text"] == command["text"]
+    c.execute("SELECT count(*) n FROM contentplanitems WHERE draft_text IS NOT NULL")
+    assert not c.fetchone()["n"]
+    c.execute("""INSERT INTO content_voice_profiles VALUES
+        ('point','{"content_rules":[{"status":"active","text":"Проверить условия"}]}')""")
+    db.commit()
+    assert overview()["publication"]["plan"]["needs_rules_check"]
+    assert client.post(today, json=dict(command, version=plan["version"])).status_code == 409
+    c.execute("DELETE FROM content_voice_profiles")
+    db.commit()
+    assert len(client.post(today, json=dict(command, version=plan["version"])).json["publication"]["plan"]["remaining"]) == 3
+
+
+def test_listing_plan_uses_branch_catalog_without_repeating_personal_data_or_prices():
+    from services import first_listing_news, listing_plan_drafts
+
+    offer = dict(branch="Мастерская", address="Лесная, 5")
+    products = first_listing_news.catalog([
+        dict(name="Ремонт велосипедов", description="Настройка тормозов и переключателей."),
+        dict(name="Установка багажника", description="Запишите мой телефон +7 (999) 123-45-67"),
+        dict(name="Замена шин", description="Стоимость по прошлому прайсу 500 ₽"),
+    ])
+    texts = []
+    for index, name in enumerate(products):
+        theme, _ = listing_plan_drafts.service_topic(name, index)
+        text = listing_plan_drafts.compose(offer, products, theme, index)
+        assert text.startswith(theme) and "Мастерская" in text and "Лесная, 5" in text
+        texts.append(text)
+    assert "Настройка тормозов" in texts[0] and "999" not in texts[1] and "500" not in texts[2]
+    assert not listing_plan_drafts.compose(offer, products, "Изменённая тема", 0)
 
 
 def test_listing_clock_follows_current_location_then_business(local_funnel, monkeypatch):

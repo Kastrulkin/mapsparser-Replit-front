@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { NewsPreview } from './ListingNews';
+import { ListingPlanDrafts, type ListingPlan, type ReviewControls } from './ListingPlanDrafts';
 import { AccessNext, MapAccessChoice, type AccessChoice } from './MapAccessChoice';
 
 type Draft = {
@@ -19,7 +20,7 @@ export type Publication = {
   timezone?: string;
   branch: string; address: string; access?: boolean; pending_access?: boolean; confirmation?: AccessChoice;
   id: string; revision: number; status: string; text: string; listing_url: string; verified_at?: string;
-  plan?: { id: string; existing: boolean; days: number; start: string; end: string; items: { id: string; date: string; theme: string }[] };
+  plan?: ListingPlan;
 };
 
 export function NewsApproval({ draft, ru, busy, message, close, submit }: {
@@ -129,7 +130,8 @@ function CalendarLink({ planId, business, calendar, ru }: {
   </div>;
 }
 
-export function NewsReceipt({ result, business, ru, compact, showBranch, children, calendar }: {
+export function NewsReceipt({ result, business, ru, compact, showBranch, children, calendar, controls }: {
+  controls: ReviewControls;
   calendar: ContentAccess;
   result: Publication; business: string; ru: boolean; compact: boolean; showBranch: boolean; children?: ReactNode;
 }) {
@@ -144,6 +146,23 @@ export function NewsReceipt({ result, business, ru, compact, showBranch, childre
     : result.access ? (ru ? 'Публикация у нас в работе' : 'We’re taking care of publication')
     : (ru ? 'Поручение принято. Ждём доступ к карточке' : 'Request received. Waiting for access');
   const Icon = verified ? CircleCheck : Clock3;
+  if (plan && plan.version && plan.items.some(item => item.primary && item.text)) {
+    return <section aria-live="polite" className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 text-sm [overflow-wrap:anywhere] sm:px-6">
+      {showBranch && <p className="text-muted-foreground">{result.branch} · {result.address}</p>}
+      <ListingPlanDrafts key={plan.id} plan={plan} publicationId={result.id} branch={result.branch + ' · ' + result.address}
+        date={date} ru={ru} compact={compact} controls={controls}>
+        <CalendarLink planId={plan.id} business={business} calendar={calendar} ru={ru} />
+      </ListingPlanDrafts>
+      <details className="border-t border-border text-muted-foreground">
+        <summary className="min-h-11 cursor-pointer py-3">{ru ? 'Первая новость опубликована на Яндекс Картах' : 'First post live on Yandex Maps'}</summary>
+        {result.verified_at && <p>{ru ? 'Проверили ' : 'Verified '}<time dateTime={result.verified_at}>{listingTime(result.verified_at, ru, result.timezone)}</time></p>}
+        <p className="whitespace-pre-wrap py-3 leading-6 text-foreground">{result.text}</p>
+        <a href={result.listing_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4">
+          {ru ? 'Открыть карточку' : 'View listing'} <ExternalLink aria-hidden className="size-3" />
+        </a>
+      </details>
+    </section>;
+  }
   return <section aria-live="polite" className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 text-sm [overflow-wrap:anywhere] sm:px-6">
     {showBranch && <p className="text-muted-foreground">{result.branch} · {result.address}</p>}
     <div className="flex items-start gap-2">
@@ -175,6 +194,8 @@ export function NewsReceipt({ result, business, ru, compact, showBranch, childre
           : (ru ? 'Подготовили контент-план на две недели' : 'Your two-week content plan is ready')}
       </h3>
       <p className="text-muted-foreground">{date(plan.start)} – {date(plan.end)}{!plan.existing && (ru ? ' · Черновик. Публикации согласуем отдельно.' : ' · Draft. Publishing needs separate approval.')}</p>
+      {plan.needs_rules_check && <p>{ru ? 'У филиала есть правила для публикаций. Подготовить тексты с их проверкой можно в «Контенте».'
+        : 'This location has editorial rules. Use Content to prepare and check the posts.'}</p>}
       {plan.items.length > 0 && <>
         <ol id={list} className="divide-y divide-border">
           {plan.items.slice(0, expanded ? 4 : 1).map(item => <li key={item.id} className="flex flex-wrap gap-x-4 gap-y-1 py-2 leading-6">

@@ -645,6 +645,7 @@ const getItemStatusLabel = (item: PlanItem, posts: SocialPost[], plan: PlanPaylo
   if (posts.some((post) => String(post.status || '') === 'queued')) return 'Запланировано';
   if (posts.length > 0 && posts.every((post) => String(post.status || '') === 'published')) return 'Опубликовано';
   if (hasApprovedSelectedChannels(item, posts, plan)) return 'Утверждено';
+  if (!posts.length && item.metadata_json?.listing_action && item.status === 'approved' && itemHasUsableText(item)) return 'Текст утверждён';
   if (itemHasUsableText(item)) return 'Нужно проверить';
   return 'Черновик';
 };
@@ -671,6 +672,9 @@ const getCalendarItemState = (item: PlanItem, posts: SocialPost[], plan: PlanPay
   }
   if (hasApprovedSelectedChannels(item, posts, plan)) {
     return { status: 'Текст утверждён', action: 'Готово' };
+  }
+  if (!posts.length && item.metadata_json?.listing_action && item.status === 'approved' && itemHasUsableText(item)) {
+    return { status: 'Текст утверждён', action: 'Подготовить каналы' };
   }
   if (itemHasUsableText(item)) {
     return { status: 'Текст готов', action: 'Подготовить каналы' };
