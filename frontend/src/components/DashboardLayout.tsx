@@ -403,8 +403,9 @@ const DashboardWorkspace = () => {
         unreadMenus={prepared.unreadMenus}
         webTrackingAvailable={currentBusiness?.web_tracking_available === true}
       />
-      <div className={`flex flex-col min-h-screen transition-all duration-300 ${sidebarCollapsed ? 'md:pl-24' : 'md:pl-72'} ${dockedChat ? 'min-[1440px]:pr-96' : ''}`}>
+      <div className={`flex flex-col min-h-screen ${sidebarCollapsed ? 'md:pl-20' : 'md:pl-60'} ${dockedChat ? 'min-[1440px]:pr-96' : ''}`}>
         <DashboardHeader
+          canOpenChat={canOpenChat}
           businesses={businesses}
           currentBusinessId={currentBusinessId}
           currentBusiness={currentBusiness}
@@ -484,7 +485,7 @@ const DashboardWorkspace = () => {
             setChatStarted(true);
             setChatOpen(true);
           }}
-          className="group fixed bottom-24 right-0 z-40 hidden h-14 w-16 items-center justify-center rounded-l-full border border-r-0 border-border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none md:flex"
+          className="group fixed bottom-4 right-0 z-40 hidden h-12 w-14 items-center justify-center rounded-l-full border border-r-0 border-border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none md:flex"
         >
           <LocalOSLogo mark alt="" />
           <span
@@ -512,7 +513,7 @@ const DashboardWorkspace = () => {
 
 const MobileWorkNavigation = () => {
  const { language } = useLanguage(); const copy = workNavigationCopy(language); const location = useLocation();
- return <nav aria-label={copy.groups.daily} className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-background pb-[env(safe-area-inset-bottom)] pr-16 md:hidden">{['today','operator','progress'].map(id => { const path = '/dashboard/' + (id === 'progress' ? 'progress' : id); return <Link key={id} to={path} aria-current={location.pathname === path ? 'page' : undefined} className="flex min-h-14 flex-1 items-center justify-center px-2 text-center text-xs font-medium focus-visible:ring-2 focus-visible:ring-ring">{id === 'operator' ? workCoherenceCopy(language).chat : copy.label(id)}</Link>; })}</nav>;
+ return <nav aria-label={copy.groups.daily} className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-background pb-[env(safe-area-inset-bottom)] pr-16 md:hidden">{['today','operator','progress'].map(id => { const path = '/dashboard/' + (id === 'progress' ? 'progress' : id); return <Link key={id} to={path} aria-current={location.pathname === path ? 'page' : undefined} className="flex min-h-14 min-w-0 flex-1 items-center justify-center px-1 text-center text-xs font-normal text-muted-foreground [overflow-wrap:anywhere] focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-muted aria-[current=page]:text-foreground">{id === 'operator' ? workCoherenceCopy(language).chat : copy.label(id)}</Link>; })}</nav>;
 };
 
 export const DashboardLayout = () => <ThemeProvider><DashboardWorkspace /></ThemeProvider>;

@@ -1,5 +1,5 @@
-import { NewsApproval, NewsReceipt, type ContentAccess, type Publication } from './ListingPublication';
-import { getCapabilityAccessForBusiness } from '@/lib/subscriptionAccess';
+import { NewsApproval, NewsReceipt, type Publication } from './ListingPublication';
+import { contentAccess, type ContentAccess } from '@/lib/subscriptionAccess';
 import type { BusinessRecord } from '@/types/business';
 import { ListingNews } from './ListingNews';
 import { ReviewFollowup, ReviewHistory, type ReviewResult } from './ReviewFollowup';
@@ -14,7 +14,9 @@ import { ListingReplies, type ReplyBatch, type ReplyItem } from './ListingReplie
 import { TodayMapWork, type MapWorkOverview } from '@/pages/dashboard/TodayMapWork';
 import { FirstListingReport, type ListingReport } from './FirstListingReport';
 import { businessResultHref } from '@/components/operator/businessResultHref';
-import { ArrowRight, Ellipsis, MapPin, Sparkle } from 'lucide-react';
+import { TodayPriceReview, TodayReportReceipt } from './TodayPriceReview';
+import { WorkRow, workCard, workTitle, WorkLabel } from './TodayWork';
+import { ArrowRight, Ellipsis, History, MapPin, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -34,7 +36,7 @@ type Order = {
   preview?: { report: ListingReport; proof: string } | null;
 };
 export type ListingReviewStage = 'pending' | 'next' | 'done' | null;
-type ReviewListener = (stage: ListingReviewStage, hasReportWork: boolean, hintsEnabled: boolean) => void;
+type ReviewListener = (stage: ListingReviewStage, hasReportWork: boolean, hintsEnabled: boolean, planVersion?: string) => void;
 type Payload = { publication?: Publication; review_followup?: ReviewResult; map_work?: MapWorkOverview; enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
 export type FunnelHintScope = {
   currentBusinessId?: string | null;
@@ -43,15 +45,6 @@ export type FunnelHintScope = {
   user?: { demo_mode?: boolean; is_superadmin?: boolean } | null;
   demoMode?: boolean;
 };
-
-function contentAccess(scope: FunnelHintScope): ContentAccess {
-  const business = scope.currentBusiness;
-  if (scope.user?.is_superadmin) return 'open';
-  if (!business || business.id !== scope.currentBusinessId) return 'unknown';
-  const access = getCapabilityAccessForBusiness(business, 'social_content');
-  if (access.allowed) return 'open';
-  return business.subscription_access?.active ? 'restricted' : access.requiredTier;
-}
 
 const names: Record<Kind, [string, string, string, string]> = {
   setup_sources: [
@@ -222,8 +215,8 @@ function ChatCheck({ business, ru, children }: {
   </>;
 }
 
-export function FunnelHint({ surface, automaticReview = false, registrationChat = false, registration, attention = false, suppressOffer = false, refreshKey, fallback, scope: panelScope, onListingReview, compact = false, active = true, listingShown = false }: {
-  automaticReview?: boolean;
+export function FunnelHint({ surface, history, automaticReview = false, registrationChat = false, registration, attention = false, suppressOffer = false, refreshKey, fallback, scope: panelScope, onListingReview, compact = false, active = true, listingShown = false }: {
+  history?: ReactNode; automaticReview?: boolean;
   registrationChat?: boolean; registration?: RegistrationMapCheck | null; attention?: boolean;
   listingShown?: boolean;
   active?: boolean;
@@ -239,14 +232,14 @@ export function FunnelHint({ surface, automaticReview = false, registrationChat 
   if (!active || !business || scope.demoMode || scope.user?.demo_mode
       || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return <>{fallback}</>;
   const renderHint = (showing: boolean, check?: RegistrationMapCheck | null, listener?: ReviewListener) => !featureFlags.funnelHints ? (showing ? null : fallback) :
-    <ScopedFunnelHint automaticReview={automaticReview || showing} welcome={check ?? registration} attention={attention} calendar={contentAccess(scope)}
+    <ScopedFunnelHint history={history} automaticReview={automaticReview || showing} welcome={check ?? registration} attention={attention} calendar={contentAccess(business, scope.currentBusiness, scope.user?.is_superadmin)}
       key={`${business}:${surface}:${refreshKey || ''}:${check?.id || ''}:${registrationWorking(check) ? 'working' : 'ready'}`} business={business} surface={surface}
     compact={compact} listingShown={listingShown} onListingReview={listener || onListingReview} inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={showing ? undefined : fallback} />;
   return registrationChat ? <ChatCheck key={business} business={business} ru={language === 'ru'}>{renderHint}</ChatCheck> : renderHint(false);
 }
 
-function ScopedFunnelHint({ automaticReview, welcome, attention, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown, calendar }: {
-  calendar: ContentAccess;
+function ScopedFunnelHint({ history, automaticReview, welcome, attention, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown, calendar }: {
+  history?: ReactNode; calendar: ContentAccess;
   automaticReview: boolean;
   welcome?: RegistrationMapCheck | null; attention: boolean;
   listingShown: boolean;
@@ -326,7 +319,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     : drafting || batch?.items.length || data?.offer?.kind === 'review_replies' || data?.orders.some(order => order.offer.kind === 'review_replies' && order.status !== 'completed') ? 'next' : 'done';
 
   useEffect(() => {
-    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work || followup || requested || publication), data?.enabled !== false);
+    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work || followup || requested || publication), data?.enabled !== false, publication?.plan?.version);
   }, [onListingReview, phase, data, followup, requested, publication]);
 
   const refresh = useCallback(async (changed = false) => {
@@ -456,16 +449,29 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     changes: lockedPrice || pricePlan?.pending || pricePlan?.blocked ? 0 : first?.result?.changes,
     replies: allDrafts || batch?.items.length,
   });
+  const today = surface === 'today';
+  const quality = first?.result?.price_quality;
+  const deferred = quality && (quality.decisions?.some(item => item.choice === 'later')
+    || quality.durations?.some(item => item.choice === 'later'));
+  const focusPrice = today && !reviewing && !priceReady && !lockedPrice && data.enabled !== false
+    && (step === 'price' || deferred && step !== 'tracking' && step !== 'attention') && quality;
+  const guided = today && !reviewing && Boolean(first?.result && (focusPrice || priceReady || lockedPrice || data.map_work?.offers.length));
+  const showPrevious = guided && lockedPrice;
+  const replyCount = allDrafts || batch?.items.length || 0;
+  const replyLabel = drafting ? (ru ? 'Готовим ответы на отзывы' : 'Preparing replies')
+    : !replyCount ? (ru ? 'Ответы на отзывы' : 'Review replies')
+    : !ru ? 'Draft replies · ' + replyCount
+    : replyCount === 1 ? 'Готов 1 ответ на отзыв' : 'Готовы ' + counted(replyCount, 'ответ', 'ответа', 'ответов') + ' на отзывы';
   const priceWork = first?.result && <>
-    {data.map_work && <TodayMapWork part="report" quiet={step !== 'services'} data={data.map_work} ru={ru}
+    {data.map_work && <TodayMapWork featured={today} part="report" quiet={Boolean(focusPrice) || step !== 'services'} data={data.map_work} ru={ru}
       submit={request => change({ action: 'report_map_work', report_id: first.id, request })} />}
   </>;
   const replyWork = first?.result && !reviewing && <>
-    {nextReplies && step === 'replies' && <p className="mt-4 flex items-center gap-2 text-sm">
+    {!today && nextReplies && step === 'replies' && <p className="mt-4 flex items-center gap-2 text-sm">
       <span className="size-2 rounded-full bg-warning" aria-hidden="true" />
       {ru ? 'Следующий шаг · Ответы на отзывы' : 'Next step · Review replies'}
     </p>}
-    {batch && <ListingReplies key={first.id} batch={batch} totalDrafts={allDrafts} secondary={step !== 'replies'} branch={first.result.title} ru={ru} busy={busy}
+    {batch && <ListingReplies key={first.id} featured={guided && step === 'replies'} batch={batch} totalDrafts={allDrafts} secondary={step !== 'replies'} branch={first.result.title} ru={ru} busy={busy}
       requested={requested} onPublish={(selected, version, confirmation) => change({
         action: 'request_publication', kind: 'review_replies', version, selected, confirmation,
       })} />}
@@ -477,21 +483,22 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     </div>}
   </>;
   const otherResults = <>{priceWork}{replyWork}</>;
-  const initialReport = first?.result && <FirstListingReport key={first.id} report={lockedPrice ? { ...first.result, price_quality: undefined } : first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru}
-    quietQuality={data.enabled === false || step === 'attention' || step === 'tracking'} inlineReplies={allDrafts}
-    onServicesChanged={() => {
-      void refresh(true).then(() => {
-        requestAnimationFrame(() => {
-          const target = queue.current?.querySelector<HTMLElement>('[data-price-ready]');
-          if (target && !document.querySelector('[role="dialog"]')) {
-            target.focus({ preventScroll: true });
-            target.scrollIntoView?.({ block: 'nearest' });
-          }
-        });
+  const servicesChanged = () => {
+    void refresh(true).then(() => {
+      requestAnimationFrame(() => {
+        const target = queue.current?.querySelector<HTMLElement>('[data-price-ready]');
+        if (target && !document.querySelector('[role="dialog"]')) {
+          target.focus({ preventScroll: true });
+          target.scrollIntoView?.({ block: 'nearest' });
+        }
       });
-      listingChannel.current?.postMessage('services');
-    }}
-    servicePreview={data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
+    });
+    listingChannel.current?.postMessage('services');
+  };
+  const initialReport = first?.result && <FirstListingReport key={first.id} report={lockedPrice || focusPrice ? { ...first.result, price_quality: undefined } : first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru}
+    quietQuality={data.enabled === false || step === 'attention' || step === 'tracking'} inlineReplies={allDrafts}
+    onServicesChanged={servicesChanged}
+    servicePreview={!focusPrice && data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
       || data.map_work?.orders.some(item => item.offer.kind === 'update_yandex_services' && item.status !== 'cancelled')} />;
   const hasChecks = Boolean(followup?.checks?.length);
   const draft = Boolean(offer?.draft_id);
@@ -522,7 +529,7 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     </Button>}
   </NewsReceipt>;
   const urgentReviews = followup?.remaining || followup?.incomplete || followup?.checks?.[0]?.state === 'failed';
-  const content = <div className={hasChecks || draft || publication
+  const content = <div className={today || hasChecks || draft || publication
     ? compactChat ? 'mx-auto w-full max-w-3xl space-y-2'
       : chatSummary ? 'mx-auto w-full max-w-4xl space-y-2' : 'mx-auto w-full max-w-4xl space-y-4'
     : 'space-y-3'} aria-label={ru ? 'Следующий шаг' : 'Next step'}>
@@ -530,15 +537,28 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
       <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />{followup.branch} · {followup.address}
     </p>}
     {!urgentReviews && receipt}
-    {(data.orders.length > 0 || followup) && <div ref={queue} tabIndex={-1} className="min-w-0 divide-y divide-border rounded-2xl border border-border bg-card px-4 sm:px-5"
+    {(data.orders.length > 0 || followup) && <div ref={queue} tabIndex={-1} className={guided || today && followup && !hasChecks ? 'min-w-0 space-y-4' : 'min-w-0 divide-y divide-border rounded-2xl border border-border bg-card px-4 sm:px-5'}
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
-      {followup && <ReviewFollowup key={followup.latest + (followup.version ?? '')} result={followup} business={business} compact={chatSummary}
+      {followup && <ReviewFollowup featured={today && !hasChecks} key={followup.latest + (followup.version ?? '')} result={followup} business={business} compact={chatSummary}
         ru={ru} busy={busy} quiet={data.enabled === false || step === 'attention' || step === 'tracking'} message={message} change={change}
         later={version => void dismiss({ kind: 'review_monitoring', count: followup.confirmed, version, followup: true }, 'later')}>
         {!hasChecks && publishedReplies}
       </ReviewFollowup>}
       {first?.result && reviewing && trackingMaps && priceWork}
-      {first?.result && !reviewing && <div className="py-4">
+      {guided && first?.result && <>
+        {!showPrevious && <TodayReportReceipt report={first.result} ru={ru}>
+          {priceReady && <p className="mb-2 text-sm">{ru ? 'Проверить или изменить решения' : 'Review or edit decisions'}</p>}
+          {initialReport}
+        </TodayReportReceipt>}
+        {focusPrice && <TodayPriceReview key={first.id} business={business} quality={focusPrice} ru={ru} onChanged={servicesChanged} />}
+        {focusPrice && data.map_work?.offers.some(item => item.kind !== 'update_yandex_services' || !item.price_plan?.pending)
+          ? <WorkRow icon={MapPin} label={ru ? 'Карточки на картах' : 'Map listings'}>{priceWork}</WorkRow>
+          : priceWork}
+        {batch?.items.length || showAll || drafting || batch?.state === 'failed' ? step === 'replies' || verifiedPrice
+          ? replyWork
+          : <WorkRow icon={MessageCircle} label={replyLabel}>{replyWork}</WorkRow> : null}
+      </>}
+      {!guided && first?.result && !reviewing && <div className="py-4">
         {lockedPrice || priceReady ? <>
           {priceWork}
           {verifiedPrice && replyWork}
@@ -644,18 +664,17 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
         <Link to={businessResultHref('/dashboard/today', business)}>{ru ? 'Перейти на «Сегодня»' : 'Go to Today'}</Link>
       </Button>}
     </div>}
-    {data.map_work && !first?.result && <TodayMapWork part="report" data={data.map_work} ru={ru}
+    {data.map_work && !first?.result && <TodayMapWork featured={today} part="report" data={data.map_work} ru={ru}
       submit={request => change({ action: 'report_map_work', request })} />}
     {urgentReviews && receipt}
     {offer && <section className={draft
       ? chatSummary
         ? 'relative isolate space-y-2 overflow-hidden rounded-2xl border border-border bg-card px-4 py-3 [container-type:inline-size]'
-        : 'relative isolate space-y-4 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm [container-type:inline-size] sm:p-8'
-      : 'space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4'}>
+        : workCard
+      : today ? workCard : 'space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4'}>
       <div className="flex min-w-0 items-center justify-between gap-2">
-        {draft ? <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Sparkle aria-hidden className="size-4 shrink-0 text-warning" />{offerTitle(offer, ru)}
-        </p> : <h3 className="min-w-0 break-words text-base font-normal text-foreground">{offerTitle(offer, ru)}</h3>}
+        {draft ? <WorkLabel>{offerTitle(offer, ru)}</WorkLabel>
+          : <h3 className={today ? workTitle : 'min-w-0 break-words text-base font-normal text-foreground'}>{offerTitle(offer, ru)}</h3>}
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" disabled={busy}
             className={draft ? 'relative z-10 -my-2 -mr-2 size-11 shrink-0 text-muted-foreground' : 'size-11 shrink-0'} aria-label={ru ? 'Настройки подсказки' : 'Suggestion options'}>
@@ -752,7 +771,12 @@ function ScopedFunnelHint({ automaticReview, welcome, attention, business, surfa
     {hasChecks && followup && <ReviewHistory result={followup} ru={ru}>
       {publishedReplies}
       {firstReport}
+      {history}
     </ReviewHistory>}
+    {!hasChecks && (history || showPrevious) && <WorkRow icon={History} label={ru ? 'История работы' : 'Work history'}>
+      {showPrevious && initialReport}
+      {history}
+    </WorkRow>}
     {message && !review && <p role="alert" className="text-sm text-destructive">{message}</p>}
   </div>;
   if (!compact || reviewing || lockedPrice || priceReady || (!first && (data.map_work || data.orders.some(order => order.offer.publication)))) return content;

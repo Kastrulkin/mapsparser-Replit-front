@@ -4,6 +4,7 @@ import { Link, MemoryRouter, Route, Routes, useLocation, useOutletContext } from
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { api } from '@/services/api';
+import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { DashboardLayout } from './DashboardLayout';
 
@@ -132,7 +133,8 @@ it('honors the same access as the full chat', async () => {
   await screen.findByRole('heading', { name: 'Профиль компании' });
   expect(screen.queryByRole('button', { name: 'Чат с LocalOS' })).toBeNull();
   fireEvent.click(screen.getByRole('link', { name: 'Полный чат' }));
-  expect(await screen.findByRole('heading', { name: /Оператор входит в тариф/ })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: subscriptionPlanCopy('ru').subtitle })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'К результатам на «Сегодня»' })).toHaveAttribute('href', '/dashboard/today');
   expect(api.get).not.toHaveBeenCalledWith('/operator/conversations/current', expect.anything());
 });
 

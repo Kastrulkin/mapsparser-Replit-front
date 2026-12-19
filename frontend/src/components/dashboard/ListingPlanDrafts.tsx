@@ -3,6 +3,8 @@ import { ArrowRight, Check, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { listingHeadline } from '@/lib/listingHeadline';
+import { workTitle } from './TodayWork';
 import { ListingNews } from './ListingNews';
 
 type Topic = {
@@ -27,9 +29,9 @@ function TopicList({ plan, date, open, ru }: {
   return <ol className="divide-y divide-border">
     {plan.items.map(item => {
       const done = item.status === 'approved';
-      const headline = item.text?.split('\n')[0];
+      const headline = listingHeadline(item.text, item.theme);
       const label = <><time className="shrink-0 text-muted-foreground sm:w-24" dateTime={item.date}>{date(item.date)}</time>
-        <span className="min-w-0 grow basis-36">{headline && headline.length <= 110 ? headline : item.theme}</span></>;
+        <span className="min-w-0 grow basis-36 [overflow-wrap:anywhere]">{headline}</span></>;
       return <li key={item.id}>
         {item.text ? <button type="button" onClick={event => open(item, event.currentTarget)}
           className="flex min-h-11 w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md py-2 text-left leading-5 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring">
@@ -112,10 +114,12 @@ export function ListingPlanDrafts({ plan, publicationId, branch, date, ru, compa
     : (ru ? 'Текст второй новости согласован' : 'Second post approved');
   const topics = <TopicList plan={plan} ru={ru} date={date} open={open} />;
   return <div className="min-w-0 space-y-3">
-    <h3 ref={heading} tabIndex={-1} className="text-balance text-lg font-normal tracking-tight outline-none">{title}</h3>
+    <h3 ref={heading} tabIndex={-1} className={compact ? 'text-balance text-lg font-normal tracking-tight outline-none' : showList ? workTitle : 'text-sm font-normal text-muted-foreground'}>{title}</h3>
     {!showList && <>
       <p className="text-muted-foreground">{ru ? 'Яндекс Карты · По плану ' : 'Yandex Maps · Planned for '}{date(primary.date)}</p>
-      <ListingNews preview={primary.text} ru={ru} compact inChat={compact} />
+      <div className="relative isolate [container-type:inline-size]">
+        <ListingNews preview={primary.text} ru={ru} compact={compact} inChat={compact} />
+      </div>
       <Button type="button" className="min-h-11 font-normal" onClick={event => open(primary, event.currentTarget)}>
         {ru ? 'Посмотреть новость' : 'Review post'} <ArrowRight aria-hidden className="text-warning" />
       </Button>

@@ -98,32 +98,27 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   };
 
   const sidebarContent = (
-    <div data-navigation="guided-v1" className={cn(
-      "h-full flex flex-col border-r border-slate-200/70 transition-all duration-300",
-      "bg-card/86 backdrop-blur-xl supports-[backdrop-filter]:bg-card/78",
-      "shadow-[8px_0_32px_-20px_rgba(15,23,42,0.18)]"
-    )}>
-      {/* Logo Area */}
-      <div className={cn("border-b border-slate-100", collapsed && !isMobile ? "px-3 py-5" : "p-6")}>
-        <div className={cn("flex items-center gap-3", collapsed && !isMobile ? "justify-center" : "justify-between")}>
+    <div data-navigation="guided-v1" className="flex h-full flex-col border-r border-border bg-card">
+      <div className={cn("border-b border-border", collapsed && !isMobile ? "px-2" : "px-4")}>
+        <div className={cn("flex h-14 items-center gap-2", collapsed && !isMobile ? "justify-center" : "justify-between")}>
           <Link
             to="/dashboard/today"
             onClick={handleLinkClick}
             className={cn(
-              "flex min-w-0 items-center gap-3 rounded-xl outline-none ring-blue-500/30 transition focus-visible:ring-2",
+              "flex min-w-0 items-center gap-2 rounded-xl outline-none ring-ring transition focus-visible:ring-2",
               collapsed && !isMobile ? "h-12 w-12 justify-center" : "overflow-hidden"
             )}
             aria-label="LocalOS"
           >
             <LocalOSLogo mark alt="" />
-            {(!collapsed || isMobile) && <span className="truncate text-lg font-medium tracking-tight text-foreground"><span className="dark:hidden">LocalOS</span><span className="hidden dark:inline">LocalOS.pro</span></span>}
+            {(!collapsed || isMobile) && <span className="truncate text-lg font-normal tracking-tight text-foreground"><span className="dark:hidden">LocalOS</span><span className="hidden dark:inline">LocalOS.pro</span></span>}
           </Link>
           {!isMobile && onToggleCollapse ? (
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className={cn("shrink-0", collapsed && "hidden")}
+              className={cn("size-11 shrink-0 text-muted-foreground", collapsed && "hidden")}
               onClick={onToggleCollapse}
               aria-label={collapsed ? navigationCopy.expand : navigationCopy.collapse}
             >
@@ -132,7 +127,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           ) : null}
         </div>
         {!isMobile && collapsed && onToggleCollapse ? (
-          <div className="mt-3 flex justify-center">
+          <div className="flex justify-center pb-1">
             <Button
               type="button"
               variant="ghost"
@@ -147,15 +142,15 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1.5 overflow-y-auto p-4 custom-scrollbar">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-4 pt-2 [scrollbar-width:thin]">
         {menuItems.map((item, index) => {
           const Icon = item.icon;
           const active = isActive(item.path);
           const unread = unreadMenus.includes(item.id);
           return (
             <div key={item.id}>
-            {menuItems[index - 1]?.group !== item.group ? <p className={cn("px-3 pb-1 pt-4 text-xs font-medium text-muted-foreground", collapsed && !isMobile && "sr-only")}>{workCopy.groups[item.group]}</p> : null}
-            <Tooltip open={isMobile ? false : undefined}>
+            {menuItems[index - 1]?.group !== item.group ? <p className={cn("px-3 pb-1 pt-4 text-xs font-normal text-muted-foreground", collapsed && !isMobile && "sr-only")}>{workCopy.groups[item.group]}</p> : null}
+            <Tooltip>
               <TooltipTrigger asChild>
                 <Link
                   ref={isMobile && index === 0 ? firstDestination : undefined}
@@ -165,29 +160,24 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                   onClick={handleLinkClick}
                   data-tour-target={`nav-${item.id}`}
                   className={cn(
-                    "group relative flex items-center gap-3 rounded-xl text-sm font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    collapsed && !isMobile ? "justify-center px-2 py-3 hover:translate-x-0" : "px-4 py-3",
+                    "group relative flex min-h-11 items-center gap-4 rounded-xl text-sm font-normal transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    collapsed && !isMobile ? "justify-center" : "py-2 pl-4 pr-7",
                     active
-                      ? "bg-slate-900 text-white shadow-sm"
-                      : "text-foreground hover:bg-slate-100/90 hover:text-foreground"
+                      ? "bg-slate-900 text-white shadow-sm dark:bg-primary dark:text-primary-foreground"
+                      : "text-foreground hover:bg-muted"
                   )}
                 >
-                  <div className={cn(
-                    "p-2 rounded-lg transition-colors duration-300",
-                    active ? "bg-card/14 text-white" : "bg-transparent text-muted-foreground group-hover:bg-card group-hover:text-foreground"
-                  )}>
-                    <Icon className="w-5 h-5" aria-hidden="true" />
-                  </div>
-                  <span className={cn("tracking-wide", collapsed && !isMobile && "hidden")}>{item.label}</span>
+                  <Icon strokeWidth={1.7} className={cn("size-5 shrink-0", !active && "text-muted-foreground group-hover:text-foreground")} aria-hidden="true" />
+                  <span className={cn("min-w-0 [overflow-wrap:anywhere]", collapsed && !isMobile && "hidden")}>{item.label}</span>
 
-                  {unread ? <span className="absolute right-2 top-2 inline-flex"><PreparedDot /></span> : active && (
-                    <div className="absolute right-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-card/90" />
+                  {unread ? <span className="absolute right-2 top-2 inline-flex"><PreparedDot /></span> : active && !collapsed && (
+                    <div className="absolute right-3 top-1/2 size-2 -translate-y-1/2 rounded-full bg-white/90 dark:bg-primary-foreground/90" />
                   )}
                 </Link>
               </TooltipTrigger>
-              <TooltipContent side="right" className="max-w-xs text-xs leading-5">
+              {collapsed && !isMobile && <TooltipContent side="right" className="max-w-xs text-xs leading-5">
                 {item.tooltip}
-              </TooltipContent>
+              </TooltipContent>}
             </Tooltip>
             </div>
           );
@@ -230,7 +220,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   }
 
   return (
-    <div className={cn("hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 z-30", collapsed ? "md:w-24" : "md:w-72")}>
+    <div className={cn("hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 z-30", collapsed ? "md:w-20" : "md:w-60")}>
       {sidebarContent}
     </div>
   );

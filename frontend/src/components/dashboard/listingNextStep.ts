@@ -1,7 +1,8 @@
 import type { PriceQuality } from './PriceListQuality';
 
 export function nextPriceItem(quality?: PriceQuality) {
-  return quality?.decisions?.find(item => item.choice === null)
+  return quality?.decisions?.find(item => item.kind === 'price' && item.choice === null)
+    ?? quality?.decisions?.find(item => item.choice === null)
     ?? quality?.durations.find(item => item.choice === null);
 }
 

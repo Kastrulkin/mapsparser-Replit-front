@@ -55,8 +55,19 @@ def work_item(*, entity_type, entity_id, flow, business_id, title, status, url,
     })
 
 
+def content_title(item):
+    # The plan theme is an immutable key for the guided plan. The author can
+    # change the actual headline without changing that key.
+    if item.get("listing_action") and item.get("preview"):
+        first = item["preview"].strip().partition("\n")[0].strip()
+        if first:
+            return first if len(first) <= 110 else first[:109].rstrip() + "…"
+    return item.get("theme") or "Пост из контент-плана"
+
+
 def content_work(cursor, scope, now):
     cursor.execute("""SELECT i.id,i.plan_id,i.business_id,i.theme,i.status,i.scheduled_for,
+        i.metadata_json->>'listing_action' listing_action,
         i.updated_at,b.name business_name,LEFT(COALESCE(i.draft_text,''),360) preview
         FROM contentplanitems i JOIN contentplans p ON p.id=i.plan_id JOIN businesses b ON b.id=i.business_id
         WHERE i.business_id=ANY(%s) AND COALESCE(p.plan_status,'')<>'archived'
@@ -69,7 +80,7 @@ def content_work(cursor, scope, now):
         due = row.get("scheduled_for")
         overdue = bool(due and str(due)[:10] < now.date().isoformat() and status == "approved")
         result.append(work_item(entity_type="content_item", entity_id=row["id"], flow="content", business_id=row["business_id"],business_name=row.get("business_name"),
-            title=row["theme"], status=status, url="/dashboard/content?" + urlencode({"plan_id": row["plan_id"], "item_id": row["id"], "business_id": row["business_id"]}),
+            title=content_title(row), status=status, url="/dashboard/content?" + urlencode({"plan_id": row["plan_id"], "item_id": row["id"], "business_id": row["business_id"]}),
             now=now, updated_at=row.get("updated_at"), due_at=due, preview=row["preview"], urgent=overdue))
     return result
 

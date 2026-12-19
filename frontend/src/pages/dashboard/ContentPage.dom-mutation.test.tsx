@@ -107,6 +107,31 @@ describe('Content page DOM ownership', () => {
     });
   });
 
+  it('shows the saved headline in the calendar and keeps the original topic for writing', async () => {
+    const title = 'Контуринг. Какие пряди выделить?';
+    const text = title + '\n\nСделайте привычный пробор.';
+    const changed = { ...plan, items: [{
+      ...plan.items[0], status: 'approved', draft_text: text,
+      metadata_json: { listing_action: 'guide-1', generation_source: 'manual' },
+    }] };
+    vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+      if (path.startsWith('/content-plans?')) return { plans: [changed] };
+      if (path === '/content-plans/plan-1') return { plan: changed };
+      if (path.endsWith('/social-posts')) return { posts: [], summary: {} };
+      return {};
+    });
+    renderContentPage();
+    const button = await screen.findByRole('button', { name: /Контуринг\. Какие пряди/ }, { timeout: 5000 });
+    expect(button).toHaveTextContent(title);
+    fireEvent.click(button);
+    expect(await screen.findByRole('dialog', { name: title })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Текст публикации' })).toHaveValue(text);
+    const topic = screen.getByText('Тема для генерации');
+    expect(topic.closest('details')).not.toHaveAttribute('open');
+    fireEvent.click(topic);
+    expect(screen.getByRole('textbox', { name: 'Тема для генерации' })).toHaveValue(plan.items[0].theme);
+  });
+
   it('offers one first step when the calendar has no plan', async () => {
     vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', 'business-1');
     vi.mocked(newAuth.makeRequest).mockImplementation(async path => {

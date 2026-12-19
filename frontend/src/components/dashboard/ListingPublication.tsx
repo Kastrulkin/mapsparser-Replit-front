@@ -2,7 +2,7 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, Clock3, ExternalLink } from 'lucide-react';
 import { businessResultHref } from '@/components/operator/businessResultHref';
-import type { BusinessCapabilityAccess } from '@/lib/subscriptionAccess';
+import { contentPlanOptions, type ContentAccess } from '@/lib/subscriptionAccess';
 import { listingTime } from './listingTime';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -104,8 +104,6 @@ export function NewsApproval({ draft, ru, busy, message, close, submit }: {
   </div>;
 }
 
-export type ContentAccess = 'open' | 'restricted' | 'unknown' | BusinessCapabilityAccess['requiredTier'];
-
 function CalendarLink({ planId, business, calendar, ru }: {
   planId: string; business: string; calendar: ContentAccess; ru: boolean;
 }) {
@@ -118,12 +116,11 @@ function CalendarLink({ planId, business, calendar, ru }: {
     {ru ? 'Чтобы работать с календарём, попросите владельца кабинета открыть вам доступ к «Контенту».'
       : 'Ask the account owner for access to Content to work with the calendar.'}
   </p>;
-  const params = new URLSearchParams({ focus: 'subscription', tier: calendar, business_id: business, return_to: destination });
   return <div className="text-muted-foreground">
     <p>{ru ? 'Темы доступны здесь бесплатно. Для работы с календарём в «Контенте» нужен активный тариф.'
       : 'You can view the topics here for free. The calendar in Content requires an active plan.'}</p>
     <Button asChild variant="link" className="min-h-11 px-0 font-normal">
-      <Link to={'/dashboard/profile?' + params + '#subscription'}>
+      <Link to={contentPlanOptions(calendar, business, destination)}>
         {ru ? 'Посмотреть тарифы' : 'View plans'} <ArrowRight aria-hidden className="size-4 text-warning" />
       </Link>
     </Button>
@@ -147,7 +144,8 @@ export function NewsReceipt({ result, business, ru, compact, showBranch, childre
     : (ru ? 'Поручение принято. Ждём доступ к карточке' : 'Request received. Waiting for access');
   const Icon = verified ? CircleCheck : Clock3;
   if (plan && plan.version && plan.items.some(item => item.primary && item.text)) {
-    return <section aria-live="polite" className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 text-sm [overflow-wrap:anywhere] sm:px-6">
+    return <section aria-live="polite" className={compact ? 'min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 text-sm [overflow-wrap:anywhere] sm:px-6'
+      : 'min-w-0 space-y-4 rounded-2xl border border-border bg-card p-5 text-sm shadow-sm [overflow-wrap:anywhere] [container-type:inline-size] sm:p-8'}>
       {showBranch && <p className="text-muted-foreground">{result.branch} · {result.address}</p>}
       <ListingPlanDrafts key={plan.id} plan={plan} publicationId={result.id} branch={result.branch + ' · ' + result.address}
         date={date} ru={ru} compact={compact} controls={controls}>
@@ -163,7 +161,8 @@ export function NewsReceipt({ result, business, ru, compact, showBranch, childre
       </details>
     </section>;
   }
-  return <section aria-live="polite" className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 text-sm [overflow-wrap:anywhere] sm:px-6">
+  return <section aria-live="polite" className={compact ? 'min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 text-sm [overflow-wrap:anywhere] sm:px-6'
+      : 'min-w-0 space-y-4 rounded-2xl border border-border bg-card p-5 text-sm shadow-sm [overflow-wrap:anywhere] [container-type:inline-size] sm:p-8'}>
     {showBranch && <p className="text-muted-foreground">{result.branch} · {result.address}</p>}
     <div className="flex items-start gap-2">
       <Icon aria-hidden className="mt-1 size-4 shrink-0 text-warning" />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { workTitle } from '@/components/dashboard/TodayWork';
 import { WorkStatusPanel } from '@/components/dashboard/WorkStatusPanel';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -106,7 +107,7 @@ export function TodayBranchSetup({ setup, businessId, ru, onStart }: {
 
   if (setup.status === 'selected') {
     return (
-      <WorkStatusPanel headingId="today-branch-heading" working={!resumeFailed}>
+      <WorkStatusPanel featured headingId="today-branch-heading" working={!resumeFailed}>
         <div role="status">
           <h2 id="today-branch-heading" className="text-lg font-normal text-foreground">{resumeFailed ? text.resumeError : text.resume}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{setup.name} · {branchAddressLabel(setup)}</p>
@@ -117,14 +118,14 @@ export function TodayBranchSetup({ setup, businessId, ru, onStart }: {
   }
 
   return (
-    <WorkStatusPanel headingId="today-branch-heading">
-      <h2 id="today-branch-heading" className="text-xl font-normal tracking-tight text-foreground">{text.title}</h2>
-      <p className="mt-1 max-w-xl text-sm leading-6 text-muted-foreground">{text.intro}</p>
+    <WorkStatusPanel featured headingId="today-branch-heading">
+      <h2 id="today-branch-heading" className={workTitle}>{text.title}</h2>
+      <p className="max-w-lg text-pretty leading-relaxed">{text.intro}</p>
       <Dialog open={open} onOpenChange={openChanged}>
         <DialogTrigger asChild>
-          <Button type="button" className="mt-4 min-h-11 gap-2 font-normal">{text.find}<ArrowRight aria-hidden="true" className="size-4" /></Button>
+          <Button type="button" className="mt-4 min-h-11 gap-2 font-normal">{text.find}<ArrowRight aria-hidden="true" className="size-4 text-warning" /></Button>
         </DialogTrigger>
-        <DialogContent className="max-h-[88dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl">
+        <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="max-h-[88dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl">
           <DialogHeader className="pr-6 text-left">
             <DialogTitle className="font-normal">{text.dialog}</DialogTitle>
             <DialogDescription>{text.guidance}</DialogDescription>

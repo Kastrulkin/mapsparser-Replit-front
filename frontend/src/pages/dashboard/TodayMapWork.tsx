@@ -4,7 +4,8 @@ import { PricePreview, PriceSummary, type ServiceLine, type ServicePriceSummary 
 import { ServiceChangeReason } from '@/components/initial-setup/ServiceChangeReason';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Ellipsis } from 'lucide-react';
+import { PriceTag, WorkCheck, WorkLabel, WorkMark, workBody, workCard, workTitle } from '@/components/dashboard/TodayWork';
+import { ArrowRight, Ellipsis, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -115,10 +116,10 @@ const accessOnly = (offer: Offer): offer is AccessOffer => offer.kind.startsWith
 const accessName = (kind: AccessKind, ru: boolean) => ({
   access_2gis: ru ? '2ГИС' : '2GIS', access_yandex: ru ? 'Яндекс Карты' : 'Yandex Maps', access_google: 'Google Maps',
 })[kind];
-const actionStyle = 'min-h-11 whitespace-normal font-normal';
+const actionStyle = 'h-auto min-h-11 max-w-full whitespace-normal font-normal';
 const dialogStyle = 'max-h-[90dvh] w-11/12 max-w-2xl overflow-y-auto break-words rounded-2xl font-normal sm:w-full';
 
-type MapWorkProps = { data: MapWorkOverview; ru: boolean } & ({
+type MapWorkProps = { data: MapWorkOverview; ru: boolean; featured?: boolean } & ({
   scopeQuery: string; part: 'services' | 'attention' | 'other';
   onChange: (data: MapWorkOverview) => void; refresh: () => void; quiet?: boolean; discuss?: boolean;
 } | { part: 'report'; quiet?: boolean; submit: (request: Record<string, unknown>) => Promise<boolean> });
@@ -127,6 +128,7 @@ export function TodayMapWork(props: MapWorkProps) {
   const { data, part, ru } = props;
   const discuss = part !== 'report' && props.discuss;
   const quiet = props.quiet;
+  const featured = props.featured && !quiet;
   const copy = ru ? COPY.ru : COPY.en;
   const placements = { create_2gis: { name: ru ? '2ГИС' : '2GIS', add: copy.add, title: copy.twoGis, prepared: copy.prepared,
     confirmation: copy.twoGisConfirmation }, ...additionalPlacements[ru ? 'ru' : 'en'] };
@@ -261,29 +263,34 @@ export function TodayMapWork(props: MapWorkProps) {
     target.focus();
   }
 
+  const showReceipt = props.featured && part === 'report';
+  const featureMap = (featured || part === 'other' && !quiet) && !service && !access;
   return <>
     {(part === 'services' || part === 'report') && <>
-      {service?.kind === 'update_yandex_services' && plan && !plan.pending && <section data-price-ready tabIndex={-1} className="min-w-0 scroll-mt-24 space-y-3 rounded-xl py-2 focus-visible:ring-1 focus-visible:ring-ring">
-        <h3 className="text-lg font-normal">{plan.blocked ? (ru ? 'Нужно уточнить прайс' : 'Check the price list')
+      {service?.kind === 'update_yandex_services' && plan && !plan.pending && <section data-price-ready tabIndex={-1} className={featured ? workCard + ' scroll-mt-24 focus-visible:ring-2 focus-visible:ring-ring' : 'min-w-0 scroll-mt-24 space-y-3 rounded-xl py-2 focus-visible:ring-1 focus-visible:ring-ring'}>
+        {featured && <><WorkMark icon={PriceTag} /><WorkLabel>{ru ? 'Яндекс Карты' : 'Yandex Maps'}</WorkLabel></>}
+        <div className={featured ? workBody : 'space-y-3'}>
+        <h3 className={featured ? workTitle : 'text-lg font-normal'}>{plan.blocked ? (ru ? 'Нужно уточнить прайс' : 'Check the price list')
           : plan.changed ? (ru ? 'Прайс готов к обновлению' : 'Price list ready to review')
           : (ru ? 'Проверили прайс. Изменений нет' : 'Checked the price list. No changes needed.')}</h3>
-        <p className="break-words text-sm text-muted-foreground">{service.business_name} · {service.address}</p>
+        {!featured && <p className="break-words text-sm text-muted-foreground">{service.business_name} · {service.address}</p>}
         <PriceSummary plan={plan} ru={ru} />
         {!plan.blocked && <>
           <p className="text-sm text-muted-foreground">{ru ? 'На Яндекс Картах пока ничего не меняли.' : 'No changes have been made on Yandex Maps.'}</p>
           <div className="flex flex-wrap items-center gap-1">
             <Button type="button" className="h-auto min-h-11 flex-auto whitespace-normal font-normal sm:flex-initial" variant={quiet ? 'outline' : 'default'}
               onClick={event => openDetail({ offer: service, readOnly: !plan.changed }, event.currentTarget)}>
-              {ru ? 'Посмотреть готовый прайс' : 'Review price list'}
+              {ru ? 'Посмотреть готовый прайс' : 'Review price list'}{featured && <ArrowRight aria-hidden className="text-warning" />}
             </Button>
             <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => void mutate(service, 'later')}>{copy.later}</Button>
             {chat(service)}{offerMenu(service)}
           </div>
         </>}
+        </div>
       </section>}
-      {service?.kind === 'update_yandex_services' && !plan && <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 font-normal">
+      {service?.kind === 'update_yandex_services' && !plan && <div className={featured ? workCard : "mt-2 flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 font-normal"}>
         <div className="min-w-0 flex-1 basis-56">
-          <h3 className="text-balance font-normal">{part === 'report'
+          <h3 className={featured ? workTitle : "text-balance font-normal"}>{part === 'report'
             ? (ru ? 'Обновим услуги на Яндекс Картах?' : 'Update your services on Yandex Maps?')
             : copy.serviceTitle(service.changes.length)}</h3>
           {part === 'report'
@@ -302,10 +309,13 @@ export function TodayMapWork(props: MapWorkProps) {
           {offerMenu(service)}
         </div>
       </div>}
-      {results.map(order => <div key={order.id} className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 font-normal">
+      {results.map(order => <div key={order.id} className={showReceipt
+        ? 'flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-border bg-card px-4 py-4 sm:px-5'
+        : 'mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 font-normal'}>
+        {showReceipt && order.verified_at && <WorkCheck />}
         {order.offer.kind === 'update_yandex_services' && order.offer.price_plan && order.verified_at
-          ? <div className="space-y-1" role="status">
-            <h3 className="text-lg font-normal">{ru ? 'Прайс обновлён на Яндекс Картах' : 'Price list updated on Yandex Maps'}</h3>
+          ? <div className="min-w-0 flex-1 basis-52 space-y-1" role="status">
+            <h3 className="text-base font-normal tracking-tight sm:text-lg">{ru ? 'Прайс обновлён на Яндекс Картах' : 'Price list updated on Yandex Maps'}</h3>
             <p className="break-words text-sm">{order.offer.business_name} · {order.offer.address}</p>
             <p className="text-sm text-muted-foreground">{ru
               ? 'Сверили с карточкой ' + counted(order.offer.price_plan.total, 'позицию', 'позиции', 'позиций')
@@ -319,9 +329,9 @@ export function TodayMapWork(props: MapWorkProps) {
         </div>
       </div>)}
     </>}
-    {part === 'report' && access && <section className="space-y-2 border-t border-border py-3">
+    {part === 'report' && access && <section className={featured && !service ? workCard : 'space-y-2 border-t border-border py-3'}>
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-base font-normal">{accessName(access.kind, ru)} · {ru ? 'Запросим доступ к карточке?' : 'Request listing access?'}</h3>
+        <h3 className={featured && !service ? workTitle : "text-base font-normal"}>{accessName(access.kind, ru)} · {ru ? 'Запросим доступ к карточке?' : 'Request listing access?'}</h3>
         {offerMenu(access)}
       </div>
       <p className="break-words text-sm text-muted-foreground">{access.business_name} · {access.address}</p>
@@ -333,12 +343,14 @@ export function TodayMapWork(props: MapWorkProps) {
       </div>
     </section>}
     {part !== 'services' && <>
-      {(part === 'other' || part === 'report') && place && (!discuss || !data.orders.some(order => order.status !== 'completed')) && <section aria-labelledby="today-map-offer" className="rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4 font-normal sm:px-6">
+      {(part === 'other' || part === 'report') && place && (!discuss || !data.orders.some(order => order.status !== 'completed')) && <section aria-labelledby="today-map-offer" className={featureMap ? workCard : "rounded-2xl border border-border bg-card px-5 py-4 font-normal sm:px-6"}>
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">{copy.offerLabel}</p>
+          <WorkLabel>{copy.offerLabel}</WorkLabel>
           {offerMenu(grouped ? places : place)}
         </div>
-        <h3 id="today-map-offer" className="text-balance text-lg font-normal">{grouped ? copy.groupTitle : placements[place.kind].add}</h3>
+        {featureMap && <WorkMark icon={MapPin} />}
+        <div className={featureMap ? workBody : undefined}>
+        <h3 id="today-map-offer" className={featureMap ? workTitle : 'text-balance text-lg font-normal'}>{grouped ? copy.groupTitle : placements[place.kind].add}</h3>
         <p className="mt-1 text-pretty text-sm leading-6 text-muted-foreground">{grouped
           ? places.map(offer => placements[offer.kind].name).join(' · ') : placements[place.kind].prepared}</p>
         <div className="flex flex-wrap items-center gap-x-3">
@@ -357,8 +369,9 @@ export function TodayMapWork(props: MapWorkProps) {
           {!grouped && <Button type="button" variant="ghost" className={actionStyle} onClick={event => openDetail({ offer: place, self: true }, event.currentTarget)}>{copy.self}</Button>}
           <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => void mutate(grouped ? places : place, 'later')}>{copy.later}</Button>
         </div>
+        </div>
       </section>}
-      {active.length > 0 && <section aria-labelledby={part === 'other' ? 'today-map-orders' : undefined} className={part === 'other' ? 'rounded-2xl border border-border bg-card px-5 py-4 font-normal sm:px-6' : 'mt-4 border-t border-border font-normal'}>
+      {active.length > 0 && <section aria-labelledby={part === 'other' ? 'today-map-orders' : undefined} className={part === 'other' || showReceipt ? 'rounded-2xl border border-border bg-card px-4 py-2 font-normal sm:px-5' : 'mt-4 border-t border-border font-normal'}>
         {part === 'other' && <h3 id="today-map-orders" className="text-lg font-normal">{copy.work}</h3>}
         <ul className="mt-2 divide-y divide-border">
           {active.map(order => <li key={order.id} className="flex flex-wrap items-center gap-2 py-2">

@@ -92,12 +92,6 @@ def _plan(cursor, row, card):
 
     offer = row["payload_json"]["offer"]
     choices = listing_plan_drafts.catalog(cursor, business, card["products"])
-    topics = {}
-    for name in sorted(choices, key=choices.get, reverse=True):
-        if name.casefold() not in offer["preview"].casefold():
-            topics.setdefault(name.casefold(), name)
-        if len(topics) == 4:
-            break
     branch = offer["branch"].strip("«»")
     themes = [
         (f"Первый визит в «{branch}». Как нас найти", "Показать вход и маршрут до филиала"),
@@ -105,8 +99,19 @@ def _plan(cursor, row, card):
         (f"За кулисами «{branch}»", "Показать, как проходит подготовка к приёму"),
         ("Как выбрать удобное время для визита", "Объяснить, как уточнить свободное время и перенести запись"),
     ]
-    for index, name in enumerate(topics.values()):
-        themes[index] = listing_plan_drafts.service_topic(name, index)
+    # Avoid a series of the same advice with only a different service name.
+    questions = set()
+    for name in sorted(choices, key=choices.get, reverse=True):
+        if name.casefold() in offer["preview"].casefold():
+            continue
+        topic = listing_plan_drafts.service_topic(name, choices)
+        question = topic[0].rpartition(". ")[-1]
+        if question in questions:
+            continue
+        themes[len(questions)] = topic
+        questions.add(question)
+        if len(questions) == len(themes):
+            break
 
     start = card["today"] + timedelta(days=1)
     end = start + timedelta(days=13)

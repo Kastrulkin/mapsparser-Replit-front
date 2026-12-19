@@ -6,6 +6,7 @@ from base64 import urlsafe_b64decode, urlsafe_b64encode
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable
+from urllib.parse import urlencode
 
 from services.community_pulse_sources import (
     industry_label,
@@ -1110,6 +1111,7 @@ def list_mobile_result_history(
     cutoff = since or datetime.now(timezone.utc) - timedelta(days=30)
     results: list[dict[str, Any]] = []
     from services.initial_setup_result_history import load_setup_results, dedupe_result_history
+    from services.today_workspace import content_title
     if not platform:
         results.extend(load_setup_results(cursor, business_ids, cutoff))
     if _table_exists(cursor, "business_action_events"):
@@ -1226,7 +1228,8 @@ def list_mobile_result_history(
                     entity_type="content_plan", entity_id=str(item["id"]),
                 ))
             cursor.execute("""
-                SELECT i.id, i.business_id, i.theme, i.status, i.updated_at AS occurred_at, b.name AS business_name
+                SELECT i.id, i.plan_id, i.business_id, i.theme, i.status, i.updated_at AS occurred_at, b.name AS business_name,
+                       i.metadata_json->>'listing_action' AS listing_action, LEFT(i.draft_text, 360) AS preview
                 FROM contentplanitems i
                 JOIN contentplans p ON p.id=i.plan_id AND p.business_id=i.business_id
                 JOIN businesses b ON b.id=i.business_id
@@ -1239,9 +1242,12 @@ def list_mobile_result_history(
                 item = _row(cursor, row)
                 results.append(_scoped_result(
                     item, item_id=f"content_item:{item['id']}", kind="post_result", screen="content",
-                    title=item["theme"] or "Пост из контент-плана",
+                    title=content_title(item),
                     description={"published": "Пост опубликован", "approved": "Пост согласован"}.get(item["status"], "Пост подготовлен"),
                     entity_type="content_item", entity_id=str(item["id"]),
+                    action={"url": "/dashboard/content?" + urlencode({
+                        "plan_id": item["plan_id"], "item_id": item["id"], "business_id": item["business_id"],
+                    })},
                 ))
         if _table_exists(cursor, "prospectingleads"):
             cursor.execute("""

@@ -270,6 +270,48 @@ it('replaces the welcome summary with a single completed report and keeps every 
   expect(request.mock.calls.every(([, init]) => !init?.method || init.method === 'GET')).toBe(true);
 });
 
+describe('Today price overview', () => {
+  const prices = ['Укладка', 'Ламинирование', 'Массаж ног'];
+  const quality = {
+    prices, missing: [], search_titles: [], duplicates: [], durations: [],
+    decisions: prices.map(name => ({ kind: 'price', names: [name], source: name, choice: null, price: '1 ₽' })),
+  };
+  const result = { title: 'Оливер', address: 'Савушкина, 127', services: 63, changes: 56, texts: 75,
+    unanswered: 35, priority: 4, automatic: true, confirmed_at: '2026-12-17T12:00:00Z', price_quality: quality };
+  const orders = [{ id: 'report', status: 'completed', requires_report: true, result,
+    offer: { kind: 'review_first_results' }, replies: { state: 'ready', items: [{ id: 'one', reply: 'Спасибо', text: 'Отлично' }] } }];
+  const view = (id: string) => <MemoryRouter><FunnelHint surface="today" scope={{ currentBusinessId: id }}
+    history={<p>Проверили карточку вчера</p>} /></MemoryRouter>;
+
+  it('shows a single price action and keeps secondary results accessible without saving anything', async () => {
+    request.mockResolvedValue({ orders, enabled: true });
+    render(view('location'));
+    expect(await screen.findByRole('button', { name: 'Проверить цены' })).toBeVisible();
+    expect(screen.getByText('Подготовили 56 правок для Яндекс Карт')).toBeVisible();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getByText('Проверили карточку вчера')).not.toBeVisible();
+    fireEvent.click(screen.getByText('История работы'));
+    expect(screen.getByText('Проверили карточку вчера')).toBeVisible();
+    fireEvent.click(screen.getByText('Готов 1 ответ на отзыв'));
+    expect(screen.getByRole('button', { name: 'Посмотреть ответы' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Позже' }));
+    expect(screen.getByRole('button', { name: 'Продолжить проверку прайса' })).toBeVisible();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets the price prompt for a different branch and respects disabled hints', async () => {
+    request.mockResolvedValueOnce({ orders, enabled: true }).mockResolvedValueOnce({ orders, enabled: true })
+      .mockResolvedValueOnce({ orders: [], enabled: false });
+    const page = render(view('branch1'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Позже' }));
+    page.rerender(view('branch2'));
+    expect(await screen.findByRole('button', { name: 'Проверить цены' })).toBeVisible();
+    page.rerender(view('branch3'));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+    expect(screen.queryByText(/В прайсе три цены/)).toBeNull();
+  });
+});
+
 describe('Unified service price approval', () => {
   const offer = {
     kind: 'update_yandex_services', version: 'p'.repeat(64), business_id: 'point', registration_id: 'check',

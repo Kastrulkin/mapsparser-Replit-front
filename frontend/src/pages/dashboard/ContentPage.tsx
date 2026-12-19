@@ -1,4 +1,5 @@
 import { isBranchWorkspacePilot } from '@/lib/branchWorkspacePilot';
+import { listingHeadline } from '@/lib/listingHeadline';
 import { calendarEmptyCopy } from '@/i18n/calendarCardCopy';
 import { PolloStudio } from '@/components/video/PolloStudio';
 import { FunnelHint } from '@/components/dashboard/FunnelHint';
@@ -503,6 +504,9 @@ const itemGenerationSource = (item?: PlanItem | null) => String(item?.metadata_j
 const itemHasText = (item: PlanItem) => String(item.draft_text || '').trim().length > 0;
 
 const itemHasUsableText = (item: PlanItem) => itemHasText(item) && itemGenerationSource(item) !== 'fallback';
+
+const listingItemHeadline = (item: PlanItem) => item.metadata_json?.listing_action && itemHasUsableText(item)
+  ? listingHeadline(item.draft_text, '') : '';
 
 const getPostStatusLabel = (status?: string) => {
   const normalized = String(status || '').toLowerCase();
@@ -2265,6 +2269,7 @@ function ContentWorkspace() {
   );
 
   const renderCalendarCard = (item: PlanItem) => {
+    const headline = listingItemHeadline(item) || item.theme || item.goal || calendarCopy.publication;
     const posts = postsByItem[item.id] || [];
     const calendarState = getCalendarItemState(item, posts, currentPlan);
     const channels = resolveItemSelectedChannels(item, posts, currentPlan);
@@ -2282,14 +2287,14 @@ function ContentWorkspace() {
         }}
         onDragEnd={() => { setDraggedItemId(''); setDropTargetDate(''); }}
         onClick={(event) => openItem(item, event.currentTarget)}
-        aria-label={`${item.theme || item.goal || calendarCopy.publication}, ${formatDate(item.scheduled_for, language)}${canDrag ? ', перетащите, чтобы изменить дату' : ''}`}
+        aria-label={`${headline}, ${formatDate(item.scheduled_for, language)}${canDrag ? ', перетащите, чтобы изменить дату' : ''}`}
         title={canDrag ? 'Перетащите публикацию на другую дату' : 'Эту публикацию нельзя перенести: размещение уже началось или завершено'}
         className={cn('w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left shadow-sm transition-[border-color,box-shadow,opacity] hover:border-slate-300 hover:shadow-md', canDrag && 'cursor-grab active:cursor-grabbing', draggedItemId === item.id && 'opacity-50')}
       >
         <div className="flex items-start gap-1">
           {canDrag ? <GripVertical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" /> : null}
-          <span className="line-clamp-2 min-w-0 break-normal text-[13px] font-semibold leading-[1.35] text-slate-950" title={item.theme || item.goal || calendarCopy.publication}>
-            {item.theme || item.goal || calendarCopy.publication}
+          <span className="line-clamp-2 min-w-0 break-normal text-[13px] font-semibold leading-[1.35] text-slate-950" title={headline}>
+            {headline}
           </span>
         </div>
         <div className="mt-2 flex min-h-6 min-w-0 flex-wrap items-center gap-1" aria-label="Каналы публикации">
@@ -2398,7 +2403,7 @@ function ContentWorkspace() {
               className="flex w-full min-w-0 flex-col gap-3 overflow-hidden px-3 py-4 text-left transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
-                <div className="break-words text-sm font-semibold text-slate-950 [overflow-wrap:anywhere]">{item.theme || item.goal || calendarCopy.publication}</div>
+                <div className="break-words text-sm font-semibold text-slate-950 [overflow-wrap:anywhere]">{listingItemHeadline(item) || item.theme || item.goal || calendarCopy.publication}</div>
                 <div className="mt-1 text-sm text-slate-500">{formatDate(item.scheduled_for, language)} · {language === 'ru' ? `Каналы: ${resolveItemSelectedChannels(item, posts, currentPlan).length}` : `${resolveItemSelectedChannels(item, posts, currentPlan).length} ${calendarCopy.channels}`}</div>
               </div>
               <div className="flex min-w-0 max-w-full flex-wrap gap-2 sm:justify-end">
@@ -2674,6 +2679,14 @@ function ContentWorkspace() {
 
   const renderDrawer = () => {
     const item = selectedItem;
+    const headline = item ? listingItemHeadline(item) : '';
+    const topicLabel = language === 'ru' ? 'Тема для генерации' : 'Writing topic';
+    const topicInput = item && <Input
+      aria-label={topicLabel}
+      value={themeEdits[item.id] ?? item.theme ?? item.goal ?? ''}
+      onChange={(event: React.ChangeEvent<HTMLInputElement>) => setThemeEdits((prev) => ({ ...prev, [item.id]: event.target.value }))}
+      className={cn('h-12 rounded-2xl border-slate-200 text-base', headline ? 'font-normal' : 'font-semibold')}
+    />;
     const hasPosts = selectedPosts.length > 0;
     const failedPost = selectedPosts.find((post) => String(post.status || '') === 'failed');
     const currentDraftText = String(draftEdits[item?.id || ''] ?? item?.draft_text ?? '').trim();
@@ -2849,15 +2862,14 @@ function ContentWorkspace() {
             <div className="grid min-h-full gap-6 lg:grid-cols-[1fr_300px]">
               <div>
                 <SheetHeader>
-                  <SheetTitle className="text-2xl">Публикация</SheetTitle>
+                  <SheetTitle className={cn('text-2xl', headline && 'pr-7 font-normal [overflow-wrap:anywhere]')}>{headline || 'Публикация'}</SheetTitle>
                   <SheetDescription>Текст, предпросмотр и подтверждение перед выходом наружу.</SheetDescription>
                 </SheetHeader>
                 <div className="mt-6 space-y-4">
-                  <Input
-                    value={themeEdits[item.id] ?? item.theme ?? item.goal ?? ''}
-                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => setThemeEdits((prev) => ({ ...prev, [item.id]: event.target.value }))}
-                    className="h-12 rounded-2xl border-slate-200 text-base font-semibold"
-                  />
+                  {headline ? <details key={item.id} className="text-sm text-muted-foreground">
+                    <summary className="min-h-11 cursor-pointer py-3">{topicLabel}</summary>
+                    {topicInput}
+                  </details> : topicInput}
                   <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="text-sm font-semibold text-slate-950">

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { LanguageProvider } from '@/i18n/LanguageContext';
@@ -14,7 +14,10 @@ it('does not duplicate the location choice with a scope selector', async () => {
     currentBusiness={{id:'network', network_id:'network', name:'Расчёска'}}
     onBusinessChange={()=>undefined} onControlScopeChange={()=>undefined}/></LanguageProvider></MemoryRouter>);
   expect(await screen.findByRole('button', {name:'Точка'})).toBeInTheDocument();
-  expect(screen.getAllByRole('combobox')).toHaveLength(1);
+  expect(screen.queryByRole('combobox')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Мой профиль|My profile/ }));
+  expect(await screen.findByRole('combobox')).toBeVisible();
+  expect(screen.getByText('owner@example.test')).toBeVisible();
   expect(screen.queryByText(/Текущая точка|NetID/)).not.toBeInTheDocument();
   expect(document.querySelector('header > div')).toHaveClass('flex-wrap');
 });

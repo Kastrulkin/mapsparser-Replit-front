@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FirstListingReport } from './FirstListingReport';
 import { PriceListQuality, type PriceQuality } from './PriceListQuality';
+import { TodayPriceReview } from './TodayPriceReview';
 import { listingNextStep } from './listingNextStep';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
@@ -91,13 +92,6 @@ it('handles one decision per step and rejects malformed amounts before sending',
   api.post.mockResolvedValueOnce(response(4)).mockResolvedValueOnce(response(5));
   const display = (quality: PriceQuality, quiet = false) => <PriceListQuality business="branch" quality={quality} ru onChanged={changed} quiet={quiet} />;
   const view = render(display(menu));
-  fireEvent.click(await screen.findByRole('button', { name: 'Объединить в черновике' }));
-  await waitFor(() => expect(changed).toHaveBeenCalledTimes(1));
-  expect(api.post).toHaveBeenCalledWith('/operator/initial-setup/branch', {
-    action: 'price_decision', revision: 3, source: 'first', choice: 'merge',
-  });
-  const merged: PriceQuality = { ...menu, decisions: menu.decisions?.map(item => item.kind === 'duplicate' ? { ...item, choice: 'merge' } : item) };
-  view.rerender(display(merged));
   const input = await screen.findByRole('textbox', { name: 'Стоимость в рублях' });
   expect(screen.queryByRole('button', { name: '90 минут' })).toBeNull();
   const submit = screen.getByRole('button', { name: 'Сохранить цену в черновике' });
@@ -106,22 +100,42 @@ it('handles one decision per step and rejects malformed amounts before sending',
     fireEvent.click(submit);
     expect(input).toHaveFocus();
     expect(screen.getByRole('alert')).toBeVisible();
-    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(api.post).not.toHaveBeenCalled();
   }
   fireEvent.change(input, { target: { value: 'от 2500' } });
   expect(screen.queryByRole('alert')).toBeNull();
   fireEvent.click(submit);
-  await waitFor(() => expect(changed).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(changed).toHaveBeenCalledTimes(1));
   expect(api.post).toHaveBeenLastCalledWith('/operator/initial-setup/branch', {
-    action: 'price_decision', revision: 4, source: 'second', choice: 'price', amount: 'от 2500',
+    action: 'price_decision', revision: 3, source: 'second', choice: 'price', amount: 'от 2500',
   });
-  const priced: PriceQuality = { ...merged, decisions: merged.decisions?.map(item =>
+  const priced: PriceQuality = { ...menu, decisions: menu.decisions?.map(item =>
     item.kind === 'price' ? { ...item, choice: 'price', amount: 'от 2500 ₽' } : item) };
   view.rerender(display(priced));
+  expect(await screen.findByRole('button', { name: 'Оставить отдельно' })).toBeVisible();
+  expect(screen.getByText(/разные поисковые запросы/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Объединить в черновике' }));
+  await waitFor(() => expect(changed).toHaveBeenCalledTimes(2));
+  expect(api.post).toHaveBeenLastCalledWith('/operator/initial-setup/branch', {
+    action: 'price_decision', revision: 4, source: 'first', choice: 'merge',
+  });
+  const merged: PriceQuality = { ...priced, decisions: priced.decisions?.map(item => item.kind === 'duplicate' ? { ...item, choice: 'merge' } : item) };
+  view.rerender(display(merged));
   expect(await screen.findByRole('button', { name: '90 минут' })).toBeVisible();
   fireEvent.click(screen.getByText(/Возможные дубли/));
   expect(screen.getByText('1 ₽ → от 2500 ₽')).toBeVisible();
-  view.rerender(display(priced, true));
+  view.rerender(display(merged, true));
   expect(screen.queryByRole('button', { name: '90 минут' })).toBeNull();
   expect(screen.getByText('1 ₽ → от 2500 ₽')).toBeVisible();
+});
+
+it('opens price questions only on request and keeps postponing separate from a price decision', async () => {
+  api.get.mockResolvedValueOnce(response(3));
+  render(<MemoryRouter><TodayPriceReview quality={menu} ru business="branch" onChanged={changed} /></MemoryRouter>);
+  expect(screen.getByRole('heading', { name: 'В прайсе одна цена по 1 ₽' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Позже' }));
+  expect(api.get).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Продолжить проверку прайса' }));
+  expect(await screen.findByRole('textbox', { name: 'Стоимость в рублях' })).toBeVisible();
+  expect(api.post).not.toHaveBeenCalled();
 });

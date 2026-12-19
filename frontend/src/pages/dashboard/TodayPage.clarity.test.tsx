@@ -9,7 +9,7 @@ vi.mock('@/lib/auth_new',()=>({newAuth:{makeRequest:vi.fn()}}));
 vi.mock('@/i18n/LanguageContext.logic',()=>({useLanguage:()=>({language:'ru'})}));
 const base={as_of:'2026-10-11T10:00:00Z',active_work:[],changes_24h:[],completed_results:[]};
 const task=(id:string,status:string)=>({id,title:`Задача ${id}`,status,description:'Проверьте готовый материал',flow:'content',action:{url:`/dashboard/content?item_id=${id}`}});
-const Wrapper=({business='b1',kind='business'}:{business?:string;kind?:string})=><Outlet context={{currentBusinessId:business,controlScope:{kind,id:business}}}/>;
+const Wrapper=({business='b1',kind='business'}:{business?:string;kind?:string})=><Outlet context={{currentBusinessId:business,currentBusiness:{id:business,subscription_tier:'starter',subscription_status:'active'},controlScope:{kind,id:business}}}/>;
 const Probe=()=>{const location=useLocation();return <p>{location.pathname+location.search}</p>};
 const page=(business='b1',kind='business')=><MemoryRouter initialEntries={['/dashboard/today']}><Routes><Route element={<Wrapper business={business} kind={kind}/>}><Route path='/dashboard/today' element={<TodayPage/>}/><Route path='/dashboard/content' element={<Probe/>}/></Route></Routes></MemoryRouter>;
 describe('Today clarity and context',()=>{
@@ -84,6 +84,42 @@ describe('Today clarity and context',()=>{
   expect(decisions).not.toHaveTextContent('Задача prepared');
   fireEvent.click(within(results).getByRole('button',{name:/Собрали контент-план/}));
   expect(screen.getByText('/dashboard/content?plan_id=p1')).toBeInTheDocument();
+ });
+ it.each(['free','restricted','paid','unknown'])('checks the target branch before opening a post from history (%s)',async mode=>{
+  const route='/dashboard/content?plan_id=p1&item_id=i1&business_id=point';
+  vi.mocked(newAuth.makeRequest).mockResolvedValue({...base,completed_results:[{
+   id:'content_item:i1',entity_type:'content_item',kind:'post_result',title:'Контуринг. Новая версия',business_id:'point',
+   occurred_at:base.as_of,action:{url:route},description:'Пост согласован',
+  }]});
+  const change=vi.fn();
+  const branch={id:'point',subscription_access:{active:mode!=='free',capabilities:mode==='paid'?['social_content']:[]}};
+  const Context=()=> <Outlet context={{currentBusinessId:'parent',controlScope:{kind:'network',id:'parent'},
+   currentBusiness:{id:'parent',subscription_tier:'starter',subscription_status:'active'},
+   businesses:mode==='unknown'?[]:[branch],onBusinessChange:change}}/>;
+  render(<MemoryRouter initialEntries={['/dashboard/today']}><Routes><Route element={<Context/>}><Route path='/dashboard/today' element={<TodayPage/>}/><Route path='/dashboard/content' element={<Probe/>}/></Route></Routes></MemoryRouter>);
+  const trigger=await screen.findByRole('button',{name:/Контуринг/});
+  const user=userEvent.setup();
+  await user.click(trigger);
+  if(mode==='paid'){
+   expect(screen.getByText(route)).toBeVisible();
+   expect(change).toHaveBeenCalledWith('point');
+   return;
+  }
+  const dialog=await screen.findByRole('dialog');
+  expect(change).not.toHaveBeenCalled();
+  if(mode==='free'){
+   expect(dialog).toHaveTextContent('нужен активный тариф');
+   const href=within(dialog).getByRole('link',{name:'Посмотреть тарифы'}).getAttribute('href') || '';
+   const target=new URL(href,'https://localos.pro');
+   expect(target.searchParams.get('business_id')).toBe('point');
+   expect(target.searchParams.get('return_to')).toBe(route);
+  } else {
+   expect(dialog).toHaveTextContent(mode==='restricted'?'владельца кабинета':'Не удалось проверить доступ');
+   expect(within(dialog).queryByRole('link')).toBeNull();
+  }
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(trigger).toHaveFocus();
  });
  it('labels unknown status and source honestly and folds financial setup',async()=>{
   vi.mocked(newAuth.makeRequest).mockResolvedValue({...base,active_work:[{id:'x',title:'Новая задача',status:'alien',screen:'cards'}],data_health:{source:'alien_source'},data_rhythm:{next_due_at:'2026-07-01T00:00:00Z',completed_periods_8w:0}});

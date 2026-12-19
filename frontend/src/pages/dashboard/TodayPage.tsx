@@ -1,14 +1,18 @@
 import { isBranchWorkspacePilot } from '@/lib/branchWorkspacePilot';
-import { FunnelHint, type ListingReviewStage } from '@/components/dashboard/FunnelHint';
+import { FunnelHint, type FunnelHintScope, type ListingReviewStage } from '@/components/dashboard/FunnelHint';
+import { businessResultHref } from '@/components/operator/businessResultHref';
+import { contentAccess, contentPlanOptions } from '@/lib/subscriptionAccess';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { TodayBranchSetup } from './TodayBranchSetup';
 import { TodayMapWork, type MapWorkOverview } from './TodayMapWork';
 import { registrationWorking, TodayRegistrationMapCheck, type RegistrationMapCheck } from './TodayRegistrationMapCheck';
 import { todayPulseCopy, todayRecentResultsCopy, todayWorkCopy } from '@/i18n/todayActivityCopy';
 import { workChatRoute, workNavigationCopy } from '@/lib/workNavigation';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
-import { ArrowRight, ChevronDown, RefreshCw } from 'lucide-react';
+import { workCard, workTitle } from '@/components/dashboard/TodayWork';
+import { ArrowRight, ChevronDown, RefreshCw, Sparkle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 
 import type { ControlScope } from '@/components/DashboardLayout';
 import { DashboardEmptyState, DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
@@ -24,7 +28,12 @@ import { todayClarityCopy } from '@/i18n/todayClarityCopy';
 import { hasFirstMapCheck, isInternalCreatorGap, isPreparedPost, todayResultHighlights, workSections, workRoute, statusKey, validDate, needsHuman } from './todayWorkModel';
 import { localizedFocusAction, localizedGrowthText } from './progressPageCopy';
 
-type DashboardContext = { demoMode?: boolean; user?: { demo_mode?: boolean }; currentBusinessId?: string | null; controlScope?: ControlScope | null; onControlScopeChange?: (scope: ControlScope) => void; onBusinessChange?: (businessId: string) => void };
+type DashboardContext = FunnelHintScope & {
+  businesses?: Array<NonNullable<FunnelHintScope['currentBusiness']>>;
+  controlScope?: ControlScope | null;
+  onControlScopeChange?: (scope: ControlScope) => void;
+  onBusinessChange?: (businessId: string) => void;
+};
 
 import type { Mission, TodayItem, TodayPreference, TodayOverview, PriorityProposal } from './todayWorkModel';
 
@@ -149,7 +158,7 @@ export const TodayPage = () => {
   const { language } = useLanguage();
   const copy = getTodayPageCopy(language);
   const operationalCopy = getTodayOperationalCopy(language);
-  const { currentBusinessId, controlScope, onControlScopeChange, onBusinessChange, demoMode, user } = useOutletContext<DashboardContext>();
+  const { currentBusinessId, currentBusiness, businesses, controlScope, onControlScopeChange, onBusinessChange, demoMode, user } = useOutletContext<DashboardContext>();
   const [cachedOverview, setOverview] = useState<TodayOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -157,6 +166,7 @@ export const TodayPage = () => {
   const [preferenceSaving, setPreferenceSaving] = useState(false);
   const [expandedSections, setExpandedSections] = useState<string[]>([]);
   const requestSequence = useRef(0);
+  const hintRefresh = useRef(0);
   const preferenceRequestSequence = useRef(0);
   const loadedScope = useRef<string | null>(null);
   const scopeKey = currentBusinessId ? `${controlScope?.kind || 'business'}:${controlScope?.id || currentBusinessId}` : null;
@@ -172,9 +182,10 @@ export const TodayPage = () => {
   const registrationCheck = controlScope?.kind !== 'network' ? overview?.registration_map_check : null;
 
   const checkingRegistration = registrationWorking(registrationCheck);
-  const load = useLatestCallback(() => {
+  const loadOverview = useLatestCallback((refreshHint: boolean) => {
     const requestId = requestSequence.current + 1;
     requestSequence.current = requestId;
+    if (refreshHint) hintRefresh.current = requestId;
     const requestedScopeKey = scopeKey;
     if (!currentBusinessId) {
       setOverview(null);
@@ -225,6 +236,7 @@ export const TodayPage = () => {
       });
   });
 
+  const load = useLatestCallback(() => loadOverview(true));
   useEffect(() => { load(); }, [currentBusinessId, controlScope?.id, controlScope?.kind, load]);
 
   const updateRegistrationCheck = useLatestCallback((check: RegistrationMapCheck | null, requestedScopeKey: string | null) => {
@@ -268,7 +280,12 @@ export const TodayPage = () => {
     isBranchWorkspacePilot(currentBusinessId) || overview?.branch_workspace_id === currentBusinessId
   ));
   const [reviewState, setReviewState] = useState<{ scope: string | null; stage: ListingReviewStage; hasReportWork: boolean; hintsEnabled: boolean }>();
-  const onListingReview = useLatestCallback((stage: ListingReviewStage, hasReportWork: boolean, hintsEnabled: boolean) => {
+  const lastPlan = useRef<{ scope: string | null; version?: string }>();
+  const onListingReview = useLatestCallback((stage: ListingReviewStage, hasReportWork: boolean, hintsEnabled: boolean, planVersion?: string) => {
+    // Refresh the history after a local edit or a Chat update without remounting the open editor.
+    const previous = lastPlan.current;
+    lastPlan.current = { scope: scopeKey, version: planVersion };
+    if (previous?.scope === scopeKey && planVersion && previous.version !== planVersion) loadOverview(false);
     setReviewState(previous => previous?.scope === scopeKey && previous.stage === stage && previous.hasReportWork === hasReportWork && previous.hintsEnabled === hintsEnabled ? previous : { scope: scopeKey, stage, hasReportWork, hintsEnabled });
   });
   const reviewStage = reviewState?.scope === scopeKey ? reviewState.stage : null;
@@ -406,8 +423,13 @@ export const TodayPage = () => {
     const seen = seenResults.includes(version);
     const date = formatDate(language, item.occurred_at, overview?.timezone);
     const detail = item.description || item.stage || (isPreparedPost(item) ? (preparedPost) : '');
-    return <h3 key={version} className="min-w-0">
-      <button type="button" className="flex min-h-12 w-full items-center gap-3 rounded-sm py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => {
+    const route = workRoute(item) || '';
+    const branch = item.business_id || currentBusinessId || '';
+    const target = currentBusiness?.id === branch ? currentBusiness : businesses?.find(record => record.id === branch);
+    const access = /^\/dashboard\/content(?:[/?#]|$)/.test(route) && !demoMode && !user?.demo_mode
+      ? contentAccess(branch, target, user?.is_superadmin) : 'open';
+    const button = <button type="button" className="flex min-h-12 w-full items-center gap-3 rounded-sm py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => {
+        if (access !== 'open') return;
         const versions = [...seenResults.filter(value => value !== version), version].slice(-80);
         setViewed({ key: seenKey, versions });
         try { if (seenKey) localStorage.setItem(seenKey, JSON.stringify(versions)); } catch { /* Local storage is optional. */ }
@@ -415,11 +437,30 @@ export const TodayPage = () => {
       }}>
         <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full bg-primary', seen && 'opacity-30')} />
         <span className="min-w-0 flex-1">
-          <span className="block break-words text-sm font-medium">{localizedGrowthText(language, item.title)}</span>
+          <span className="block break-words text-sm font-normal">{localizedGrowthText(language, item.title)}</span>
           <span className="block break-words text-xs font-normal text-muted-foreground">{[controlScope?.kind === 'network' && item.business_name, detail, (highlights.recent || !detail) && date].filter(Boolean).join(' · ')}</span>
         </span>
         <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-      </button>
+      </button>;
+    return <h3 key={version} className="min-w-0">
+      {access === 'open' ? button : <Dialog>
+        <DialogTrigger asChild>{button}</DialogTrigger>
+        <DialogContent closeLabel={isRussian ? 'Закрыть' : 'Close'} className="w-[calc(100%-1.5rem)] max-w-md rounded-2xl">
+          <DialogTitle className="pr-6 text-lg font-normal [overflow-wrap:anywhere]">{item.title}</DialogTitle>
+          <DialogDescription className="leading-6">{access === 'restricted'
+            ? (isRussian ? 'Попросите владельца кабинета открыть вам доступ к разделу «Контент».' : 'Ask the account owner for access to Content.')
+            : access === 'unknown'
+              ? (isRussian ? 'Не удалось проверить доступ к «Контенту». Обновите страницу и попробуйте ещё раз.' : 'Could not verify access to Content. Refresh the page and try again.')
+              : (isRussian ? 'Для работы в разделе «Контент» нужен активный тариф. Результат сохранён на «Сегодня».' : 'Content requires an active plan. Your result stays on Today.')}
+          </DialogDescription>
+          <div className="flex flex-wrap gap-2">
+            {access !== 'restricted' && access !== 'unknown' && <Button asChild className="min-h-11 font-normal">
+              <Link to={contentPlanOptions(access, branch, businessResultHref(route, branch))}>{isRussian ? 'Посмотреть тарифы' : 'View plans'}</Link>
+            </Button>}
+            <DialogClose asChild><Button variant="ghost" className="min-h-11 font-normal">{isRussian ? 'Остаться на «Сегодня»' : 'Stay on Today'}</Button></DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>}
     </h3>;
   };
   const row = (item: TodayItem) => {
@@ -427,10 +468,10 @@ export const TodayPage = () => {
     const status = statusKey(item, observedAt);
     return <div key={item.id} className="min-w-0 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 basis-56"><h3 className="break-words text-sm font-medium text-foreground">{localizedGrowthText(language, item.title)}</h3>
+        <div className="min-w-0 flex-1 basis-56"><h3 className="break-words text-sm font-normal text-foreground">{localizedGrowthText(language, item.title)}</h3>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {item.business_name ? <span>{item.business_name}</span> : null}
-            <span className={cn(needsHuman(item) && 'font-medium text-amber-800')}>{ui[status === 'completed' ? 'completedStatus' : status]}</span>
+            <span className={cn(needsHuman(item) && 'font-normal text-amber-800')}>{ui[status === 'completed' ? 'completedStatus' : status]}</span>
             {formatDate(language, item.due_at, item.timezone || overview?.timezone) ? <span>{ui.due} {formatDate(language, item.due_at, item.timezone || overview?.timezone)}{!validTimezone(item.timezone || overview?.timezone) ? ` · ${ui.deviceTime}` : ''}</span> : null}
           </div>
         </div>
@@ -488,25 +529,25 @@ export const TodayPage = () => {
   }
 
   const attention = (primaryItem || nextMission || mapWorkNeedsAttention || sections.decisions.length > 0) && (
-    <section aria-labelledby="today-attention-title" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-    <h2 id="today-attention-title" className="text-lg font-normal">{attentionTitle}</h2>
-    {primaryItem || nextMission ? <h3 className="mt-2 break-words text-xl font-normal text-foreground">{primaryItem ? localizedGrowthText(language, primaryItem.title) : nextMission?.title}</h3> : null}
+    <section aria-labelledby="today-attention-title" className={workCard}>
+    <h2 id="today-attention-title" className="flex items-center gap-2 text-sm font-normal text-muted-foreground"><Sparkle aria-hidden className="size-4 text-warning" />{attentionTitle}</h2>
+    {primaryItem || nextMission ? <h3 className={workTitle + " break-words"}>{primaryItem ? localizedGrowthText(language, primaryItem.title) : nextMission?.title}</h3> : null}
     {primaryItem ? <>
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-        {primaryItem.urgency === 'urgent' && primaryStatus !== 'overdue' ? <span className="font-medium text-amber-800">{isRussian ? 'Срочно' : copy.now}</span> : null}
-        <span className={cn(primaryStatus === 'overdue' && 'font-medium text-amber-800')}>{ui[primaryStatus]}</span>
+        {primaryItem.urgency === 'urgent' && primaryStatus !== 'overdue' ? <span className="font-normal text-amber-800">{isRussian ? 'Срочно' : copy.now}</span> : null}
+        <span className={cn(primaryStatus === 'overdue' && 'font-normal text-amber-800')}>{ui[primaryStatus]}</span>
         {primaryItem.business_name ? <span>{primaryItem.business_name}</span> : null}
         {primaryDue ? <span>{ui.due}: {primaryDue}{!validTimezone(primaryItem.timezone || overview?.timezone) ? ` · ${ui.deviceTime}` : ''}</span> : null}
       </div>
       {primaryItem.description || primaryItem.stage ? <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">{todayWorkDescription(language, primaryItem.message_code, localizedGrowthText(language, primaryItem.description || primaryItem.stage))}</p> : null}
-      {workRoute(primaryItem) ? <Button type="button" onClick={() => openWork(primaryItem)} className="mt-4 min-h-11 w-full whitespace-normal sm:w-auto">{itemLabel(primaryItem)}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button> : <><p className="mt-3 text-sm text-muted-foreground">{ui.blockedAction}</p><Button type="button" className="mt-4 min-h-11" onClick={() => navigate('/dashboard/operator')}>{ui.openManagement}<ArrowRight className="ml-2 h-4 w-4" /></Button></>}
+      {workRoute(primaryItem) ? <Button type="button" onClick={() => openWork(primaryItem)} className="mt-4 h-auto min-h-11 w-full whitespace-normal font-normal sm:w-auto">{itemLabel(primaryItem)}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button> : <><p className="mt-3 text-sm text-muted-foreground">{ui.blockedAction}</p><Button type="button" className="mt-4 min-h-11" onClick={() => navigate('/dashboard/operator')}>{ui.openManagement}<ArrowRight className="ml-2 h-4 w-4" /></Button></>}
       {workRoute(primaryItem) && primaryItem.business_id ? <Button variant="ghost" className="mt-2" onClick={() => navigate(workChatRoute(workRoute(primaryItem) || '', primaryItem.business_id || '', primaryItem.entity_type === 'journey_action' ? primaryItem.entity_id : undefined))}>{workNavigationCopy(language).discuss}</Button> : null}
     </> : nextMission ? <>
       {nextMission.reason ? <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">{nextMission.reason}</p> : null}
-      <Button type="button" onClick={() => openMission(nextMission)} className="mt-4 min-h-11 w-full whitespace-normal sm:w-auto">{(nextMission.cta_url?.startsWith('/dashboard/profile') || nextMission.screen === 'settings') && journeyAction?.access?.allowed !== false ? ui.setup : nextMission.cta_label || ui.open}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button>
+      <Button type="button" onClick={() => openMission(nextMission)} className="mt-4 h-auto min-h-11 w-full whitespace-normal font-normal sm:w-auto">{(nextMission.cta_url?.startsWith('/dashboard/profile') || nextMission.screen === 'settings') && journeyAction?.access?.allowed !== false ? ui.setup : nextMission.cta_label || ui.open}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button>
     </> : null}
     {mapWork && <TodayMapWork part="attention" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
-    {sections.decisions.some(item => item.id !== primaryItem?.id) ? <details className="mt-4 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{otherTasks}</summary><div className="divide-y divide-border">{sections.decisions.filter(item => item.id !== primaryItem?.id).map(item => row(item))}</div></details> : null}
+    {sections.decisions.some(item => item.id !== primaryItem?.id) ? <details className="mt-4 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer py-2 text-sm font-normal">{otherTasks}</summary><div className="divide-y divide-border">{sections.decisions.filter(item => item.id !== primaryItem?.id).map(item => row(item))}</div></details> : null}
   </section>
   );
 
@@ -519,12 +560,24 @@ export const TodayPage = () => {
   const hasReport = reviewStage === 'next' || reviewStage === 'done';
   const showCheckSummary = !checkingReport && (!workspacePilot || registrationCheck?.status === 'completed') && (!reviewStage || reviewStage === 'pending');
   const checkPanel = registrationCheck && <TodayRegistrationMapCheck key={`${scopeKey}:${registrationCheck.id}`} check={registrationCheck}
-    businessId={currentBusinessId} ru={isRussian} quiet={urgent || (reviewState?.scope === scopeKey && !reviewState.hintsEnabled)} workspacePilot={workspacePilot} reviewPending={reviewStage === 'pending'} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />;
+    businessId={currentBusinessId} ru={isRussian} quiet={urgent || (reviewState?.scope === scopeKey && (!reviewState.hintsEnabled || reviewState.hasReportWork))} workspacePilot={workspacePilot} reviewPending={reviewStage === 'pending'} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />;
+
+  const history = (showCheckSummary || highlights.items.length > 0 || mapWorkHasResult) && <section aria-labelledby="today-highlights" className={hasReport ? 'pb-2' : 'rounded-2xl border border-border bg-card px-5 py-4 sm:px-6'}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="today-highlights" className={hasReport ? 'sr-only' : 'text-lg font-normal'}>{isRussian ? 'Что сделали' : ui.completed}</h2>
+          {highlights.recent ? <span className="text-xs text-muted-foreground">{recentResults}</span> : null}
+        </div>
+        {showCheckSummary && checkPanel}
+        {highlights.items.length ? <div className="mt-2 divide-y divide-border">{highlights.items.slice(0, 4).map(resultRow)}</div> : !mapWorkHasResult && !registrationCheck && <p className="mt-3 text-sm text-muted-foreground">{unavailableSources.length ? ui.unavailable : noRecentResults}</p>}
+        {mapWork && <TodayMapWork discuss={workspacePilot} part="services" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
+        {!registrationCheck &&
+          <Button type="button" variant="ghost" className="mt-2 min-h-11" onClick={() => navigate('/dashboard/progress')}>{highlights.items.length && isRussian ? 'Все результаты' : copy.openProgress}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>}
+      </section>;
 
   return (
-    <div key={scopeKey} className="mx-auto w-full max-w-4xl space-y-5 pb-10" data-tour-target="today-overview">
+    <div key={scopeKey} className="mx-auto w-full max-w-4xl space-y-4 pb-10" data-tour-target="today-overview">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-normal tracking-tight text-slate-950 dark:text-foreground">{copy.title}</h1>
+        <h1 className="text-2xl font-normal tracking-tight text-foreground sm:text-3xl">{copy.title}</h1>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <time dateTime={new Date(observedAt).toISOString()}>
             {new Intl.DateTimeFormat(localeByLanguage[language], {
@@ -545,19 +598,9 @@ export const TodayPage = () => {
       {checkingReport && <p role="status" className="text-sm text-muted-foreground">
         {isRussian ? 'Загружаем разбор филиала…' : 'Loading the branch report…'}
       </p>}
-      <FunnelHint surface="today" registration={registrationCheck} attention={urgent} automaticReview={Boolean(registrationCheck?.result?.analysis)} onListingReview={onListingReview} listingShown={Boolean(registrationCheck?.branch)} refreshKey={`${registrationCheck?.status}:${requestSequence.current}`} fallback={starterIsFallback ? attention : undefined}
+      <FunnelHint surface="today" history={hasReport && !mapWorkHasResult && history} registration={registrationCheck} attention={urgent} automaticReview={Boolean(registrationCheck?.result?.analysis)} onListingReview={onListingReview} listingShown={Boolean(registrationCheck?.branch)} refreshKey={`${registrationCheck?.status}:${hintRefresh.current}`} fallback={starterIsFallback ? attention : undefined}
         suppressOffer={Boolean(mapWork?.offers.length || mapWork?.orders.some(order => order.status !== 'completed') || primaryItem || (nextMission && !starterIsFallback) || onboardingInProgress)} />
-      {(showCheckSummary || highlights.items.length > 0 || mapWorkHasResult) && <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="today-highlights" className="text-lg font-normal">{isRussian ? 'Что сделали' : ui.completed}</h2>
-          {highlights.recent ? <span className="text-xs text-muted-foreground">{recentResults}</span> : null}
-        </div>
-        {showCheckSummary && checkPanel}
-        {highlights.items.length ? <div className="mt-2 divide-y divide-border">{highlights.items.slice(0, 4).map(resultRow)}</div> : !mapWorkHasResult && !registrationCheck && <p className="mt-3 text-sm text-muted-foreground">{unavailableSources.length ? ui.unavailable : noRecentResults}</p>}
-        {mapWork && <TodayMapWork discuss={workspacePilot} part="services" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
-        {!registrationCheck &&
-          <Button type="button" variant="ghost" className="mt-2 min-h-11" onClick={() => navigate('/dashboard/progress')}>{highlights.items.length && isRussian ? 'Все результаты' : copy.openProgress}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>}
-      </section>}
+      {(!hasReport || mapWorkHasResult) && history}
       {!checkingReport && !urgent && !starterIsFallback && attention && (hasReport
         ? <details className="text-sm"><summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">{primaryItem ? localizedGrowthText(language, primaryItem.title) : isRussian ? 'Другие рекомендации' : 'Other suggestions'}</summary>{attention}</details>
         : attention)}
@@ -568,26 +611,26 @@ export const TodayPage = () => {
           <h2 id="today-pulse" className="text-lg font-normal">{copy.pulseTitle}</h2>
           <Button type="button" variant="ghost" className="min-h-11" onClick={() => navigate('/dashboard/feed')}>{openFeed}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>
         </div>
-        {pulse ? <div className="border-t border-border py-2"><p className="break-words text-sm font-medium">{pulse.title}</p><p className="text-xs text-muted-foreground">{[pulse.source_name, formatDate(language, pulse.last_discussed_at || pulse.occurred_at, overview?.timezone)].filter(Boolean).join(' · ')}</p></div> : <p className="pb-2 text-sm text-muted-foreground">{noTopics}</p>}
+        {pulse ? <div className="border-t border-border py-2"><p className="break-words text-sm font-normal">{pulse.title}</p><p className="text-xs text-muted-foreground">{[pulse.source_name, formatDate(language, pulse.last_discussed_at || pulse.occurred_at, overview?.timezone)].filter(Boolean).join(' · ')}</p></div> : <p className="pb-2 text-sm text-muted-foreground">{noTopics}</p>}
       </section>}
       {continuing.length ? <section aria-labelledby="today-continuing" className="border-t border-border pt-5">
         <h2 id="today-continuing" className="mb-4 text-lg font-normal">{ui.continue}</h2>
         <div className="divide-y divide-border">{(expandedWork ? continuing : continuing.slice(0, 3)).map(row)}</div>
         {continuing.length > 3 ? <Button type="button" variant="ghost" className="mt-3 min-h-11" onClick={() => expand('continuing')} aria-expanded={expandedWork}>{expandedWork ? ui.details : ui.more} ({continuing.length})</Button> : null}
       </section> : null}
-      <div className="space-y-3 border-t border-border pt-5 empty:hidden">
-        {changes.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{copy.changesTitle}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mb-3 text-sm text-muted-foreground">{copy.changesHint}</p><div className="divide-y divide-border">{changes.map(item => row(item))}</div></details> : null}
-        {controlScope?.kind === 'network' ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{ui.locations} · {overview?.network_summary?.locations_count ?? '—'}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mt-2 text-sm text-muted-foreground">{ui.networkHint}</p><div className="mt-3 divide-y divide-border">{(expandedSections.includes('locations') ? problemLocations : problemLocations.slice(0, 3)).map(location => <button key={location.business_id} type="button" onClick={() => openItem(location.focus_action, location.business_id, location.business_name)} className="flex min-h-16 w-full items-center justify-between gap-3 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"><span className="min-w-0"><strong className="block break-words text-sm">{location.business_name}</strong><span className="block text-sm text-muted-foreground">{localizedGrowthText(language, location.problem || copy.locationAttention)}</span></span><ArrowRight className="h-4 w-4 shrink-0" /></button>)}</div>{problemLocations.length > 3 ? <Button type="button" variant="ghost" className="min-h-11" onClick={() => expand('locations')} aria-expanded={expandedSections.includes('locations')}>{ui.more} ({problemLocations.length})</Button> : null}</details> : null}
-        {dataHealth || dataRhythm || analyticsModules.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{ui.data}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><div className="mt-3 space-y-3 text-sm text-muted-foreground"><p>{copy.dataHint}</p><p>{copy.financeSource} {sourceName(dataHealth?.source_label || dataHealth?.source)}{formatDate(language, dataHealth?.source_updated_at || dataHealth?.updated_at || dataHealth?.last_updated_at) ? ` · ${formatDate(language, dataHealth?.source_updated_at || dataHealth?.updated_at || dataHealth?.last_updated_at)}` : ''}</p>
+      <div className="space-y-3 border-t border-border pt-4 empty:hidden">
+        {changes.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-normal">{copy.changesTitle}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mb-3 text-sm text-muted-foreground">{copy.changesHint}</p><div className="divide-y divide-border">{changes.map(item => row(item))}</div></details> : null}
+        {controlScope?.kind === 'network' ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-normal">{ui.locations} · {overview?.network_summary?.locations_count ?? '—'}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mt-2 text-sm text-muted-foreground">{ui.networkHint}</p><div className="mt-3 divide-y divide-border">{(expandedSections.includes('locations') ? problemLocations : problemLocations.slice(0, 3)).map(location => <button key={location.business_id} type="button" onClick={() => openItem(location.focus_action, location.business_id, location.business_name)} className="flex min-h-16 w-full items-center justify-between gap-3 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"><span className="min-w-0"><span className="block break-words text-sm">{location.business_name}</span><span className="block text-sm text-muted-foreground">{localizedGrowthText(language, location.problem || copy.locationAttention)}</span></span><ArrowRight className="h-4 w-4 shrink-0" /></button>)}</div>{problemLocations.length > 3 ? <Button type="button" variant="ghost" className="min-h-11" onClick={() => expand('locations')} aria-expanded={expandedSections.includes('locations')}>{ui.more} ({problemLocations.length})</Button> : null}</details> : null}
+        {dataHealth || dataRhythm || analyticsModules.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-normal">{ui.data}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><div className="mt-3 space-y-3 text-sm text-muted-foreground"><p>{copy.dataHint}</p><p>{copy.financeSource} {sourceName(dataHealth?.source_label || dataHealth?.source)}{formatDate(language, dataHealth?.source_updated_at || dataHealth?.updated_at || dataHealth?.last_updated_at) ? ` · ${formatDate(language, dataHealth?.source_updated_at || dataHealth?.updated_at || dataHealth?.last_updated_at)}` : ''}</p>
           {dataRhythm?.completed_periods_8w != null ? <p>{fillTodayTemplate(copy.summaries, { count: dataRhythm.completed_periods_8w })}</p> : null}
           {formatDate(language, dataRhythm?.next_due_at) ? <p>{validDate(dataRhythm?.next_due_at) && Date.parse(dataRhythm?.next_due_at || '') < observedAt ? `${ui.overdue}: ${formatDate(language, dataRhythm?.next_due_at)}` : fillTodayTemplate(copy.nextSummary, { date: formatDate(language, dataRhythm?.next_due_at) || '' })} · {ui.deviceTime}</p> : null}
           {analyticsModules.map(module => <p key={module.key || module.label}>{analyticsLabel(language, copy, module.key, module.label)}: {analyticsStatus(copy, module.status)}</p>)}
           {dataHealth?.missing?.length ? <p>{fillTodayTemplate(copy.add, { items: dataHealth.missing.map(item => localizedGrowthText(language, item)).join(', ') })}</p> : null}
           {<Button type="button" variant="outline" className="min-h-11 whitespace-normal" onClick={() => navigate('/dashboard/finance')}>{ui.importData}</Button>}
         </div></details> : null}
-      {overview?.preference ? <details className="group rounded-2xl bg-white px-4 py-3 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]"><summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-slate-700 marker:hidden [&::-webkit-details-marker]:hidden"><span>{preferenceCopy.configure}: {flowLabels[language][overview.preference.primary_flow]}</span><ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" /></summary><div className="mt-3 border-t border-slate-100 pt-3"><div className="flex flex-wrap gap-2">{availableFlows.map((flow) => <Button key={flow} type="button" size="sm" variant={flow === overview.preference?.primary_flow ? 'default' : 'outline'} disabled={preferenceSaving} onClick={() => updatePreference('set', { primary_flow: flow })}>{flowLabels[language][flow]}</Button>)}</div><div className="mt-3 flex flex-wrap gap-2">{emptyPrimaryMission && primaryItem ? <Button type="button" variant="outline" className="min-h-11" onClick={() => openMission(emptyPrimaryMission)}>{emptyPrimaryMission.cta_label}</Button> : null}{overview.preference.can_undo ? <Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('undo')}>{preferenceCopy.undo}</Button> : null}{overview.preference.suggestions_enabled ? <Button type="button" size="sm" variant="ghost" disabled={preferenceSaving} onClick={() => updatePreference('opt_out')}>{preferenceCopy.disableSuggestions}</Button> : <Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('enable')}>{preferenceCopy.enableSuggestions}</Button>}</div></div></details> : null}
+      {overview?.preference ? <details className="group rounded-2xl border border-border bg-card px-4 py-3"><summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 text-sm font-normal text-foreground marker:hidden [&::-webkit-details-marker]:hidden"><span>{preferenceCopy.configure}: {flowLabels[language][overview.preference.primary_flow]}</span><ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" /></summary><div className="mt-3 border-t border-slate-100 pt-3"><div className="flex flex-wrap gap-2">{availableFlows.map((flow) => <Button key={flow} type="button" size="sm" variant={flow === overview.preference?.primary_flow ? 'default' : 'outline'} disabled={preferenceSaving} onClick={() => updatePreference('set', { primary_flow: flow })}>{flowLabels[language][flow]}</Button>)}</div><div className="mt-3 flex flex-wrap gap-2">{emptyPrimaryMission && primaryItem ? <Button type="button" variant="outline" className="min-h-11" onClick={() => openMission(emptyPrimaryMission)}>{emptyPrimaryMission.cta_label}</Button> : null}{overview.preference.can_undo ? <Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('undo')}>{preferenceCopy.undo}</Button> : null}{overview.preference.suggestions_enabled ? <Button type="button" size="sm" variant="ghost" disabled={preferenceSaving} onClick={() => updatePreference('opt_out')}>{preferenceCopy.disableSuggestions}</Button> : <Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('enable')}>{preferenceCopy.enableSuggestions}</Button>}</div></div></details> : null}
 
-      {overview?.priority_proposal && overview.preference?.suggestions_enabled ? <section className="rounded-2xl bg-slate-50 p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]"><p className="text-sm font-semibold text-slate-950">{preferenceCopy.proposalTitle} «{flowLabels[language][overview.priority_proposal.flow]}»</p><p className="mt-1 text-sm text-slate-600">{preferenceCopy.proposalDescription}</p><div className="mt-3 flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('accept', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.accept}</Button><Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('decline', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.decline}</Button><Button type="button" size="sm" variant="ghost" disabled={preferenceSaving} onClick={() => updatePreference('snooze', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.snooze}</Button></div></section> : null}
+      {overview?.priority_proposal && overview.preference?.suggestions_enabled ? <section className="rounded-2xl border border-border bg-card p-4"><p className="text-sm font-normal text-foreground">{preferenceCopy.proposalTitle} «{flowLabels[language][overview.priority_proposal.flow]}»</p><p className="mt-1 text-sm text-muted-foreground">{preferenceCopy.proposalDescription}</p><div className="mt-3 flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('accept', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.accept}</Button><Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('decline', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.decline}</Button><Button type="button" size="sm" variant="ghost" disabled={preferenceSaving} onClick={() => updatePreference('snooze', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.snooze}</Button></div></section> : null}
 
       </div>
     </div>

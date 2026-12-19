@@ -169,5 +169,5 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
   </div>;
   if (!workspacePilot) return <div className="my-3 border-l-2 border-amber-600/70 pl-3">{content}</div>;
   return completed ? <div className="my-3 border-l border-border pl-3">{content}</div>
-    : <WorkStatusPanel headingId="today-map-check-heading" working={check.status === 'running'}>{content}</WorkStatusPanel>;
+    : <WorkStatusPanel featured={!inChat} headingId="today-map-check-heading" working={check.status === 'running'}>{content}</WorkStatusPanel>;
 }

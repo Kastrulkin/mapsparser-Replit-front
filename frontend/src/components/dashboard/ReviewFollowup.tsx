@@ -1,4 +1,5 @@
-import { Check, ChevronDown, CircleAlert, CircleCheck, Clock3, History } from 'lucide-react';
+import { WorkCheck, WorkMark, WorkRow, workBody, workCard, workTitle } from './TodayWork';
+import { ChevronDown, CircleAlert, CircleCheck, Clock3, History, RefreshCw } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
@@ -28,6 +29,7 @@ export type ReviewResult = {
 };
 
 type Props = {
+  featured?: boolean;
   result: ReviewResult; business: string; compact: boolean; ru: boolean; busy: boolean; quiet: boolean; message: string;
   change: (command: Record<string, unknown>) => Promise<boolean>;
   later: (version: string) => void; children?: ReactNode;
@@ -50,14 +52,7 @@ function CheckSummary({ result, latest, previous, schedule, ru, reviews, compact
     <div className="flex items-start gap-3 sm:gap-4">
       {problem ? <CircleAlert aria-hidden className="mt-1 size-6 shrink-0 text-warning" />
         : !completed ? <Clock3 aria-hidden className="mt-1 size-6 shrink-0 text-muted-foreground" />
-        : <span aria-hidden className="relative grid size-9 shrink-0 place-items-center rounded-full bg-warning/10 sm:size-11">
-          <svg className="absolute inset-0 size-full" viewBox="0 0 44 44" fill="none" strokeWidth="1.5">
-            <circle cx="22" cy="22" r="20" className="stroke-border" />
-            <path d="M2 22A20 20 0 0 1 36 7.7" className="stroke-warning" />
-            <circle cx="36" cy="7.7" r="2.5" className="fill-warning" />
-          </svg>
-          <Check className="size-5" />
-        </span>}
+        : <WorkCheck />}
       <div className={compact ? 'flex min-w-0 flex-1 items-center gap-1' : 'flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4'}>
         <div role="status" className="min-w-0 flex-1 basis-72 space-y-1">
           <h3 className="text-pretty text-base font-normal leading-snug tracking-tight tabular-nums sm:text-lg">
@@ -96,11 +91,7 @@ function CheckSummary({ result, latest, previous, schedule, ru, reviews, compact
 }
 
 export function ReviewHistory({ result, ru, children }: { result: ReviewResult; ru: boolean; children: ReactNode }) {
-  return <details className="group/history text-sm text-muted-foreground">
-    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-      <History aria-hidden className="size-4" />{ru ? 'История работы' : 'Work history'}
-      <ChevronDown aria-hidden className="size-4 group-open/history:rotate-180" />
-    </summary>
+  return <WorkRow icon={History} label={ru ? 'История работы' : 'Work history'}>
     <div className="divide-y divide-border rounded-2xl border border-border bg-card px-4 text-foreground sm:px-5">
       <ul className="space-y-2 py-4">
         {result.checks?.map(check => <li key={check.at + check.state} className="tabular-nums">
@@ -110,10 +101,10 @@ export function ReviewHistory({ result, ru, children }: { result: ReviewResult; 
       </ul>
       {children}
     </div>
-  </details>;
+  </WorkRow>;
 }
 
-export function ReviewFollowup({ result, business, compact, ru, busy, quiet, message, change, later, children }: Props) {
+export function ReviewFollowup({ featured, result, business, compact, ru, busy, quiet, message, change, later, children }: Props) {
   const [open, setOpen] = useState(false);
   const { confirmed, remaining, monitoring, next_run, batch, version, sync, drafts } = result;
   const [latest, ...history] = result.checks ?? [];
@@ -136,18 +127,20 @@ export function ReviewFollowup({ result, business, compact, ru, busy, quiet, mes
     </a>
     {children}
   </details>;
-  return <section className={compact && latest ? 'space-y-2 py-2 text-sm leading-5' : 'space-y-2 py-3 text-sm leading-6 sm:py-4'}>
+  return <section className={featured ? 'space-y-4 text-sm leading-6' : compact && latest ? 'space-y-2 py-2 text-sm leading-5' : 'space-y-2 py-3 text-sm leading-6 sm:py-4'}>
     {latest ? <CheckSummary result={result} compact={compact} latest={latest} previous={previous} schedule={schedule} ru={ru} reviews={reviews} />
       : <p className="break-words text-muted-foreground">{result.branch} · {result.address}</p>}
-    <div role="status" className="space-y-1 empty:hidden">
+    <div role="status" className={featured ? 'flex items-start gap-3 rounded-2xl border border-border bg-card p-4 sm:gap-4 sm:px-5' : undefined}>
+      {featured && confirmed > 0 && <WorkCheck />}
+      <div className="min-w-0 space-y-1 empty:hidden">
       {confirmed > 0 && !latest && <h3 className="flex items-start gap-2 text-base font-normal">
-        <CircleCheck className="mt-1 size-4 shrink-0 text-success" aria-hidden />
+        {!featured && <CircleCheck className="mt-1 size-4 shrink-0 text-success" aria-hidden />}
         {ru ? 'Опубликовано · ' + counted(confirmed, 'ответ', 'ответа', 'ответов')
           : `Published · ${confirmed} replies`}
       </h3>}
       {result.incomplete ? <p>{ru ? 'Часть отзывов исчезла из последней проверки. Сверим их перед следующим шагом.' : 'Some reviews were missing in the latest check.'}</p>
         : !latest && <p className="text-muted-foreground">{ru ? 'Проверили на Яндекс Картах.' : 'Verified on Yandex Maps.'}{!remaining && (ru ? ' Все отзывы с ответами.' : ' All reviews have replies.')}</p>}
-      {!latest && result.recurring && <p>{ru ? 'Регулярное ведение включено' : 'Regular review management enabled'}</p>}
+      {!latest && result.recurring && monitoring !== 'enabled' && <p>{ru ? 'Регулярное ведение включено' : 'Regular review management enabled'}</p>}
       {monitoring === 'enabled' && <>
         {!latest && <p>{ru ? 'Регулярное ведение включено' : 'Regular review management enabled'}</p>}
         {!latest && <p className="text-muted-foreground">{ru ? 'Собираем новые отзывы и готовим черновики. Публикация только после вашего согласования.' : 'We’ll collect new reviews and draft replies. Publishing requires your approval.'}</p>}
@@ -155,9 +148,10 @@ export function ReviewFollowup({ result, business, compact, ru, busy, quiet, mes
       {!latest && (monitoring === 'enabled' || result.recurring) && schedule && <p className="text-muted-foreground">{ru ? 'Следующая проверка' : 'Next check'} · {schedule}</p>}
       {monitoring === 'requested' && <p>{ru ? 'Поручение принято. Настраиваем регулярную проверку отзывов.' : 'Review monitoring setup requested.'}</p>}
       {monitoring === 'paused' && <p>{ru ? 'Регулярное ведение приостановлено.' : 'Regular review management is paused.'}</p>}
+      </div>
     </div>
     {remaining > 0 && !result.incomplete && (batch?.items.length
-      ? <ListingReplies batch={batch} recurring={result.recurring} remaining={remaining} branch={result.branch} ru={ru} busy={busy}
+      ? <ListingReplies featured={featured} batch={batch} recurring={result.recurring} remaining={remaining} branch={result.branch} ru={ru} busy={busy}
           requested={false} secondary={quiet} onPublish={(selected, revision, confirmation) => change({
             action: 'request_publication', kind: 'review_replies', remaining: true, selected, version: revision, confirmation,
           })} />
@@ -165,8 +159,10 @@ export function ReviewFollowup({ result, business, compact, ru, busy, quiet, mes
           <p>{ru ? 'Без ответа · ' + counted(remaining, 'отзыв', 'отзыва', 'отзывов') + '. Готовых текстов пока нет.' : `Unanswered reviews · ${remaining}. No drafts available yet.`}</p>
           {latest?.state !== 'failed' && <Button asChild variant="outline" className="min-h-11 font-normal"><Link to={reviews}>{ru ? 'Открыть отзывы' : 'View reviews'}</Link></Button>}
         </div>)}
-    {!quiet && monitoring === 'available' && version && <div className="space-y-2 border-t border-border pt-4">
-      <h3 className="text-base font-normal">{prompt}</h3>
+    {!quiet && monitoring === 'available' && version && <div className={featured ? workCard : 'space-y-2 border-t border-border pt-4'}>
+      {featured && <WorkMark icon={RefreshCw} />}
+      <div className={featured ? workBody : 'space-y-2'}>
+      <h3 className={featured ? workTitle : 'text-base font-normal'}>{prompt}</h3>
       <p className="text-muted-foreground">{plan}</p>
       <div className="flex flex-wrap items-center gap-2">
         <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}>
@@ -190,6 +186,7 @@ export function ReviewFollowup({ result, business, compact, ru, busy, quiet, mes
           </DialogContent>
         </Dialog>
         <Button variant="ghost" className="min-h-11 font-normal" disabled={busy} onClick={() => later(version)}>{ru ? 'Позже' : 'Later'}</Button>
+      </div>
       </div>
     </div>}
     {!quiet && monitoring === 'plan' && <p className="text-muted-foreground">

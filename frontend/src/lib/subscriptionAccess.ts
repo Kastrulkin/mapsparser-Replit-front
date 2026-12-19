@@ -60,6 +60,21 @@ export const getCapabilityAccessForBusiness = (business: SubscriptionBusiness | 
   };
 };
 
+export type ContentAccess = 'open' | 'restricted' | 'unknown' | BusinessCapabilityAccess['requiredTier'];
+
+export function contentAccess(businessId: string, business?: SubscriptionBusiness & { id: string } | null, admin?: boolean): ContentAccess {
+  if (admin) return 'open';
+  if (!business || business.id !== businessId) return 'unknown';
+  const access = getCapabilityAccessForBusiness(business, 'social_content');
+  if (access.allowed) return 'open';
+  return business.subscription_access?.active ? 'restricted' : access.requiredTier;
+}
+
+export function contentPlanOptions(tier: BusinessCapabilityAccess['requiredTier'], business: string, destination: string) {
+  const params = new URLSearchParams({ focus: 'subscription', tier, business_id: business, return_to: destination });
+  return '/dashboard/profile?' + params + '#subscription';
+}
+
 export function getAutomationAccessForBusiness(business: SubscriptionBusiness | null | undefined): SubscriptionAutomationAccess {
   const access = getCapabilityAccessForBusiness(business, 'automation');
   return { automationAllowed: access.allowed, message: access.message };

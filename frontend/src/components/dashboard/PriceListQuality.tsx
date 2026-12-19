@@ -46,7 +46,7 @@ function PriceQuestion({ item, ru, busy, answer }: {
   const later = <Button type="button" variant="ghost" disabled={busy} className={buttonStyle}
     onClick={() => answer('later')}>{ru ? 'Уточню позже' : 'Decide later'}</Button>;
   if ('minutes' in item) return <>
-    <h4 className="text-base font-normal">{ru ? 'Сколько длится ' + item.name.toLocaleLowerCase('ru') + '?' : 'How long is ' + item.name + '?'}</h4>
+    <h4 className="text-lg font-normal leading-snug tracking-tight">{ru ? 'Сколько длится ' + item.name.toLocaleLowerCase('ru') + '?' : 'How long is ' + item.name + '?'}</h4>
     <p className="text-sm text-muted-foreground">{ru
       ? 'В описании — ' + timeLabel(item.minutes[0], ru) + ', в поле времени — ' + timeLabel(item.minutes[1], ru) + '.'
       : 'The description says ' + timeLabel(item.minutes[0], ru) + ', the time field says ' + timeLabel(item.minutes[1], ru) + '.'}</p>
@@ -55,18 +55,18 @@ function PriceQuestion({ item, ru, busy, answer }: {
         onClick={() => answer(value)}>{timeLabel(value, ru)}</Button>)}{later}</div>
   </>;
   if (item.kind === 'duplicate') return <>
-    <h4 className="text-base font-normal">{ru ? 'Объединить эти услуги?' : 'Combine these services?'}</h4>
+    <h4 className="text-lg font-normal leading-snug tracking-tight">{ru ? 'Это одна и та же услуга?' : 'Are these the same service?'}</h4>
     <ul className="space-y-1 text-muted-foreground">{item.names.map((name, i) => <li key={i}>{name}</li>)}</ul>
     <div className="border-l-2 border-border pl-3">
-      <p>{ru ? 'Предлагаем одну позицию «' + item.title + '»' : 'Suggested listing · ' + item.title}</p>
+      <p>{ru ? 'Если объединить, в черновике будет «' + item.title + '»' : 'Suggested listing · ' + item.title}</p>
       <p className="text-sm">{item.description}</p>
     </div>
     <p className="text-sm text-muted-foreground">{ru
-      ? 'Описания совпадают. Сохраним все названия как варианты для поиска. Исходные позиции останутся на месте.'
-      : 'The descriptions match. All names will remain in the draft as search terms. The original entries will stay intact.'}</p>
+      ? 'Описания совпадают. Если названия рассчитаны на разные поисковые запросы, оставьте услуги отдельно.'
+      : 'The descriptions match. Keep both listings if their titles target different searches.'}</p>
     <div className="flex flex-wrap gap-2">
-      <Button type="button" className={buttonStyle} disabled={busy} onClick={() => answer('merge')}>{ru ? 'Объединить в черновике' : 'Combine in draft'}</Button>
-      <Button type="button" className={buttonStyle} variant="outline" disabled={busy} onClick={() => answer('keep')}>{ru ? 'Оставить отдельно' : 'Keep separate'}</Button>
+      <Button type="button" className={buttonStyle} disabled={busy} onClick={() => answer('keep')}>{ru ? 'Оставить отдельно' : 'Keep separate'}</Button>
+      <Button type="button" className={buttonStyle} variant="outline" disabled={busy} onClick={() => answer('merge')}>{ru ? 'Объединить в черновике' : 'Combine in draft'}</Button>
       {later}
     </div>
   </>;
@@ -81,8 +81,8 @@ function PriceQuestion({ item, ru, busy, answer }: {
     }
     answer('price', text);
   };
-  return <form className="space-y-2" onSubmit={event => { event.preventDefault(); submitPrice(); }}>
-    <h4 className="text-base font-normal">{item.names[0]}</h4>
+  return <form className="space-y-3" onSubmit={event => { event.preventDefault(); submitPrice(); }}>
+    <h4 className="text-lg font-normal leading-snug tracking-tight">{item.names[0]}</h4>
     <p>{ru ? 'В прайсе указано ' : 'Listed price · '}{item.price}</p>
     <p className="text-sm text-muted-foreground">{item.suggestion
       ? (ru ? (item.origin === 'website' ? 'На сайте нашли ' : 'В другой карточке нашли ') : 'Another source lists ') + item.suggestion + (ru ? '. Проверьте сумму.' : '. Check the amount.')
@@ -91,7 +91,7 @@ function PriceQuestion({ item, ru, busy, answer }: {
     <label className="block space-y-1">
       <span>{ru ? 'Стоимость в рублях' : 'Price in rubles'}</span>
       <Input ref={input} aria-invalid={!!error} aria-describedby={error ? errorId : undefined}
-        className="min-h-11 max-w-xs bg-background" value={amount} disabled={busy} maxLength={32}
+        className="min-h-11 max-w-xs bg-background text-base md:text-sm" value={amount} disabled={busy} maxLength={32}
         placeholder={ru ? 'Например, 2500 или от 2500' : 'Example: 2500'} onChange={e => { setError(''); setAmount(e.target.value); }} />
     </label>
     {error && <p role="alert" id={errorId} className="text-sm text-destructive">{error}</p>}
@@ -125,7 +125,8 @@ function PriceReview({ business, quality, ru, onChanged, items, quiet, afterSave
   const setup = useInitialBusinessSetup(business, items.length > 0);
   const question = items.find(item => item.source === editing) || (!quiet ? nextPriceItem(quality) : undefined);
   const remaining = items.filter(item => item.choice === null).length;
-  const deferred = items.find(item => item.choice === 'later');
+  const deferred = items.find(item => 'kind' in item && item.kind === 'price' && item.choice === 'later')
+    ?? items.find(item => item.choice === 'later');
   const answered = items.filter(item => item.choice !== null && item.choice !== 'later').length;
   const summary = [
     duplicates.length > 0 && (ru ? 'Возможные дубли — ' + (duplicates.every(group => group.length === 2)
@@ -175,7 +176,7 @@ function PriceReview({ business, quality, ru, onChanged, items, quiet, afterSave
     {!question && !quiet && deferred && canEdit && decisions.length > 0 &&
       <Button variant="outline" type="button" className={buttonStyle} disabled={setup.busy}
         onClick={() => edit(deferred)}>{ru ? 'Вернуться к отложенным' : 'Review deferred items'}</Button>}
-    {question && <div ref={currentQuestion} tabIndex={-1} className="scroll-mt-24 space-y-3 rounded-xl bg-muted/50 p-3 sm:p-4">
+    {question && <div ref={currentQuestion} tabIndex={-1} className="scroll-mt-24 space-y-3 border-t border-border pt-4">
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
         <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-warning" />
         {ru ? 'Только для черновика · На картах ничего не изменится' : 'Draft only · Listings will not change'}

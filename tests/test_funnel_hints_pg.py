@@ -1547,7 +1547,7 @@ def test_listing_plan_uses_branch_catalog_without_repeating_personal_data_or_pri
     ])
     texts = []
     for index, name in enumerate(products):
-        theme, _ = listing_plan_drafts.service_topic(name, index)
+        theme, _ = listing_plan_drafts.service_topic(name, products)
         text = listing_plan_drafts.compose(offer, products, theme, index)
         assert text.startswith(theme) and "Мастерская" in text and "Лесная, 5" in text
         texts.append(text)
@@ -1612,3 +1612,57 @@ def test_existing_social_draft_does_not_arm_a_post_or_create_a_second_offer(loca
     assert not content["offer"] and not content.get("publication")
     plan = overview(chat)["publication"]["plan"]
     assert plan["days"] == 14 and plan["id"] != "elsewhere"
+
+
+def test_listing_history_reads_saved_headline_without_changing_the_plan(local_funnel, monkeypatch):
+    from datetime import datetime, timezone
+    from urllib.parse import parse_qs
+    from services import operator_mobile_today, today_workspace
+
+    client, db, _ = local_funnel
+    chat, today, command, overview, _ = _listing_plan(local_funnel, monkeypatch)
+    scope = dict(kind="business", business_ids=["point"])
+    c = db.cursor()
+    c.execute("ALTER TABLE contentplans ADD COLUMN created_at timestamptz DEFAULT NOW()")
+    c.execute("ALTER TABLE initial_business_setups ADD COLUMN IF NOT EXISTS updated_at timestamptz")
+    db.commit()
+    monkeypatch.setattr(operator_mobile_today, "_table_exists", lambda _, table: table in {"contentplans", "contentplanitems"})
+    plan = overview()["publication"]["plan"]
+    article = plan["items"][0]
+    title = "Педикюр. Как выбрать покрытие к отпуску?"
+    text = title + "\n\nНовый текст владельца."
+    for route, action, status in [(today, "save_draft", "Пост подготовлен"), (chat, "approve_draft", "Пост согласован")]:
+        request = dict(command, action=action, text=text, version=plan["version"])
+        response = client.post(route, json=request)
+        assert response.status_code == 200, response.json
+        plan = response.json["publication"]["plan"]
+        assert plan == overview()["publication"]["plan"]
+        assert plan["items"][0]["theme"] == article["theme"] != title
+        history = operator_mobile_today.list_mobile_result_history(c, scope, None)
+        post, = [entry for entry in history if entry["kind"] == "post_result"]
+        assert post["title"] == title and post["description"] == status
+        assert parse_qs(urlsplit(post["action"]["url"]).query) == dict(
+            business_id=["point"], plan_id=[plan["id"]], item_id=[article["id"]])
+        work = today_workspace.content_work(c, scope, datetime.now(timezone.utc))
+        assert next(i for i in work if i["entity_id"] == article["id"])["title"] == title
+        assert not any(item["kind"] == "post_result" for item in operator_mobile_today.list_mobile_result_history(
+            c, dict(kind="business", business_ids=["foreign"]), None))
+
+
+def test_listing_legacy_batch_never_repeats_an_article_with_a_new_title(local_funnel, monkeypatch):
+    from psycopg2.extras import Json
+
+    client, db, _ = local_funnel
+    chat, _, command, overview, _ = _listing_plan(local_funnel, monkeypatch)
+    c = db.cursor()
+    plan = overview()["publication"]["plan"]
+    for index, name in enumerate(("Массаж ног", "Массаж стоп"), 1):
+        theme = name + ". Как подготовиться к визиту?"
+        c.execute("UPDATE contentplanitems SET theme=%s WHERE id=%s", (theme, plan["items"][index]["id"]))
+        c.execute("UPDATE contentplans SET generated_plan_json=jsonb_set(generated_plan_json,%s,%s)",
+                  (["items", str(index), "theme"], Json(theme)))
+        c.execute("UPDATE cards SET products=products || %s WHERE is_latest AND business_id='point'", (Json([dict(name=name)]),))
+    db.commit()
+    command.update(version=overview()["publication"]["plan"]["version"])
+    approved = client.post(chat, json=command).json["publication"]["plan"]
+    assert approved["remaining"] == [plan["items"][1]["id"], plan["items"][3]["id"]]

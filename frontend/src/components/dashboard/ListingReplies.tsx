@@ -1,6 +1,7 @@
 import { MapAccessChoice, type AccessChoice } from './MapAccessChoice';
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { WorkLabel, WorkMark, workCard, workTitle } from './TodayWork';
+import { ArrowRight, Check, Copy, MessageCircle } from 'lucide-react';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -11,9 +12,9 @@ export type ReplyBatch = {
   items: ReplyItem[]; pending_access?: string; version?: string; access?: boolean;
 };
 
-export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, totalDrafts, secondary, remaining, recurring, inline = false }: {
+export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, totalDrafts, secondary, remaining, recurring, inline = false, featured = false }: {
   batch: ReplyBatch; branch: string; ru: boolean; busy: boolean; requested: boolean;
-  inline?: boolean; totalDrafts?: number; secondary?: boolean; remaining?: number; recurring?: boolean;
+  featured?: boolean; inline?: boolean; totalDrafts?: number; secondary?: boolean; remaining?: number; recurring?: boolean;
   onPublish: (selected: string[], version: string, confirmation?: AccessChoice) => Promise<boolean>;
 }) {
   const [choice, setChoice] = useState<AccessChoice>('arrange');
@@ -116,11 +117,15 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
     {requested && <p role="status" className="text-sm">{ru ? 'Поручение на публикацию уже есть. Тексты можно скопировать.' : 'Publication requested. You can still copy the drafts.'}</p>}
     {body}
   </div>;
-  return <section className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
-    <h3 className="text-base font-normal">{recurring && allRemaining ? title : remaining !== undefined && ru
+  return <section className={featured ? workCard : 'mt-4 space-y-2 border-t border-border pt-4 text-sm'}>
+    {featured && <>
+      <WorkMark icon={MessageCircle} />
+      <WorkLabel>{ru ? 'Следующий шаг · Ответы на отзывы' : 'Next step · Review replies'}</WorkLabel>
+    </>}
+    <h3 className={featured ? workTitle + ' [@container(min-width:38rem)]:pr-52' : 'text-base font-normal'}>{recurring && allRemaining ? title : remaining !== undefined && ru
       ? `Без ответа · ${counted(remaining, 'отзыв', 'отзыва', 'отзывов')}`
       : remaining !== undefined ? `Unanswered reviews · ${remaining}` : title}</h3>
-    <p role="status" className="text-muted-foreground">{pending
+    <p role="status" className={featured ? "leading-relaxed [@container(min-width:38rem)]:pr-52" : "text-muted-foreground"}>{pending
       ? (ru ? 'Эти ответы уже можно копировать. Остальные дописываем.' : 'You can copy these while we finish the others.')
       : requested
       ? (ru ? 'Поручение на публикацию уже есть. Тексты можно скопировать.' : 'Publication requested. You can still copy the drafts.')
@@ -136,11 +141,12 @@ export function ListingReplies({ batch, branch, ru, busy, requested, onPublish, 
       setOpen(value);
       if (!value) { setChoice('arrange'); setConfirm(false); setSelected([]); setVersion(undefined); setCopied(''); setManual(''); }
     }}>
-      <DialogTrigger asChild><Button type="button" variant={secondary ? 'outline' : 'default'} className="min-h-11 font-normal">
+      <DialogTrigger asChild><Button type="button" variant={secondary ? 'outline' : 'default'} className="h-auto min-h-11 max-w-full whitespace-normal font-normal">
         {count === 1 && remaining !== undefined ? (ru ? 'Посмотреть ответ' : 'View reply')
           : remaining === undefined || recurring ? (ru ? 'Посмотреть ответы' : 'View replies')
           : allRemaining && count > 1 ? (ru ? `Посмотреть остальные ${count}` : `View remaining ${count}`)
           : ru ? 'Посмотреть ' + counted(count, 'ответ', 'ответа', 'ответов') : `View drafts · ${count}`}
+        {featured && <ArrowRight aria-hidden className="text-warning" />}
       </Button></DialogTrigger>
       <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-3 overflow-hidden p-4 sm:p-6">
         <DialogHeader className="pr-6 text-left">
