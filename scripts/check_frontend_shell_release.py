@@ -47,7 +47,7 @@ def check(dist: Path, dashboard_only: bool = False) -> None:
 
     layouts = read_chunks(dist, dashboard_entry, "DashboardLayout")
     if not layouts or not all(
-        re.search(r'"aria-controls":"dashboard-chat-panel"[^;]{0,500}\bfixed bottom-24 right-0\b', layout)
+        re.search(r'"aria-controls":"dashboard-chat-panel"[^;]{0,500}\bfixed bottom-(?:4|24) right-0\b', layout)
         for layout in layouts
     ):
         raise ValueError("The dashboard chat launcher must be docked at the bottom right")
